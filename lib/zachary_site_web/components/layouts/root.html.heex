@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="csrf-token" content={get_csrf_token()} />
+    <.live_title default="Zachary Darland" suffix=" · Zachary Darland" phx-no-format>
+      {assigns[:page_title]}
+    </.live_title>
+    <meta
+      name="description"
+      content={
+        assigns[:meta_description] ||
+          "Systems engineer & solo software builder. Practical DevOps, security, K-12 IT notes, and small Elixir/LiveView tools."
+      }
+    />
+    <link
+      :if={assigns[:canonical_url]}
+      rel="canonical"
+      href={assigns[:canonical_url]}
+    />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="Zachary Darland — Field Notes"
+      href="/rss.xml"
+    />
+    <link phx-track-static rel="stylesheet" href={~p"/assets/css/app.css"} />
+    <script defer phx-track-static type="text/javascript" src={~p"/assets/js/app.js"}>
+    </script>
+  </head>
+  <body class="min-h-screen bg-[#FAF9F6] text-slate-900 antialiased">
+    {@inner_content}
+  </body>
+</html>

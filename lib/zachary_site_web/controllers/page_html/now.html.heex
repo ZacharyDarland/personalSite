@@ -1,0 +1,58 @@
+<Layouts.app flash={@flash} current_path="/now">
+  <section class="space-y-4">
+    <p class="font-mono text-xs uppercase tracking-wider text-[#15803D]">
+      /now · Updated November 2026
+    </p>
+    <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+      What I am focused on right now
+    </h1>
+    <p class="text-sm sm:text-base leading-relaxed text-slate-700 max-w-2xl">
+      Operating on a focused 10–15 hour/week nights-and-weekends build rhythm alongside client
+      systems work and graduate coursework.
+    </p>
+  </section>
+
+  <section class="grid gap-4 sm:grid-cols-2">
+    <div class="rounded-lg border border-slate-200 bg-white/80 p-5 space-y-2">
+      <h2 class="font-mono text-xs uppercase tracking-wider text-slate-500">
+        Software &amp; Apps
+      </h2>
+      <p class="text-sm leading-relaxed text-slate-700">
+        Running <strong>zacharydarland.com</strong> on Elixir/Phoenix LiveView + NimblePublisher,
+        and building an <strong>Android restaurant journal app</strong> for keeping dish notes,
+        menu photos, and GPS-triggered spot lookups.
+      </p>
+    </div>
+
+    <div class="rounded-lg border border-slate-200 bg-white/80 p-5 space-y-2">
+      <h2 class="font-mono text-xs uppercase tracking-wider text-slate-500">
+        Systems &amp; Study
+      </h2>
+      <p class="text-sm leading-relaxed text-slate-700">
+        Managing school IT infrastructure and self-hosted Linux/Docker services while completing an <strong>M.S. in Computer Science at WGU</strong>.
+      </p>
+    </div>
+
+    <div class="rounded-lg border border-slate-200 bg-white/80 p-5 space-y-2">
+      <h2 class="font-mono text-xs uppercase tracking-wider text-slate-500">
+        Writing
+      </h2>
+      <p class="text-sm leading-relaxed text-slate-700">
+        Documenting tricky DevOps, security, and sysadmin fixes in
+        <.link navigate={~p"/blog"} class="text-[#15803D] underline underline-offset-4">
+          Field Notes
+        </.link>
+        so future-me does not have to solve the same bug twice.
+      </p>
+    </div>
+
+    <div class="rounded-lg border border-slate-200 bg-white/80 p-5 space-y-2">
+      <h2 class="font-mono text-xs uppercase tracking-wider text-slate-500">
+        Outside the Terminal
+      </h2>
+      <p class="text-sm leading-relaxed text-slate-700">
+        Training, heavy metal guitar/listening, and continuing to sharpen B2/C1 Mexican Spanish.
+      </p>
+    </div>
+  </section>
+</Layouts.app>

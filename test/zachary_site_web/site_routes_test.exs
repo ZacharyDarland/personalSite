@@ -1,0 +1,112 @@
+defmodule ZacharySiteWeb.SiteRoutesTest do
+  use ZacharySiteWeb.ConnCase
+
+  import Phoenix.LiveViewTest
+
+  alias ZacharySite.Newsletter
+
+  test "GET / renders updated copy, active projects, real social links, and subscribes", %{
+    conn: conn
+  } do
+    {:ok, view, html} = live(conn, ~p"/")
+    assert html =~ "Zachary Darland"
+    assert html =~ "Running IT systems by day and shipping small software projects at night"
+    assert html =~ "Active Projects"
+    assert html =~ "Blog"
+    assert html =~ ~s(href="/blog")
+    assert html =~ "Writing"
+    assert html =~ "Restaurant Journal (Working Title)"
+    assert html =~ "DNS &amp; Email Hygiene Checker"
+    assert html =~ "Self-Hosting RustDesk With Docker Compose"
+    assert html =~ "https://github.com/ZacharyDarland/"
+    assert html =~ "https://x.com/ZacharyDarland"
+    assert html =~ "https://www.linkedin.com/in/zdarland/"
+
+    refute html =~ "Built with Elixir"
+    refute html =~ "Try DNS Hygiene Tool"
+    refute html =~ "Active Bets"
+    refute html =~ "K-12 Roster Drift Auditor"
+    refute html =~ "(Google Workspace, Canvas LMS, FACTS SIS, Linux)"
+
+    assert view
+           |> form("#newsletter-home-form", subscriber: %{email: "reader@example.com"})
+           |> render_submit() =~ "Subscribed."
+
+    assert Newsletter.subscriber_count() == 1
+  end
+
+  test "GET /projects shows real projects and filters by status", %{conn: conn} do
+    {:ok, view, html} = live(conn, ~p"/projects")
+    assert html =~ "Restaurant Journal (Working Title)"
+    assert html =~ "DNS &amp; Email Hygiene Checker"
+    refute html =~ "K-12 Roster Drift Auditor"
+    refute html =~ ">zacharydarland.com<"
+
+    archived_html = view |> element("button", "Archived") |> render_click()
+    assert archived_html =~ "Nothing archived yet"
+  end
+
+  test "GET /blog and /blog/:id render NimblePublisher posts with canonical links", %{
+    conn: conn
+  } do
+    {:ok, _view, index_html} = live(conn, ~p"/blog")
+
+    assert index_html =~
+             "Writeups for interesting issues I&#39;ve come across and build logs from my projects"
+
+    assert index_html =~ "Self-Hosting RustDesk With Docker Compose"
+    assert index_html =~ "Auditing Roster Drift Across FACTS SIS"
+
+    conn = get(conn, ~p"/blog/self-hosting-rustdesk-docker-firewall-checklist")
+    show_html = html_response(conn, 200)
+    assert show_html =~ "21116"
+    assert show_html =~ "MeshCentral"
+
+    assert show_html =~
+             ~s(rel="canonical" href="https://zacharydarland.com/blog/self-hosting-rustdesk-docker-firewall-checklist")
+  end
+
+  test "GET /tools and /tools/dns-check render and validate input", %{conn: conn} do
+    {:ok, _view, tools_html} = live(conn, ~p"/tools")
+    assert tools_html =~ "Small online utilities built for a variety of occasions."
+    assert tools_html =~ "DNS &amp; Email Hygiene Checker"
+    refute tools_html =~ "K-12 Roster Drift Auditor"
+
+    {:ok, view, _dns_html} = live(conn, ~p"/tools/dns-check")
+
+    invalid_html =
+      view
+      |> form("#dns-check-form", %{domain: "invalid"})
+      |> render_submit()
+
+    assert invalid_html =~ "Enter a valid domain name"
+  end
+
+  test "machine-readable feeds (/rss.xml, /sitemap.xml, /llms.txt, /healthz) return 200", %{
+    conn: conn
+  } do
+    rss_conn = get(conn, ~p"/rss.xml")
+    assert response_content_type(rss_conn, :xml) =~ "application/rss+xml"
+    assert rss_conn.resp_body =~ "<rss version=\"2.0\""
+
+    assert rss_conn.resp_body =~
+             "https://zacharydarland.com/blog/self-hosting-rustdesk-docker-firewall-checklist"
+
+    sitemap_conn = get(conn, ~p"/sitemap.xml")
+    assert response_content_type(sitemap_conn, :xml) =~ "application/xml"
+
+    assert sitemap_conn.resp_body =~
+             "https://zacharydarland.com/blog/auditing-gws-canvas-facts-roster-drift"
+
+    llms_conn = get(conn, ~p"/llms.txt")
+    assert response_content_type(llms_conn, :text) =~ "text/plain"
+    assert llms_conn.resp_body =~ "# Zachary Darland"
+    assert llms_conn.resp_body =~ "Restaurant Journal (Working Title)"
+    assert llms_conn.resp_body =~ "https://zacharydarland.com/blog"
+    refute llms_conn.resp_body =~ "https://zacharydarland.com)"
+
+    health_conn = get(conn, ~p"/healthz")
+    assert health_conn.status == 200
+    assert health_conn.resp_body == "ok\n"
+  end
+end
