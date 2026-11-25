@@ -1,7 +1,7 @@
 %{
   title: "Self-Hosting RustDesk With Docker Compose: The Port, Relay, and Key Checklist",
   tags: ~w(devops sysadmin self-hosting),
-  description: "A calm checklist for running RustDesk (hbbs and hbbr) behind a firewall without NAT drops, missing relay flags, or rotating public keys.",
+  description: "A short guide for running RustDesk on docker.",
   canonical_url: "https://zacharydarland.com/blog/self-hosting-rustdesk-docker-firewall-checklist",
   cross_post_target: "Company Blog"
 }

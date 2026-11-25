@@ -18,6 +18,8 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     assert html =~ "Restaurant Journal (Working Title)"
     assert html =~ "DNS &amp; Email Hygiene Checker"
     assert html =~ "Self-Hosting RustDesk With Docker Compose"
+    assert html =~ "A short guide for running RustDesk on docker."
+    refute html =~ "Auditing Roster Drift"
     assert html =~ "https://github.com/ZacharyDarland/"
     assert html =~ "https://x.com/ZacharyDarland"
     assert html =~ "https://www.linkedin.com/in/zdarland/"
@@ -55,7 +57,7 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
              "Writeups for interesting issues I&#39;ve come across and build logs from my projects"
 
     assert index_html =~ "Self-Hosting RustDesk With Docker Compose"
-    assert index_html =~ "Auditing Roster Drift Across FACTS SIS"
+    refute index_html =~ "Auditing Roster Drift"
 
     conn = get(conn, ~p"/blog/self-hosting-rustdesk-docker-firewall-checklist")
     show_html = html_response(conn, 200)
@@ -96,7 +98,9 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     assert response_content_type(sitemap_conn, :xml) =~ "application/xml"
 
     assert sitemap_conn.resp_body =~
-             "https://zacharydarland.com/blog/auditing-gws-canvas-facts-roster-drift"
+             "https://zacharydarland.com/blog/self-hosting-rustdesk-docker-firewall-checklist"
+
+    refute sitemap_conn.resp_body =~ "auditing-gws-canvas-facts-roster-drift"
 
     llms_conn = get(conn, ~p"/llms.txt")
     assert response_content_type(llms_conn, :text) =~ "text/plain"

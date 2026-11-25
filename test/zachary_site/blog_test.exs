@@ -3,25 +3,24 @@ defmodule ZacharySite.BlogTest do
 
   alias ZacharySite.Blog
 
-  test "loads both compiled markdown posts sorted newest first" do
+  test "loads compiled markdown post" do
     posts = Blog.all_posts()
-    assert length(posts) == 2
+    assert length(posts) == 1
 
-    [first, second] = posts
-    assert Date.compare(first.date, second.date) == :gt
-    assert first.id == "self-hosting-rustdesk-docker-firewall-checklist"
-    assert second.id == "auditing-gws-canvas-facts-roster-drift"
+    [post] = posts
+    assert post.id == "self-hosting-rustdesk-docker-firewall-checklist"
+    assert post.description == "A short guide for running RustDesk on docker."
   end
 
   test "returns expected tags and filters posts by tag and query" do
     tags = Blog.all_tags()
     assert "devops" in tags
-    assert "edtech" in tags
     assert "sysadmin" in tags
+    refute "edtech" in tags
 
-    assert length(Blog.get_posts_by_tag("edtech")) == 1
+    assert length(Blog.get_posts_by_tag("devops")) == 1
     assert length(Blog.search_posts("all", "RustDesk")) == 1
-    assert Blog.search_posts("edtech", "RustDesk") == []
+    assert Blog.search_posts("devops", "nonexistent") == []
   end
 
   test "raises NotFoundError with 404 status for unknown post id" do
