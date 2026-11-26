@@ -19,12 +19,15 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     assert html =~ "DNS &amp; Email Hygiene Checker"
     assert html =~ "Self-Hosting RustDesk With Docker Compose"
     assert html =~ "A short guide for running RustDesk on docker."
+    assert html =~ "Setting up a usable Linux VM on a Google Pixel 8"
     refute html =~ "Auditing Roster Drift"
     assert html =~ "https://github.com/ZacharyDarland/"
     assert html =~ "https://x.com/ZacharyDarland"
     assert html =~ "https://www.linkedin.com/in/zdarland/"
     assert html =~ ~s(rel="icon" type="image/svg+xml" href="/favicon.svg")
 
+    refute html =~ "client-error"
+    refute html =~ "server-error"
     refute html =~ "Built with Elixir"
     refute html =~ "Try DNS Hygiene Tool"
     refute html =~ "Active Bets"
@@ -58,7 +61,15 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
              "Writeups for interesting issues I&#39;ve come across and build logs from my projects"
 
     assert index_html =~ "Self-Hosting RustDesk With Docker Compose"
+    assert index_html =~ "Setting up a usable Linux VM on a Google Pixel 8"
     refute index_html =~ "Auditing Roster Drift"
+
+    conn = get(conn, ~p"/blog/setting-up-a-usable-linux-vm-on-a-google-pixel-8")
+    pixel_html = html_response(conn, 200)
+    assert pixel_html =~ "Setting up a usable Linux VM on a Google Pixel 8"
+
+    assert pixel_html =~
+             ~s(rel="canonical" href="https://zacharydarland.com/blog/setting-up-a-usable-linux-vm-on-a-google-pixel-8")
 
     conn = get(conn, ~p"/blog/self-hosting-rustdesk-docker-firewall-checklist")
     show_html = html_response(conn, 200)
@@ -100,6 +111,9 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
 
     assert sitemap_conn.resp_body =~
              "https://zacharydarland.com/blog/self-hosting-rustdesk-docker-firewall-checklist"
+
+    assert sitemap_conn.resp_body =~
+             "https://zacharydarland.com/blog/setting-up-a-usable-linux-vm-on-a-google-pixel-8"
 
     refute sitemap_conn.resp_body =~ "auditing-gws-canvas-facts-roster-drift"
 

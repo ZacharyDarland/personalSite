@@ -19,7 +19,7 @@ defmodule ZacharySiteWeb.Router do
     live "/blog/:id", WritingLive.Show, :show
     live "/tools", ToolsLive.Index, :index
     live "/tools/dns-check", ToolsLive.DnsCheck, :index
-    get "/now", PageController, :now
+    live "/now", NowLive, :index
   end
 
   scope "/", ZacharySiteWeb do

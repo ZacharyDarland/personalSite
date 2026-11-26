@@ -42,8 +42,7 @@ defmodule ZacharySiteWeb.ProjectsLive do
           Projects
         </h1>
         <p class="text-sm sm:text-base text-slate-600 max-w-2xl">
-          Apps and small utilities I am building or maintaining—from mobile tools to lightweight
-          sysadmin helpers.
+          A variety of projects I'm either working on now or have worked on previously
         </p>
 
         <div class="flex flex-wrap gap-2 pt-2">

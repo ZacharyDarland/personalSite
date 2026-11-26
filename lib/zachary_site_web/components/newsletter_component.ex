@@ -31,10 +31,10 @@ defmodule ZacharySiteWeb.NewsletterBox do
             Newsletter · Field Notes
           </p>
           <h2 class="text-base font-semibold text-slate-900">
-            One calm email a month. Zero hype.
+            Hear more from me
           </h2>
           <p class="text-sm text-slate-600">
-            New DevOps, security, and school-IT tutorials plus honest numbers from my 2-week builds.
+            Thoughts, status updates and tech tutorials
           </p>
         </div>
 
