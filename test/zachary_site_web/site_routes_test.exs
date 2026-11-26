@@ -133,4 +133,41 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     assert favicon_conn.resp_body =~ "<svg"
     assert favicon_conn.resp_body =~ "ZD monogram"
   end
+
+  test "theme picker renders all themes and zd_theme cookie persists SSR theme", %{conn: conn} do
+    default_html = conn |> get(~p"/") |> html_response(200)
+    assert default_html =~ ~s(data-theme-pref="system")
+    assert default_html =~ "Theme"
+    assert default_html =~ ~s(data-theme-option="tokyo-midnight")
+    assert default_html =~ ~s(data-theme-option="aquarium")
+    assert default_html =~ ~s(data-theme-option="volcano")
+    assert default_html =~ ~s(data-theme-option="monsoon")
+    assert default_html =~ ~s(data-theme-option="aurora")
+    assert default_html =~ ~s(data-theme-option="outrun")
+    assert default_html =~ ~s(data-theme-option="red-rock")
+    assert default_html =~ ~s(data-theme-option="corgi")
+    assert default_html =~ ~s(data-theme-option="brutalist-metal")
+    assert default_html =~ ~s(data-theme-option="retro-os")
+    assert default_html =~ ~s(data-theme-option="crt-amber")
+    assert default_html =~ ~s(data-theme-option="forest")
+    assert default_html =~ ~s(data-theme-option="orbital")
+    assert default_html =~ ~s(data-theme-option="packet-sniffer")
+
+    aquarium_html =
+      conn
+      |> put_req_cookie("zd_theme", "aquarium")
+      |> get(~p"/")
+      |> html_response(200)
+
+    assert aquarium_html =~ ~s(data-theme-pref="aquarium")
+    assert aquarium_html =~ ~s(data-theme="aquarium")
+
+    invalid_html =
+      conn
+      |> put_req_cookie("zd_theme", "invalid-theme")
+      |> get(~p"/")
+      |> html_response(200)
+
+    assert invalid_html =~ ~s(data-theme-pref="system")
+  end
 end

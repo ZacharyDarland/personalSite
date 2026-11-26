@@ -8,7 +8,7 @@ defmodule ZacharySiteWeb.ToolsLive.Index do
      |> assign(:page_title, "Tools")
      |> assign(
        :meta_description,
-       "Free, zero-login LiveView utilities for sysadmins, small IT teams, and builders."
+       "Small online utilities built for a variety of occasions."
      )
      |> assign(:canonical_url, "https://zacharydarland.com/tools")}
   end
@@ -18,10 +18,10 @@ defmodule ZacharySiteWeb.ToolsLive.Index do
     ~H"""
     <Layouts.app flash={@flash} current_path="/tools">
       <section class="space-y-3">
-        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+        <h1 class="site-heading text-2xl sm:text-3xl font-bold tracking-tight">
           Free Sysadmin &amp; Ops Tools
         </h1>
-        <p class="text-sm sm:text-base text-slate-600 max-w-2xl">
+        <p class="site-muted text-sm sm:text-base max-w-2xl">
           Small online utilities built for a variety of occasions.
         </p>
       </section>
@@ -29,16 +29,16 @@ defmodule ZacharySiteWeb.ToolsLive.Index do
       <section class="grid gap-4 sm:grid-cols-2">
         <.link
           navigate={~p"/tools/dns-check"}
-          class="group rounded-lg border border-slate-200 bg-white/80 p-5 hover:border-slate-400 transition-colors space-y-2"
+          class="site-card-interactive group block p-5 space-y-2"
         >
           <div class="flex items-center justify-between">
-            <span class="font-mono text-xs text-[#15803D]">LIVE · ZERO LOGIN</span>
-            <span class="font-mono text-xs text-slate-400">/tools/dns-check</span>
+            <span class="site-accent-text font-mono text-xs">LIVE · ZERO LOGIN</span>
+            <span class="site-subtle font-mono text-xs">/tools/dns-check</span>
           </div>
-          <h2 class="text-lg font-semibold text-slate-900 group-hover:text-[#15803D] transition-colors">
+          <h2 class="site-heading text-lg font-semibold group-hover:underline underline-offset-4">
             DNS &amp; Email Hygiene Checker
           </h2>
-          <p class="text-sm text-slate-600">
+          <p class="site-muted text-sm">
             Inspect MX, SPF, DMARC, and CAA records for any domain in real time with plain-English
             remediation notes.
           </p>

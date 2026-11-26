@@ -3,6 +3,7 @@
 
 @import "tailwindcss" source(none);
 @import "phoenix-colocated/zachary_site/colocated.css";
+@import "./themes.css";
 @source "../css";
 @source "../js";
 @source "../../lib/zachary_site_web";
@@ -17,63 +18,12 @@
   themes: false;
 }
 
-@plugin "daisyui/packages/bundle/daisyui-theme" {
-  name: "light";
-  default: true;
-  prefersdark: false;
-  color-scheme: "light";
-  --color-base-100: #faf9f6;
-  --color-base-200: #f1f5f9;
-  --color-base-300: #e2e8f0;
-  --color-base-content: #0f172a;
-  --color-primary: #15803d;
-  --color-primary-content: #ffffff;
-  --color-secondary: #334155;
-  --color-secondary-content: #ffffff;
-  --color-accent: #15803d;
-  --color-accent-content: #ffffff;
-  --color-neutral: #1e293b;
-  --color-neutral-content: #f8fafc;
-  --color-info: #0369a1;
-  --color-info-content: #ffffff;
-  --color-success: #15803d;
-  --color-success-content: #ffffff;
-  --color-warning: #b45309;
-  --color-warning-content: #ffffff;
-  --color-error: #b91c1c;
-  --color-error-content: #ffffff;
-  --radius-selector: 0.375rem;
-  --radius-field: 0.375rem;
-  --radius-box: 0.5rem;
-  --border: 1px;
-  --depth: 0;
-  --noise: 0;
-}
-
 @custom-variant phx-click-loading (.phx-click-loading&, .phx-click-loading &);
 @custom-variant phx-submit-loading (.phx-submit-loading&, .phx-submit-loading &);
 @custom-variant phx-change-loading (.phx-change-loading&, .phx-change-loading &);
 
 [data-phx-session], [data-phx-teleported-src] {
   display: contents;
-}
-
-:root {
-  --paper-bg: #faf9f6;
-  --ink: #0f172a;
-  --muted-ink: #475569;
-  --rule: #e2e8f0;
-  --craft-green: #15803d;
-  --craft-green-hover: #166534;
-}
-
-html,
-body {
-  background-color: var(--paper-bg);
-  color: var(--ink);
-  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
 }
 
 code,
@@ -84,9 +34,9 @@ kbd,
     "Courier New", monospace;
 }
 
-/* Rendered NimblePublisher Markdown Prose */
+/* Rendered NimblePublisher Markdown Prose (theme-aware) */
 .article-prose {
-  color: #1e293b;
+  color: var(--text-body);
   font-size: 1.02rem;
   line-height: 1.72;
   max-width: 70ch;
@@ -102,8 +52,8 @@ kbd,
   font-size: 1.35rem;
   font-weight: 700;
   letter-spacing: -0.015em;
-  color: #0f172a;
-  border-bottom: 1px solid #e2e8f0;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-color);
   padding-bottom: 0.35rem;
 }
 
@@ -112,17 +62,21 @@ kbd,
   margin-bottom: 0.5rem;
   font-size: 1.125rem;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--text-primary);
+}
+
+.article-prose strong {
+  color: var(--text-primary);
 }
 
 .article-prose a {
-  color: #15803d;
+  color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
 .article-prose a:hover {
-  color: #166534;
+  color: var(--accent-hover);
 }
 
 .article-prose ul {
@@ -140,9 +94,9 @@ kbd,
 }
 
 .article-prose blockquote {
-  border-left: 3px solid #15803d;
+  border-left: 3px solid var(--accent);
   padding-left: 1rem;
-  color: #475569;
+  color: var(--text-muted);
   font-style: italic;
 }
 
@@ -157,35 +111,35 @@ kbd,
 
 .article-prose th,
 .article-prose td {
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border-color);
   padding: 0.55rem 0.75rem;
   text-align: left;
 }
 
 .article-prose th {
-  background-color: #f1f5f9;
+  background-color: var(--bg-tag);
   font-weight: 600;
-  color: #0f172a;
+  color: var(--text-primary);
 }
 
 .article-prose :not(pre) > code {
-  background-color: #f1f5f9;
-  color: #0f172a;
+  background-color: var(--bg-tag);
+  color: var(--text-primary);
   padding: 0.14rem 0.38rem;
   border-radius: 0.25rem;
   font-size: 0.88em;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border-color);
 }
 
 .article-prose pre {
-  background-color: #0f172a;
-  color: #e2e8f0;
+  background-color: var(--code-bg);
+  color: var(--code-text);
   padding: 1rem 1.15rem;
-  border-radius: 0.5rem;
+  border-radius: var(--card-radius);
   overflow-x: auto;
   font-size: 0.875rem;
   line-height: 1.6;
-  border: 1px solid #1e293b;
+  border: 1px solid var(--code-border);
 }
 
 .article-prose pre code {

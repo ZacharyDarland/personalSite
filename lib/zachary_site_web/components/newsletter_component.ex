@@ -22,18 +22,18 @@ defmodule ZacharySiteWeb.NewsletterBox do
     ~H"""
     <section
       id={@id}
-      class="rounded-lg border border-slate-200 bg-white/80 p-6 shadow-xs"
+      class="site-card p-6"
       aria-label="Field Notes Newsletter"
     >
       <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div class="space-y-1">
-          <p class="font-mono text-xs uppercase tracking-wider text-[#15803D]">
+          <p class="site-accent-text font-mono text-xs uppercase tracking-wider">
             Newsletter · Field Notes
           </p>
-          <h2 class="text-base font-semibold text-slate-900">
+          <h2 class="site-heading text-base font-semibold">
             Hear more from me
           </h2>
-          <p class="text-sm text-slate-600">
+          <p class="site-muted text-sm">
             Thoughts, status updates and tech tutorials
           </p>
         </div>
@@ -52,11 +52,11 @@ defmodule ZacharySiteWeb.NewsletterBox do
             required
             placeholder="you@domain.com"
             aria-label="Email address"
-            class="w-full sm:w-64 rounded-md border border-slate-300 bg-[#FAF9F6] px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#15803D] focus:outline-none"
+            class="site-input w-full sm:w-64 px-3 py-2 text-sm"
           />
           <button
             type="submit"
-            class="cursor-pointer rounded-md bg-[#15803D] px-4 py-2 text-sm font-medium text-white hover:bg-[#166534] transition-colors whitespace-nowrap"
+            class="site-btn-primary cursor-pointer px-4 py-2 text-sm font-medium whitespace-nowrap"
           >
             Subscribe
           </button>
@@ -67,8 +67,8 @@ defmodule ZacharySiteWeb.NewsletterBox do
         :if={@message}
         class={[
           "mt-3 text-xs font-medium",
-          @status == :ok && "text-[#15803D]",
-          @status == :error && "text-red-700"
+          @status == :ok && "site-accent-text",
+          @status == :error && "text-red-500"
         ]}
       >
         {@message}

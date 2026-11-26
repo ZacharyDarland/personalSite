@@ -20,19 +20,19 @@ defmodule ZacharySiteWeb.WritingLive.Show do
     ~H"""
     <Layouts.app flash={@flash} current_path="/blog">
       <article class="space-y-6">
-        <div class="space-y-3 border-b border-slate-200 pb-6">
+        <div class="site-divider space-y-3 border-b pb-6">
           <.link
             navigate={~p"/blog"}
-            class="inline-block font-mono text-xs text-slate-500 hover:text-slate-900"
+            class="site-subtle inline-block font-mono text-xs hover:underline underline-offset-4"
           >
             &larr; All Field Notes
           </.link>
 
-          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+          <h1 class="site-heading text-2xl sm:text-3xl font-bold tracking-tight">
             {@post.title}
           </h1>
 
-          <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-slate-500">
+          <div class="site-subtle flex flex-wrap items-center gap-2 font-mono text-xs">
             <time datetime={Date.to_iso8601(@post.date)}>{Date.to_iso8601(@post.date)}</time>
             <span>·</span>
             <span>{@post.reading_time_min} min read</span>
@@ -45,7 +45,7 @@ defmodule ZacharySiteWeb.WritingLive.Show do
             <.link
               :for={tag <- @post.tags}
               navigate={~p"/blog?#{%{tag: tag}}"}
-              class="rounded bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-700 hover:bg-slate-200"
+              class="site-tag px-2 py-0.5 font-mono text-xs hover:opacity-85"
             >
               #{tag}
             </.link>

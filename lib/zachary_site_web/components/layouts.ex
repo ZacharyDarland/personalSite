@@ -1,8 +1,10 @@
 defmodule ZacharySiteWeb.Layouts do
   @moduledoc """
-  Calm Minimalist Craftsman application layouts.
+  Theme-aware application layouts with the header Theme picker.
   """
   use ZacharySiteWeb, :html
+
+  alias ZacharySite.Themes
 
   embed_templates "layouts/*"
 
@@ -13,18 +15,20 @@ defmodule ZacharySiteWeb.Layouts do
   slot :inner_block, required: true
 
   def app(assigns) do
+    assigns = assign(assigns, :theme_groups, Themes.grouped())
+
     ~H"""
     <div class="min-h-screen flex flex-col">
-      <header class="border-b border-slate-200 bg-[#FAF9F6]/90 backdrop-blur-sm">
-        <div class="mx-auto flex max-w-3xl items-center justify-between px-4 py-4 sm:px-6">
+      <header class="site-header sticky top-0 z-30 backdrop-blur-sm">
+        <div class="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <.link
             navigate={~p"/"}
-            class="font-semibold tracking-tight text-slate-900 hover:text-[#15803D] transition-colors"
+            class="site-heading font-semibold tracking-tight hover:opacity-80 transition-opacity shrink-0"
           >
             Zachary Darland
           </.link>
 
-          <nav aria-label="Main navigation" class="flex items-center gap-4 sm:gap-6 text-sm">
+          <nav aria-label="Main navigation" class="flex items-center gap-3 sm:gap-5 text-sm">
             <.nav_link
               navigate={~p"/projects"}
               label="Projects"
@@ -41,6 +45,8 @@ defmodule ZacharySiteWeb.Layouts do
               active={String.starts_with?(@current_path, "/tools")}
             />
             <.nav_link navigate={~p"/now"} label="Now" active={@current_path == "/now"} />
+
+            <.theme_picker theme_groups={@theme_groups} />
           </nav>
         </div>
       </header>
@@ -51,14 +57,14 @@ defmodule ZacharySiteWeb.Layouts do
         </div>
       </main>
 
-      <footer class="border-t border-slate-200 bg-[#FAF9F6]">
-        <div class="mx-auto max-w-3xl px-4 py-8 sm:px-6 text-xs text-slate-600 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <footer class="site-footer">
+        <div class="mx-auto max-w-3xl px-4 py-8 sm:px-6 text-xs flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono">
             <a
               href="https://github.com/ZacharyDarland/"
               target="_blank"
               rel="noopener noreferrer"
-              class="hover:text-slate-900 underline underline-offset-4"
+              class="hover:underline underline-offset-4"
             >
               GitHub
             </a>
@@ -66,7 +72,7 @@ defmodule ZacharySiteWeb.Layouts do
               href="https://x.com/ZacharyDarland"
               target="_blank"
               rel="noopener noreferrer"
-              class="hover:text-slate-900 underline underline-offset-4"
+              class="hover:underline underline-offset-4"
             >
               X
             </a>
@@ -74,21 +80,21 @@ defmodule ZacharySiteWeb.Layouts do
               href="https://www.linkedin.com/in/zdarland/"
               target="_blank"
               rel="noopener noreferrer"
-              class="hover:text-slate-900 underline underline-offset-4"
+              class="hover:underline underline-offset-4"
             >
               LinkedIn
             </a>
-            <a href="/rss.xml" class="hover:text-slate-900 underline underline-offset-4">
+            <a href="/rss.xml" class="hover:underline underline-offset-4">
               RSS
             </a>
-            <a href="/llms.txt" class="hover:text-slate-900 underline underline-offset-4">
+            <a href="/llms.txt" class="hover:underline underline-offset-4">
               /llms.txt
             </a>
-            <a href="/sitemap.xml" class="hover:text-slate-900 underline underline-offset-4">
+            <a href="/sitemap.xml" class="hover:underline underline-offset-4">
               Sitemap
             </a>
           </div>
-          <p class="text-slate-500">
+          <p class="site-subtle">
             Systems &amp; IT consulting available for small teams.
           </p>
         </div>
@@ -96,6 +102,58 @@ defmodule ZacharySiteWeb.Layouts do
 
       <.flash_group flash={@flash} />
     </div>
+    """
+  end
+
+  attr :theme_groups, :list, required: true
+
+  defp theme_picker(assigns) do
+    ~H"""
+    <details id="theme-picker-menu" class="relative">
+      <summary class="site-pill list-none cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium select-none">
+        <span>Theme</span>
+        <.icon name="hero-chevron-down-micro" class="size-3.5 opacity-75" />
+      </summary>
+
+      <div
+        role="menu"
+        aria-label="Choose theme"
+        class="theme-menu-panel absolute right-0 mt-2 w-72 max-h-[75vh] overflow-y-auto p-2.5 z-50 space-y-3"
+      >
+        <div :for={{group_name, themes} <- @theme_groups} class="space-y-1">
+          <p class="site-subtle px-2 pt-1 font-mono text-[10px] uppercase tracking-wider">
+            {group_name}
+          </p>
+          <button
+            :for={theme <- themes}
+            type="button"
+            role="menuitem"
+            data-theme-option={theme.id}
+            onclick={"window.ZDTheme && window.ZDTheme.set('#{theme.id}')"}
+            class="theme-option-btn w-full cursor-pointer rounded px-2 py-1.5 text-left flex items-center justify-between gap-2 transition-colors"
+          >
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-semibold truncate">{theme.name}</span>
+                <.icon
+                  name="hero-check-micro"
+                  class="theme-option-check site-accent-text size-3.5 shrink-0"
+                />
+              </div>
+              <p class="site-subtle text-[11px] truncate">{theme.tagline}</p>
+            </div>
+
+            <div class="flex items-center -space-x-1 shrink-0" aria-hidden="true">
+              <span
+                :for={hex <- theme.swatches}
+                class="size-3 rounded-full border border-black/25"
+                style={"background-color: #{hex}"}
+              />
+            </div>
+          </button>
+        </div>
+      </div>
+    </details>
     """
   end
 
@@ -109,8 +167,8 @@ defmodule ZacharySiteWeb.Layouts do
       navigate={@navigate}
       class={[
         "transition-colors",
-        @active && "font-semibold text-[#15803D]",
-        !@active && "text-slate-600 hover:text-slate-900"
+        @active && "font-semibold site-accent-text",
+        !@active && "site-muted hover:opacity-80"
       ]}
     >
       {@label}

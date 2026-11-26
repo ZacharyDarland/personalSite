@@ -1,5 +1,6 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="light">
+<!DOCTYPE html> <% theme_pref = assigns[:theme] || "system" %>
+<% initial_theme = if theme_pref in [nil, "system"], do: "light", else: theme_pref %>
+<html lang="en" data-theme-pref={theme_pref} data-theme={initial_theme}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -11,7 +12,7 @@
       name="description"
       content={
         assigns[:meta_description] ||
-          "Systems engineer & solo software builder. Practical DevOps, security, K-12 IT notes, and small Elixir/LiveView tools."
+          "Systems engineer & solo software builder. Practical DevOps, security, K-12 IT notes, and small software projects."
       }
     />
     <link
@@ -27,11 +28,34 @@
     />
     <link rel="icon" type="image/svg+xml" href={~p"/favicon.svg"} />
     <link rel="icon" href={~p"/favicon.ico"} sizes="any" />
+    <script>
+      (() => {
+        const readCookie = (name) => {
+          const prefix = name + "=";
+          const match = document.cookie.split("; ").find((row) => row.startsWith(prefix));
+          return match ? decodeURIComponent(match.slice(prefix.length)) : null;
+        };
+
+        const pref = readCookie("zd_theme") || document.documentElement.dataset.themePref || "system";
+        const resolved =
+          pref === "system"
+            ? window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light"
+            : pref;
+
+        document.documentElement.dataset.themePref = pref;
+        document.documentElement.dataset.theme = resolved;
+      })();
+    </script>
     <link phx-track-static rel="stylesheet" href={~p"/assets/css/app.css"} />
     <script defer phx-track-static type="text/javascript" src={~p"/assets/js/app.js"}>
     </script>
   </head>
-  <body class="min-h-screen bg-[#FAF9F6] text-slate-900 antialiased">
-    {@inner_content}
+  <body class="min-h-screen antialiased relative overflow-x-hidden">
+    <ZacharySiteWeb.ThemeScene.backdrop />
+    <div class="relative z-10 min-h-screen flex flex-col">
+      {@inner_content}
+    </div>
   </body>
 </html>

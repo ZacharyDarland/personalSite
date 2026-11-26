@@ -17,7 +17,7 @@ defmodule ZacharySiteWeb.ProjectsLive do
      |> assign(:page_title, "Projects")
      |> assign(
        :meta_description,
-       "Active software tools, 2-week Elixir/LiveView bets, and archived experiments by Zachary Darland."
+       "Active software tools, apps, and archived experiments by Zachary Darland."
      )
      |> assign(:canonical_url, "https://zacharydarland.com/projects")
      |> assign(:filters, @filters)
@@ -38,10 +38,10 @@ defmodule ZacharySiteWeb.ProjectsLive do
     ~H"""
     <Layouts.app flash={@flash} current_path="/projects">
       <section class="space-y-3">
-        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+        <h1 class="site-heading text-2xl sm:text-3xl font-bold tracking-tight">
           Projects
         </h1>
-        <p class="text-sm sm:text-base text-slate-600 max-w-2xl">
+        <p class="site-muted text-sm sm:text-base max-w-2xl">
           A variety of projects I'm either working on now or have worked on previously
         </p>
 
@@ -52,10 +52,9 @@ defmodule ZacharySiteWeb.ProjectsLive do
             phx-click="filter"
             phx-value-status={key}
             class={[
-              "cursor-pointer rounded-md px-3 py-1.5 font-mono text-xs transition-colors border",
-              @active_filter == key && "bg-[#15803D] text-white border-[#15803D]",
-              @active_filter != key &&
-                "bg-white text-slate-700 border-slate-300 hover:border-slate-400"
+              "cursor-pointer px-3 py-1.5 font-mono text-xs transition-colors",
+              @active_filter == key && "site-pill-active",
+              @active_filter != key && "site-pill"
             ]}
           >
             {label}
@@ -66,37 +65,37 @@ defmodule ZacharySiteWeb.ProjectsLive do
       <section class="space-y-4">
         <div
           :if={@projects == []}
-          class="rounded-lg border border-dashed border-slate-300 bg-white/60 p-8 text-center text-sm text-slate-500"
+          class="site-card-dashed site-subtle p-8 text-center text-sm"
         >
           Nothing archived yet—every build starts small and gets evaluated at Day 30.
         </div>
 
         <article
           :for={project <- @projects}
-          class="rounded-lg border border-slate-200 bg-white/80 p-5 space-y-2.5"
+          class="site-card p-5 space-y-2.5"
         >
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2.5">
-              <h2 class="text-lg font-semibold text-slate-900">{project.name}</h2>
-              <span class="font-mono text-xs text-slate-500">· {project.kind}</span>
+              <h2 class="site-heading text-lg font-semibold">{project.name}</h2>
+              <span class="site-subtle font-mono text-xs">· {project.kind}</span>
             </div>
             <span class={[
-              "rounded-full px-2.5 py-0.5 font-mono text-[11px] font-medium border",
-              project.status == :live && "bg-emerald-50 text-[#15803D] border-emerald-200",
-              project.status == :in_progress && "bg-amber-50 text-amber-800 border-amber-200",
-              project.status == :archived && "bg-slate-100 text-slate-600 border-slate-300"
+              "rounded-full px-2.5 py-0.5 font-mono text-[11px] font-medium",
+              project.status == :live && "site-badge-live",
+              project.status == :in_progress && "site-badge-progress",
+              project.status == :archived && "site-badge-archived"
             ]}>
               {project.status_label}
             </span>
           </div>
 
-          <p class="text-sm leading-relaxed text-slate-700">{project.summary}</p>
+          <p class="site-text text-sm leading-relaxed">{project.summary}</p>
 
           <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
             <div class="flex flex-wrap gap-1.5">
               <span
                 :for={tech <- project.stack}
-                class="rounded bg-slate-100 px-2 py-0.5 font-mono text-[11px] text-slate-700"
+                class="site-tag px-2 py-0.5 font-mono text-[11px]"
               >
                 {tech}
               </span>
@@ -105,7 +104,7 @@ defmodule ZacharySiteWeb.ProjectsLive do
             <.link
               :if={project.url}
               navigate={project.url}
-              class="text-xs font-medium text-[#15803D] hover:underline font-mono"
+              class="site-accent-text text-xs font-medium hover:underline font-mono"
             >
               Open &rarr;
             </.link>

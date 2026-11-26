@@ -8,6 +8,7 @@ defmodule ZacharySiteWeb.Router do
     plug :put_root_layout, html: {ZacharySiteWeb.Layouts, :root}
     plug :protect_from_forgery
     plug :put_secure_browser_headers
+    plug ZacharySiteWeb.Plugs.Theme
   end
 
   scope "/", ZacharySiteWeb do

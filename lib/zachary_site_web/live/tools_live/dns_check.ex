@@ -52,14 +52,14 @@ defmodule ZacharySiteWeb.ToolsLive.DnsCheck do
       <section class="space-y-3">
         <.link
           navigate={~p"/tools"}
-          class="inline-block font-mono text-xs text-slate-500 hover:text-slate-900"
+          class="site-subtle inline-block font-mono text-xs hover:underline underline-offset-4"
         >
           &larr; All Tools
         </.link>
-        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+        <h1 class="site-heading text-2xl sm:text-3xl font-bold tracking-tight">
           DNS &amp; Email Hygiene Checker
         </h1>
-        <p class="text-sm sm:text-base text-slate-600 max-w-2xl">
+        <p class="site-muted text-sm sm:text-base max-w-2xl">
           Quick live lookup for <strong>MX</strong>, <strong>SPF</strong>, <strong>DMARC</strong>,
           and <strong>CAA</strong> records using Erlang's built-in resolver. Nothing is logged or
           stored.
@@ -72,37 +72,37 @@ defmodule ZacharySiteWeb.ToolsLive.DnsCheck do
             value={@domain_input}
             placeholder="example.com"
             aria-label="Domain name"
-            class="flex-1 rounded-md border border-slate-300 bg-white px-3.5 py-2.5 font-mono text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#15803D] focus:outline-none"
+            class="site-input flex-1 px-3.5 py-2.5 font-mono text-sm"
           />
           <button
             type="submit"
-            class="cursor-pointer rounded-md bg-[#15803D] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#166534] transition-colors"
+            class="site-btn-primary cursor-pointer px-5 py-2.5 text-sm font-medium"
           >
             Check Domain
           </button>
         </form>
 
-        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 font-mono">
+        <div class="site-subtle flex flex-wrap items-center gap-2 text-xs font-mono">
           <span>Quick samples:</span>
           <button
             :for={sample <- ~w(zacharydarland.com elixir-lang.org google.com)}
             type="button"
             phx-click="sample"
             phx-value-domain={sample}
-            class="cursor-pointer rounded border border-slate-300 bg-white px-2 py-0.5 hover:border-slate-500 text-slate-700"
+            class="site-pill cursor-pointer px-2 py-0.5"
           >
             {sample}
           </button>
         </div>
 
-        <p :if={@error} class="text-sm font-medium text-red-700">{@error}</p>
+        <p :if={@error} class="text-sm font-medium text-red-500">{@error}</p>
       </section>
 
       <section :if={@report} class="space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white p-4">
+        <div class="site-card flex flex-wrap items-center justify-between gap-2 p-4">
           <div>
-            <p class="font-mono text-xs text-slate-500">Inspected Domain</p>
-            <p class="font-mono text-lg font-semibold text-slate-900">{@report.domain}</p>
+            <p class="site-subtle font-mono text-xs">Inspected Domain</p>
+            <p class="site-heading font-mono text-lg font-semibold">{@report.domain}</p>
           </div>
           <.status_badge status={@report.overall_status} />
         </div>
@@ -110,24 +110,24 @@ defmodule ZacharySiteWeb.ToolsLive.DnsCheck do
         <div class="space-y-3">
           <article
             :for={check <- @report.checks}
-            class="rounded-lg border border-slate-200 bg-white/90 p-5 space-y-2.5"
+            class="site-card p-5 space-y-2.5"
           >
             <div class="flex items-center justify-between gap-2">
-              <h2 class="text-base font-semibold text-slate-900">{check.label}</h2>
+              <h2 class="site-heading text-base font-semibold">{check.label}</h2>
               <.status_badge status={check.status} />
             </div>
 
-            <p class="text-sm text-slate-700">{check.summary}</p>
+            <p class="site-text text-sm">{check.summary}</p>
 
             <div
               :if={check.records != []}
-              class="rounded bg-slate-900 p-3 font-mono text-xs text-slate-100 overflow-x-auto space-y-1"
+              class="site-code-box p-3 font-mono text-xs overflow-x-auto space-y-1"
             >
               <div :for={record <- check.records}>{record}</div>
             </div>
 
-            <p class="text-xs leading-relaxed text-slate-600">
-              <span class="font-semibold text-slate-800">Note:</span>
+            <p class="site-muted text-xs leading-relaxed">
+              <span class="site-heading font-semibold">Note:</span>
               {check.hint}
             </p>
           </article>
@@ -142,10 +142,10 @@ defmodule ZacharySiteWeb.ToolsLive.DnsCheck do
   defp status_badge(assigns) do
     ~H"""
     <span class={[
-      "rounded-full px-2.5 py-0.5 font-mono text-xs font-medium border",
-      @status == :pass && "bg-emerald-50 text-[#15803D] border-emerald-200",
-      @status == :warn && "bg-amber-50 text-amber-800 border-amber-200",
-      @status == :missing && "bg-red-50 text-red-700 border-red-200"
+      "rounded-full px-2.5 py-0.5 font-mono text-xs font-medium",
+      @status == :pass && "site-badge-live",
+      @status == :warn && "site-badge-progress",
+      @status == :missing && "site-badge-missing"
     ]}>
       {status_label(@status)}
     </span>
