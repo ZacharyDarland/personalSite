@@ -15,7 +15,8 @@ defmodule ZacharySite.Projects do
       stack: ["Android", "GPS"],
       url: nil,
       external?: false,
-      featured: true
+      featured: true,
+      updated_at: ~D[2026-11-25]
     },
     %{
       slug: "dns-email-hygiene-checker",
@@ -28,7 +29,8 @@ defmodule ZacharySite.Projects do
       stack: ["Phoenix LiveView", "Erlang :inet_res"],
       url: "/tools/dns-check",
       external?: false,
-      featured: true
+      featured: true,
+      updated_at: ~D[2026-11-24]
     }
   ]
 
@@ -36,6 +38,12 @@ defmodule ZacharySite.Projects do
 
   def featured_projects do
     Enum.filter(@projects, & &1.featured)
+  end
+
+  def recently_touched(limit \\ 2) do
+    @projects
+    |> Enum.sort_by(& &1.updated_at, {:desc, Date})
+    |> Enum.take(limit)
   end
 
   def by_status(nil), do: @projects

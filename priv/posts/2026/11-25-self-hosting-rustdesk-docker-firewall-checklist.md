@@ -96,5 +96,3 @@ docker logs --tail 30 rustdesk-hbbr
 - **Cloud Provider Security Groups:** Opening `ufw` inside the VM does nothing if Hetzner, AWS, or DigitalOcean still blocks `21116/udp` at the hypervisor firewall.
 - **Back up `/srv/rustdesk/hbbs/id_ed25519*`:** Store the keypair in your encrypted password vault so moving servers never forces you to re-configure dozens of endpoints.
 
-*(Note: I stumbled through getting RustDesk wired up smoothly back when I ran it; these days I use MeshCentral for day-to-day device management, though this checklist still holds if you want a clean self-hosted RustDesk relay.)*
-

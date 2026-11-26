@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ZD monogram">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#0F172A" stroke="#1E293B" stroke-width="2" />
+  <path
+    d="M13 18 H29 L13 41 H29"
+    fill="none"
+    stroke="#FAF9F6"
+    stroke-width="4.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M36 18 V41 H42.5 C48.5 41 51.5 36.5 51.5 29.5 C51.5 22.5 48.5 18 42.5 18 Z"
+    fill="none"
+    stroke="#FAF9F6"
+    stroke-width="4.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <rect x="13" y="49" width="38.5" height="3.5" rx="1.75" fill="#22C55E" />
+</svg>

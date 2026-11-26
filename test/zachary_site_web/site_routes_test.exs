@@ -23,6 +23,7 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     assert html =~ "https://github.com/ZacharyDarland/"
     assert html =~ "https://x.com/ZacharyDarland"
     assert html =~ "https://www.linkedin.com/in/zdarland/"
+    assert html =~ ~s(rel="icon" type="image/svg+xml" href="/favicon.svg")
 
     refute html =~ "Built with Elixir"
     refute html =~ "Try DNS Hygiene Tool"
@@ -62,7 +63,7 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     conn = get(conn, ~p"/blog/self-hosting-rustdesk-docker-firewall-checklist")
     show_html = html_response(conn, 200)
     assert show_html =~ "21116"
-    assert show_html =~ "MeshCentral"
+    refute show_html =~ "MeshCentral"
 
     assert show_html =~
              ~s(rel="canonical" href="https://zacharydarland.com/blog/self-hosting-rustdesk-docker-firewall-checklist")
@@ -112,5 +113,10 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     health_conn = get(conn, ~p"/healthz")
     assert health_conn.status == 200
     assert health_conn.resp_body == "ok\n"
+
+    favicon_conn = get(conn, ~p"/favicon.svg")
+    assert favicon_conn.status == 200
+    assert favicon_conn.resp_body =~ "<svg"
+    assert favicon_conn.resp_body =~ "ZD monogram"
   end
 end
