@@ -49,12 +49,15 @@ mix phx.server
 
 2. Commit and push—Coolify/Docker builds the release and compiles the post directly into RAM.
 
-## Production Deployment (Coolify / Docker)
+## Production Deployment (Coolify Git Docker Compose + Cloudflare Tunnel)
 
-The repository includes a release `Dockerfile` (`mix phx.gen.release --docker`). Set:
-- `DATABASE_URL`
-- `SECRET_KEY_BASE` (`mix phx.gen.secret`)
-- `PHX_HOST=zacharydarland.com`
-- `PHX_SERVER=true`
+Deploy the entire stack (`web` + `db`) as one integrated Git-connected resource in Coolify:
 
-Point the Coolify healthcheck at `/healthz`.
+1. In Coolify, create a **Private Repository (GitHub App)** resource using the **Docker Compose** Build Pack.
+2. Set **Docker Compose Location** to `/docker-compose.prod.yml`.
+3. Set the required environment variables in Coolify:
+   - `SECRET_KEY_BASE` (generate with `openssl rand -base64 48`)
+   - `POSTGRES_PASSWORD` (strong database password)
+   - `PHX_HOST=zacharydarland.com`
+4. Assign your domain (`http://zacharydarland.com` when Cloudflare Tunnel handles HTTPS) to the **`web`** service on port `4000`.
+5. On every push to GitHub, Coolify rebuilds the Phoenix release, runs `./migrate` automatically on startup, and verifies health via `/healthz`.
