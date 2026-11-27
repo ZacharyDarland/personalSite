@@ -36,7 +36,8 @@
           return match ? decodeURIComponent(match.slice(prefix.length)) : null;
         };
 
-        const pref = readCookie("zd_theme") || document.documentElement.dataset.themePref || "system";
+        const rawPref = readCookie("zd_theme") || document.documentElement.dataset.themePref || "system";
+        const pref = rawPref === "brutalist-metal" ? "heavy-metal" : rawPref;
         const resolved =
           pref === "system"
             ? window.matchMedia("(prefers-color-scheme: dark)").matches

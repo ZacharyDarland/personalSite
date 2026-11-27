@@ -12,15 +12,17 @@ defmodule ZacharySite.ThemesTest do
 
     expected = ~w(
       system light dark
-      tokyo-midnight crt-amber retro-os corgi brutalist-metal
-      forest monsoon volcano aquarium aurora orbital packet-sniffer outrun red-rock
+      tokyo-midnight crt-amber retro-os corgi
+      heavy-metal forest monsoon volcano aquarium aurora orbital packet-sniffer outrun red-rock
     )
 
     assert MapSet.new(Themes.ids()) == MapSet.new(expected)
   end
 
-  test "validates cookie values safely and falls back to system" do
+  test "validates cookie values safely and migrates brutalist-metal to heavy-metal" do
     assert Themes.valid_theme("aquarium") == "aquarium"
+    assert Themes.valid_theme("heavy-metal") == "heavy-metal"
+    assert Themes.valid_theme("brutalist-metal") == "heavy-metal"
     assert Themes.valid_theme("tokyo-midnight") == "tokyo-midnight"
     assert Themes.valid_theme("packet-sniffer") == "packet-sniffer"
     assert Themes.valid_theme("unknown") == "system"

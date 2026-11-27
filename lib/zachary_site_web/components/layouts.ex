@@ -118,9 +118,9 @@ defmodule ZacharySiteWeb.Layouts do
       <div
         role="menu"
         aria-label="Choose theme"
-        class="theme-menu-panel absolute right-0 mt-2 w-72 max-h-[75vh] overflow-y-auto p-2.5 z-50 space-y-3"
+        class="theme-menu-panel absolute right-0 mt-2 w-60 max-h-[75vh] overflow-y-auto p-2 z-50 space-y-2.5"
       >
-        <div :for={{group_name, themes} <- @theme_groups} class="space-y-1">
+        <div :for={{group_name, themes} <- @theme_groups} class="space-y-0.5">
           <p class="site-subtle px-2 pt-1 font-mono text-[10px] uppercase tracking-wider">
             {group_name}
           </p>
@@ -132,15 +132,12 @@ defmodule ZacharySiteWeb.Layouts do
             onclick={"window.ZDTheme && window.ZDTheme.set('#{theme.id}')"}
             class="theme-option-btn w-full cursor-pointer rounded px-2 py-1.5 text-left flex items-center justify-between gap-2 transition-colors"
           >
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <span class="text-xs font-semibold truncate">{theme.name}</span>
-                <.icon
-                  name="hero-check-micro"
-                  class="theme-option-check site-accent-text size-3.5 shrink-0"
-                />
-              </div>
-              <p class="site-subtle text-[11px] truncate">{theme.tagline}</p>
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="text-xs font-medium truncate">{theme.name}</span>
+              <.icon
+                name="hero-check-micro"
+                class="theme-option-check site-accent-text size-3.5 shrink-0"
+              />
             </div>
 
             <div class="flex items-center -space-x-1 shrink-0" aria-hidden="true">

@@ -251,13 +251,13 @@ html[data-theme="corgi"] {
   color-scheme: light;
 }
 
-html[data-theme="brutalist-metal"] {
-  --bg-page: #09090b;
-  --bg-page-gradient: none;
-  --bg-header: #09090b;
-  --bg-card: #111114;
-  --bg-card-hover: #18181b;
-  --bg-card-subtle: #0e0e11;
+html[data-theme="heavy-metal"] {
+  --bg-page: #08080a;
+  --bg-page-gradient: radial-gradient(ellipse at 50% 100%, rgba(153, 27, 27, 0.25), transparent 62%), linear-gradient(180deg, #050507 0%, #0d0709 65%, #19080a 100%);
+  --bg-header: rgba(8, 8, 10, 0.9);
+  --bg-card: rgba(14, 14, 18, 0.88);
+  --bg-card-hover: rgba(24, 24, 29, 0.95);
+  --bg-card-subtle: rgba(14, 14, 18, 0.65);
   --bg-input: #09090b;
   --bg-pill: #111114;
   --bg-tag: #27272a;
@@ -848,8 +848,8 @@ html[data-theme="retro-os"] .site-header {
   box-shadow: inset 0 -1px 0 #ffffff;
 }
 
-html[data-theme="brutalist-metal"] h1,
-html[data-theme="brutalist-metal"] h2 {
+html[data-theme="heavy-metal"] h1,
+html[data-theme="heavy-metal"] h2 {
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -881,7 +881,7 @@ html[data-theme-pref="tokyo-midnight"] [data-theme-option="tokyo-midnight"],
 html[data-theme-pref="crt-amber"] [data-theme-option="crt-amber"],
 html[data-theme-pref="retro-os"] [data-theme-option="retro-os"],
 html[data-theme-pref="corgi"] [data-theme-option="corgi"],
-html[data-theme-pref="brutalist-metal"] [data-theme-option="brutalist-metal"],
+html[data-theme-pref="heavy-metal"] [data-theme-option="heavy-metal"],
 html[data-theme-pref="forest"] [data-theme-option="forest"],
 html[data-theme-pref="monsoon"] [data-theme-option="monsoon"],
 html[data-theme-pref="volcano"] [data-theme-option="volcano"],
@@ -902,7 +902,7 @@ html[data-theme-pref="tokyo-midnight"] [data-theme-option="tokyo-midnight"] .the
 html[data-theme-pref="crt-amber"] [data-theme-option="crt-amber"] .theme-option-check,
 html[data-theme-pref="retro-os"] [data-theme-option="retro-os"] .theme-option-check,
 html[data-theme-pref="corgi"] [data-theme-option="corgi"] .theme-option-check,
-html[data-theme-pref="brutalist-metal"] [data-theme-option="brutalist-metal"] .theme-option-check,
+html[data-theme-pref="heavy-metal"] [data-theme-option="heavy-metal"] .theme-option-check,
 html[data-theme-pref="forest"] [data-theme-option="forest"] .theme-option-check,
 html[data-theme-pref="monsoon"] [data-theme-option="monsoon"] .theme-option-check,
 html[data-theme-pref="volcano"] [data-theme-option="volcano"] .theme-option-check,
@@ -927,6 +927,7 @@ html[data-theme-pref="red-rock"] [data-theme-option="red-rock"] .theme-option-ch
 
 html[data-theme="crt-amber"] .scene-crt-amber,
 html[data-theme="corgi"] .scene-corgi,
+html[data-theme="heavy-metal"] .scene-heavy-metal,
 html[data-theme="forest"] .scene-forest,
 html[data-theme="monsoon"] .scene-monsoon,
 html[data-theme="volcano"] .scene-volcano,
@@ -958,11 +959,235 @@ html[data-theme="red-rock"] .scene-red-rock {
   box-shadow: inset 0 0 110px rgba(0, 0, 0, 0.85);
 }
 
-/* Corgi Paw Pattern */
-.scene-corgi {
+/* Corgi Mode: paw pattern + wandering cartoon dogs */
+.corgi-paws {
+  position: absolute;
+  inset: 0;
   opacity: 0.14;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='%23d97706'%3E%3Cellipse cx='48' cy='58' rx='10' ry='8'/%3E%3Ccircle cx='35' cy='44' r='4'/%3E%3Ccircle cx='44' cy='38' r='4'/%3E%3Ccircle cx='54' cy='38' r='4'/%3E%3Ccircle cx='62' cy='45' r='4'/%3E%3C/g%3E%3C/svg%3E");
   background-size: 96px 96px;
+}
+
+.corgi-playground {
+  position: absolute;
+  inset: 0;
+}
+
+.wander-dog {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0.92;
+  will-change: transform;
+}
+
+.wander-dog-flip {
+  transition: transform 220ms ease;
+}
+
+.wander-dog.is-walking .wander-dog-bob {
+  animation: dog-bob 0.34s ease-in-out infinite;
+}
+
+.wander-dog.is-running .wander-dog-bob {
+  animation: dog-bob 0.18s ease-in-out infinite;
+}
+
+.dog-leg {
+  transform-box: fill-box;
+  transform-origin: top center;
+}
+
+.wander-dog.is-walking .dog-leg-a {
+  animation: dog-stride-a 0.34s ease-in-out infinite;
+}
+
+.wander-dog.is-walking .dog-leg-b {
+  animation: dog-stride-b 0.34s ease-in-out infinite;
+}
+
+.wander-dog.is-running .dog-leg-a {
+  animation: dog-stride-a 0.17s ease-in-out infinite;
+}
+
+.wander-dog.is-running .dog-leg-b {
+  animation: dog-stride-b 0.17s ease-in-out infinite;
+}
+
+.dog-tail {
+  transform-box: fill-box;
+  transform-origin: right center;
+  animation: tail-wag 0.9s ease-in-out infinite;
+}
+
+.dog-speech {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translate(-50%, 6px) scale(0.92);
+  opacity: 0;
+  white-space: nowrap;
+  padding: 0.25rem 0.6rem;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #3b2314;
+  background-color: #fffdf8;
+  border: 1.5px solid #8c3e18;
+  border-radius: 9999px;
+  box-shadow: 0 2px 6px rgba(59, 35, 20, 0.16);
+  transition: opacity 180ms ease, transform 180ms ease;
+  pointer-events: none;
+}
+
+.dog-speech::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 5px 5px 0 5px;
+  border-style: solid;
+  border-color: #8c3e18 transparent transparent transparent;
+}
+
+.dog-speech.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+.park-prop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: opacity 150ms ease;
+}
+
+.park-prop.prop-visible {
+  opacity: 0.95;
+}
+
+.corgi-dog-bed {
+  width: 112px;
+  height: 76px;
+  z-index: 0;
+  transition: opacity 0.45s ease, transform 0.35s ease;
+}
+
+.wander-dog.is-resting .wander-dog-bob {
+  transform: translateY(4px) scale(0.96, 0.84);
+}
+
+.corgi-rabbit.is-sneaking .rabbit-hop {
+  animation: rabbit-sneak 1.4s ease-in-out infinite;
+}
+
+.corgi-treats-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.park-treat {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 28px;
+  height: 18px;
+  margin-left: -14px;
+  margin-top: -9px;
+  pointer-events: none;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 2px 3px rgba(68, 42, 16, 0.25));
+  animation: treat-drop 0.28s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+}
+
+.ball-spin {
+  animation: prop-spin 1.1s linear infinite;
+}
+
+.frisbee-spin {
+  animation: frisbee-tilt 0.9s ease-in-out infinite;
+}
+
+.rabbit-hop {
+  animation: rabbit-hop 0.26s ease-in-out infinite;
+}
+
+/* Heavy Metal: Metalocalypse Mordhaus Fortress, Searchlights, Lightning & Pyro */
+.metal-storm-glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 20%, rgba(220, 38, 38, 0.12), transparent 55%),
+    radial-gradient(ellipse at 80% 15%, rgba(185, 28, 28, 0.14), transparent 52%);
+}
+
+.metal-searchlight {
+  position: absolute;
+  bottom: 18vh;
+  width: 240px;
+  height: 115vh;
+  background: linear-gradient(180deg, rgba(244, 244, 238, 0), rgba(220, 38, 38, 0.12) 70%, rgba(244, 244, 238, 0.22));
+  clip-path: polygon(45% 100%, 55% 100%, 100% 0%, 0% 0%);
+  transform-origin: bottom center;
+  filter: blur(2px);
+}
+
+.metal-searchlight-left {
+  left: 10%;
+  animation: metal-beam-left 11s ease-in-out infinite;
+}
+
+.metal-searchlight-right {
+  right: 11%;
+  animation: metal-beam-right 13s ease-in-out infinite;
+}
+
+.metal-pyro {
+  position: absolute;
+  bottom: 12vh;
+  width: 220px;
+  height: 240px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(239, 68, 68, 0.35), rgba(249, 115, 22, 0.14) 45%, transparent 70%);
+  filter: blur(18px);
+  animation: metal-pyro-pulse 2.4s ease-in-out infinite;
+}
+
+.metal-pyro-left { left: 4%; }
+.metal-pyro-right { right: 5%; animation-delay: -1.2s; }
+
+.metal-lightning {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 62vh;
+  opacity: 0;
+  animation: metal-flash 9.5s linear infinite;
+}
+
+.metal-fortress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 74vh;
+  min-height: 450px;
+  max-height: 780px;
+}
+
+.metal-windows {
+  animation: lantern-flicker 3.6s ease-in-out infinite;
+}
+
+.metal-smoke {
+  animation: tree-sway 9s ease-in-out infinite;
 }
 
 /* Forest */
@@ -1051,15 +1276,15 @@ html[data-theme="red-rock"] .scene-red-rock {
 }
 
 .monsoon-rain-1 {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='180' viewBox='0 0 120 180'%3E%3Cg stroke='%23cbd5e1' stroke-width='1.15' stroke-linecap='round' opacity='0.28'%3E%3Cline x1='18' y1='10' x2='18' y2='44'/%3E%3Cline x1='52' y1='64' x2='52' y2='106'/%3E%3Cline x1='86' y1='22' x2='86' y2='58'/%3E%3Cline x1='108' y1='112' x2='108' y2='152'/%3E%3Cline x1='34' y1='132' x2='34' y2='168'/%3E%3C/g%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='180' viewBox='0 0 120 180'%3E%3Cg stroke='%23e2e8f0' stroke-width='1.5' stroke-linecap='round' opacity='0.52'%3E%3Cline x1='14' y1='8' x2='14' y2='46'/%3E%3Cline x1='42' y1='64' x2='42' y2='108'/%3E%3Cline x1='74' y1='20' x2='74' y2='60'/%3E%3Cline x1='102' y1='106' x2='102' y2='150'/%3E%3Cline x1='28' y1='130' x2='28' y2='170'/%3E%3Cline x1='88' y1='76' x2='88' y2='116'/%3E%3Cline x1='58' y1='144' x2='58' y2='176'/%3E%3C/g%3E%3C/svg%3E");
   background-size: 120px 180px;
-  animation: monsoon-sheet-1 0.72s linear infinite;
+  animation: monsoon-sheet-1 0.68s linear infinite;
 }
 
 .monsoon-rain-2 {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='220' viewBox='0 0 160 220'%3E%3Cg stroke='%2393c5fd' stroke-width='1' stroke-linecap='round' opacity='0.2'%3E%3Cline x1='24' y1='18' x2='24' y2='48'/%3E%3Cline x1='74' y1='90' x2='74' y2='124'/%3E%3Cline x1='128' y1='38' x2='128' y2='70'/%3E%3Cline x1='102' y1='154' x2='102' y2='190'/%3E%3C/g%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='220' viewBox='0 0 160 220'%3E%3Cg stroke='%2393c5fd' stroke-width='1.2' stroke-linecap='round' opacity='0.36'%3E%3Cline x1='20' y1='14' x2='20' y2='52'/%3E%3Cline x1='64' y1='84' x2='64' y2='124'/%3E%3Cline x1='112' y1='32' x2='112' y2='72'/%3E%3Cline x1='144' y1='116' x2='144' y2='158'/%3E%3Cline x1='92' y1='154' x2='92' y2='196'/%3E%3Cline x1='38' y1='174' x2='38' y2='210'/%3E%3C/g%3E%3C/svg%3E");
   background-size: 160px 220px;
-  animation: monsoon-sheet-2 1.15s linear infinite;
+  animation: monsoon-sheet-2 1.05s linear infinite;
 }
 
 .monsoon-streaks {
@@ -1071,26 +1296,34 @@ html[data-theme="red-rock"] .scene-red-rock {
 .rain-streak {
   position: absolute;
   top: -120px;
-  width: 1.5px;
-  height: 72px;
+  width: 2px;
+  height: 78px;
   border-radius: 9999px;
-  background: linear-gradient(180deg, rgba(186, 230, 253, 0), rgba(226, 232, 240, 0.55));
+  background: linear-gradient(180deg, rgba(186, 230, 253, 0), rgba(226, 232, 240, 0.78));
   will-change: transform;
   animation: monsoon-drop-fall 0.85s linear infinite;
 }
 
-.rs1  { left: 6%;  height: 68px; animation-duration: 0.74s; animation-delay: -0.1s; }
-.rs2  { left: 14%; height: 84px; animation-duration: 0.92s; animation-delay: -0.6s; }
-.rs3  { left: 22%; height: 56px; animation-duration: 0.68s; animation-delay: -0.35s; }
-.rs4  { left: 31%; height: 76px; animation-duration: 0.86s; animation-delay: -0.75s; }
-.rs5  { left: 40%; height: 62px; animation-duration: 0.79s; animation-delay: -0.2s; }
-.rs6  { left: 49%; height: 80px; animation-duration: 0.95s; animation-delay: -0.5s; }
-.rs7  { left: 58%; height: 64px; animation-duration: 0.71s; animation-delay: -0.85s; }
-.rs8  { left: 67%; height: 78px; animation-duration: 0.88s; animation-delay: -0.15s; }
-.rs9  { left: 75%; height: 58px; animation-duration: 0.66s; animation-delay: -0.45s; }
-.rs10 { left: 83%; height: 82px; animation-duration: 0.91s; animation-delay: -0.65s; }
-.rs11 { left: 90%; height: 70px; animation-duration: 0.76s; animation-delay: -0.3s; }
-.rs12 { left: 96%; height: 60px; animation-duration: 0.82s; animation-delay: -0.55s; }
+.rs1  { left: 4%;  height: 72px; animation-duration: 0.74s; animation-delay: -0.1s; }
+.rs2  { left: 9%;  height: 86px; animation-duration: 0.92s; animation-delay: -0.6s; }
+.rs3  { left: 15%; height: 60px; animation-duration: 0.68s; animation-delay: -0.35s; }
+.rs4  { left: 20%; height: 80px; animation-duration: 0.86s; animation-delay: -0.75s; }
+.rs5  { left: 25%; height: 66px; animation-duration: 0.79s; animation-delay: -0.2s; }
+.rs6  { left: 31%; height: 84px; animation-duration: 0.95s; animation-delay: -0.5s; }
+.rs7  { left: 37%; height: 68px; animation-duration: 0.71s; animation-delay: -0.85s; }
+.rs8  { left: 43%; height: 78px; animation-duration: 0.88s; animation-delay: -0.15s; }
+.rs9  { left: 49%; height: 62px; animation-duration: 0.66s; animation-delay: -0.45s; }
+.rs10 { left: 55%; height: 82px; animation-duration: 0.91s; animation-delay: -0.65s; }
+.rs11 { left: 61%; height: 70px; animation-duration: 0.76s; animation-delay: -0.3s; }
+.rs12 { left: 66%; height: 64px; animation-duration: 0.82s; animation-delay: -0.55s; }
+.rs13 { left: 71%; height: 88px; animation-duration: 0.73s; animation-delay: -0.4s; }
+.rs14 { left: 76%; height: 66px; animation-duration: 0.89s; animation-delay: -0.12s; }
+.rs15 { left: 81%; height: 78px; animation-duration: 0.69s; animation-delay: -0.72s; }
+.rs16 { left: 85%; height: 74px; animation-duration: 0.94s; animation-delay: -0.28s; }
+.rs17 { left: 89%; height: 62px; animation-duration: 0.77s; animation-delay: -0.62s; }
+.rs18 { left: 93%; height: 84px; animation-duration: 0.84s; animation-delay: -0.05s; }
+.rs19 { left: 96%; height: 68px; animation-duration: 0.71s; animation-delay: -0.48s; }
+.rs20 { left: 99%; height: 76px; animation-duration: 0.87s; animation-delay: -0.81s; }
 
 /* Volcano */
 .volcano-glow {
@@ -1355,22 +1588,37 @@ html[data-theme="red-rock"] .scene-red-rock {
   right: 0;
   height: 18vh;
   min-height: 110px;
-  perspective: 260px;
   overflow: hidden;
-  border-top: 1px solid rgba(34, 211, 238, 0.5);
-  background: linear-gradient(180deg, rgba(244, 63, 94, 0.12), rgba(19, 9, 38, 0.95));
+  border-top: 1px solid rgba(34, 211, 238, 0.55);
+  background: linear-gradient(180deg, rgba(244, 63, 94, 0.14), rgba(19, 9, 38, 0.95));
 }
 
-.outrun-grid {
+.outrun-grid-rays {
   position: absolute;
-  inset: -40% -50% 0 -50%;
-  transform: rotateX(62deg);
-  background-image:
-    linear-gradient(to right, rgba(34, 211, 238, 0.35) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(244, 63, 94, 0.35) 1px, transparent 1px);
-  background-size: 48px 40px;
-  animation: outrun-scroll 2.4s linear infinite;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
+
+.outrun-hline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0%;
+  height: 1.5px;
+  background: rgba(244, 63, 94, 0.52);
+  box-shadow: 0 0 6px rgba(244, 63, 94, 0.45);
+  animation: outrun-horizon-line 3.2s cubic-bezier(0.55, 0.05, 0.85, 0.25) infinite;
+}
+
+.hl1 { animation-delay: 0s; }
+.hl2 { animation-delay: -0.4s; }
+.hl3 { animation-delay: -0.8s; }
+.hl4 { animation-delay: -1.2s; }
+.hl5 { animation-delay: -1.6s; }
+.hl6 { animation-delay: -2.0s; }
+.hl7 { animation-delay: -2.4s; }
+.hl8 { animation-delay: -2.8s; }
 
 /* Red-Rock Dusk */
 .red-rock-mesas {
@@ -1507,9 +1755,80 @@ html[data-theme="red-rock"] .scene-red-rock {
   to { transform: translateY(-50%); }
 }
 
-@keyframes outrun-scroll {
-  from { background-position: 0 0; }
-  to { background-position: 0 40px; }
+@keyframes outrun-horizon-line {
+  0% { top: 0%; opacity: 0; }
+  12% { opacity: 0.85; }
+  92% { opacity: 0.9; }
+  100% { top: 100%; opacity: 0; }
+}
+
+@keyframes dog-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.5px); }
+}
+
+@keyframes dog-stride-a {
+  0%, 100% { transform: rotate(-16deg); }
+  50% { transform: rotate(18deg); }
+}
+
+@keyframes dog-stride-b {
+  0%, 100% { transform: rotate(18deg); }
+  50% { transform: rotate(-16deg); }
+}
+
+@keyframes tail-wag {
+  0%, 100% { transform: rotate(-10deg); }
+  50% { transform: rotate(14deg); }
+}
+
+@keyframes prop-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes frisbee-tilt {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(5deg); }
+}
+
+@keyframes rabbit-hop {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-9px) rotate(4deg); }
+}
+
+@keyframes rabbit-sneak {
+  0%, 100% { transform: translateY(0) scaleY(0.96); }
+  45% { transform: translateY(-2px) scaleY(1.02); }
+  70% { transform: translateY(0) scaleY(0.94); }
+}
+
+@keyframes treat-drop {
+  0% { transform: translate3d(var(--tx, 0px), calc(var(--ty, 0px) - 24px), 0) scale(0.6) rotate(-14deg); opacity: 0; }
+  75% { transform: translate3d(var(--tx, 0px), calc(var(--ty, 0px) + 2px), 0) scale(1.1) rotate(6deg); opacity: 1; }
+  100% { transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0) scale(1) rotate(var(--trot, 0deg)); opacity: 1; }
+}
+
+@keyframes metal-beam-left {
+  0%, 100% { transform: rotate(-18deg); opacity: 0.65; }
+  50% { transform: rotate(22deg); opacity: 0.95; }
+}
+
+@keyframes metal-beam-right {
+  0%, 100% { transform: rotate(20deg); opacity: 0.65; }
+  50% { transform: rotate(-22deg); opacity: 0.95; }
+}
+
+@keyframes metal-pyro-pulse {
+  0%, 100% { transform: scale(0.92); opacity: 0.65; }
+  50% { transform: scale(1.12); opacity: 1; }
+}
+
+@keyframes metal-flash {
+  0%, 61%, 65%, 68%, 100% { opacity: 0; }
+  62% { opacity: 0.95; }
+  64% { opacity: 0.25; }
+  66% { opacity: 0.85; }
 }
 
 @keyframes cloud-drift {

@@ -146,12 +146,23 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     assert default_html =~ ~s(data-theme-option="outrun")
     assert default_html =~ ~s(data-theme-option="red-rock")
     assert default_html =~ ~s(data-theme-option="corgi")
-    assert default_html =~ ~s(data-theme-option="brutalist-metal")
+    assert default_html =~ ~s(data-theme-option="heavy-metal")
+    assert default_html =~ "Heavy Metal"
     assert default_html =~ ~s(data-theme-option="retro-os")
     assert default_html =~ ~s(data-theme-option="crt-amber")
     assert default_html =~ ~s(data-theme-option="forest")
     assert default_html =~ ~s(data-theme-option="orbital")
     assert default_html =~ ~s(data-theme-option="packet-sniffer")
+    refute default_html =~ "Follows your OS light or dark setting"
+    assert default_html =~ "dog-red-sable"
+    assert default_html =~ "dog-white-head"
+    assert default_html =~ "dog-chihuahua"
+    assert default_html =~ "corgi-dog-bed"
+    assert default_html =~ "corgi-tennis-ball"
+    assert default_html =~ "corgi-frisbee"
+    assert default_html =~ "corgi-rabbit"
+    assert default_html =~ "data-treats-layer"
+    assert default_html =~ "data-dog-speech"
 
     aquarium_html =
       conn

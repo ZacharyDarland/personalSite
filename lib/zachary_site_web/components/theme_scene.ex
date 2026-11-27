@@ -17,8 +17,462 @@ defmodule ZacharySiteWeb.ThemeScene do
         <div class="crt-vignette" />
       </div>
 
-      <%!-- Corgi Mode subtle paw pattern --%>
-      <div class="theme-scene scene-corgi" />
+      <%!-- Corgi Mode: paw pattern + wandering red sable corgi, white-head corgi & white chihuahua --%>
+      <div class="theme-scene scene-corgi">
+        <div class="corgi-paws" />
+        <div class="corgi-playground">
+          <%!-- Cozy Dog Bed (pops in occasionally for naps) --%>
+          <div class="park-prop corgi-dog-bed" data-park-prop="bed">
+            <svg viewBox="0 0 112 76" class="w-[112px] h-[76px] drop-shadow-sm">
+              <%!-- Soft ground shadow --%>
+              <ellipse cx="56" cy="59" rx="50" ry="12" fill="#451a03" opacity="0.16" />
+              <%!-- Outer bolstered bolster rim --%>
+              <ellipse
+                cx="56"
+                cy="44"
+                rx="49"
+                ry="23"
+                fill="#b45309"
+                stroke="#78350f"
+                stroke-width="2"
+              />
+              <ellipse cx="56" cy="40" rx="46" ry="20" fill="#d97706" />
+              <%!-- Cozy plush cream cushion --%>
+              <ellipse
+                cx="56"
+                cy="42"
+                rx="35"
+                ry="14"
+                fill="#fef3c7"
+                stroke="#f59e0b"
+                stroke-width="1.4"
+              />
+              <%!-- Subtle stitched paw emblem on front bolster --%>
+              <circle cx="56" cy="59" r="3" fill="#fde68a" opacity="0.85" />
+              <circle cx="51" cy="56" r="1.4" fill="#fde68a" opacity="0.85" />
+              <circle cx="56" cy="54.5" r="1.4" fill="#fde68a" opacity="0.85" />
+              <circle cx="61" cy="56" r="1.4" fill="#fde68a" opacity="0.85" />
+            </svg>
+          </div>
+
+          <%!-- 1. Red Sable Corgi (~30% bigger) --%>
+          <div
+            class="wander-dog dog-red-sable"
+            data-wander-dog
+            data-dog-id="red-sable"
+            data-dog-kind="corgi"
+          >
+            <div class="dog-speech" data-dog-speech></div>
+            <div class="wander-dog-flip">
+              <div class="wander-dog-bob">
+                <svg viewBox="0 0 96 64" class="w-[104px] h-[73px] drop-shadow-sm">
+                  <%!-- Back legs --%>
+                  <g class="dog-leg dog-leg-b">
+                    <rect x="23" y="42" width="7" height="14" rx="3.5" fill="#9a4419" />
+                    <ellipse cx="27" cy="56" rx="4.5" ry="2.5" fill="#fffbf5" />
+                    <rect x="52" y="42" width="7" height="14" rx="3.5" fill="#9a4419" />
+                    <ellipse cx="56" cy="56" rx="4.5" ry="2.5" fill="#fffbf5" />
+                  </g>
+                  <%!-- Nubby tail --%>
+                  <ellipse cx="14" cy="34" rx="6" ry="5" fill="#c86d2d" class="dog-tail" />
+                  <%!-- Fluffy corgi body + sable saddle --%>
+                  <rect x="16" y="25" width="48" height="22" rx="11" fill="#c86d2d" />
+                  <path d="M22,26 Q40,22 56,28 Q42,36 22,33 Z" fill="#8c3e18" />
+                  <%!-- White chest ruff & belly --%>
+                  <ellipse cx="60" cy="38" rx="8" ry="9" fill="#fffbf5" />
+                  <path d="M24,44 Q40,48 56,44 L56,47 Q40,49 24,47 Z" fill="#fffbf5" />
+                  <%!-- Front legs --%>
+                  <g class="dog-leg dog-leg-a">
+                    <rect x="28" y="42" width="7" height="15" rx="3.5" fill="#c86d2d" />
+                    <ellipse cx="32" cy="57" rx="4.5" ry="2.5" fill="#fffbf5" />
+                    <rect x="57" y="42" width="7" height="15" rx="3.5" fill="#c86d2d" />
+                    <ellipse cx="61" cy="57" rx="4.5" ry="2.5" fill="#fffbf5" />
+                  </g>
+                  <%!-- Head & perky ears --%>
+                  <path d="M55,19 L50,4 L63,13 Z" fill="#8c3e18" />
+                  <path d="M56,17 L52.5,7 L61,13 Z" fill="#f9a8d4" opacity="0.7" />
+                  <path d="M68,18 L75,3 L78,19 Z" fill="#8c3e18" />
+                  <path d="M70,17 L74,7 L76,17 Z" fill="#f9a8d4" opacity="0.7" />
+                  <circle cx="67" cy="24" r="13" fill="#c86d2d" />
+                  <%!-- White blaze & muzzle --%>
+                  <path
+                    d="M66,13 Q68,20 65,24 L75,24 Q79,27 77,33 Q70,37 62,33 Q60,27 65,24 Z"
+                    fill="#fffbf5"
+                  />
+                  <circle cx="65" cy="22" r="2" fill="#1e1b18" />
+                  <circle cx="74" cy="22" r="2" fill="#1e1b18" />
+                  <circle cx="65.7" cy="21.2" r="0.6" fill="#ffffff" />
+                  <circle cx="74.7" cy="21.2" r="0.6" fill="#ffffff" />
+                  <ellipse cx="75.5" cy="27.5" rx="2.8" ry="2" fill="#1e1b18" />
+                  <path
+                    d="M72,30 Q74.5,33 77,30"
+                    fill="none"
+                    stroke="#3b2314"
+                    stroke-width="1.3"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <%!-- 2. Red Sable Corgi with White Head (~30% bigger) --%>
+          <div
+            class="wander-dog dog-white-head"
+            data-wander-dog
+            data-dog-id="white-head"
+            data-dog-kind="corgi"
+          >
+            <div class="dog-speech" data-dog-speech></div>
+            <div class="wander-dog-flip">
+              <div class="wander-dog-bob">
+                <svg viewBox="0 0 96 64" class="w-[104px] h-[73px] drop-shadow-sm">
+                  <%!-- Back legs --%>
+                  <g class="dog-leg dog-leg-b">
+                    <rect x="23" y="42" width="7" height="14" rx="3.5" fill="#9a4419" />
+                    <ellipse cx="27" cy="56" rx="4.5" ry="2.5" fill="#fffbf5" />
+                    <rect x="52" y="42" width="7" height="14" rx="3.5" fill="#9a4419" />
+                    <ellipse cx="56" cy="56" rx="4.5" ry="2.5" fill="#fffbf5" />
+                  </g>
+                  <%!-- Nubby tail --%>
+                  <ellipse cx="14" cy="34" rx="6" ry="5" fill="#c86d2d" class="dog-tail" />
+                  <%!-- Red-sable corgi body --%>
+                  <rect x="16" y="25" width="48" height="22" rx="11" fill="#c86d2d" />
+                  <path d="M22,26 Q40,22 56,28 Q42,36 22,33 Z" fill="#8c3e18" />
+                  <%!-- White collar & chest ruff --%>
+                  <ellipse cx="60" cy="36" rx="9" ry="10" fill="#fffbf5" />
+                  <path d="M24,44 Q40,48 56,44 L56,47 Q40,49 24,47 Z" fill="#fffbf5" />
+                  <%!-- Front legs --%>
+                  <g class="dog-leg dog-leg-a">
+                    <rect x="28" y="42" width="7" height="15" rx="3.5" fill="#c86d2d" />
+                    <ellipse cx="32" cy="57" rx="4.5" ry="2.5" fill="#fffbf5" />
+                    <rect x="57" y="42" width="7" height="15" rx="3.5" fill="#fffbf5" />
+                    <ellipse cx="61" cy="57" rx="4.5" ry="2.5" fill="#fffbf5" />
+                  </g>
+                  <%!-- Distinctly WHITE head with red-sable ear tips --%>
+                  <path d="M55,19 L50,4 L63,13 Z" fill="#c86d2d" />
+                  <path d="M56,17 L52.5,7 L61,13 Z" fill="#f9a8d4" opacity="0.7" />
+                  <path d="M68,18 L75,3 L78,19 Z" fill="#c86d2d" />
+                  <path d="M70,17 L74,7 L76,17 Z" fill="#f9a8d4" opacity="0.7" />
+                  <circle cx="67" cy="24" r="13.5" fill="#fffbf5" stroke="#e2d4c0" stroke-width="1" />
+                  <circle cx="65" cy="22" r="2.1" fill="#1e1b18" />
+                  <circle cx="74" cy="22" r="2.1" fill="#1e1b18" />
+                  <circle cx="65.7" cy="21.2" r="0.65" fill="#ffffff" />
+                  <circle cx="74.7" cy="21.2" r="0.65" fill="#ffffff" />
+                  <ellipse cx="76" cy="27.5" rx="2.7" ry="1.9" fill="#1e1b18" />
+                  <path
+                    d="M72,30 Q74.5,33 77,30"
+                    fill="none"
+                    stroke="#3b2314"
+                    stroke-width="1.3"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <%!-- 3. Smaller White Chihuahua (~30% bigger) --%>
+          <div
+            class="wander-dog dog-chihuahua"
+            data-wander-dog
+            data-dog-id="chihuahua"
+            data-dog-kind="chihuahua"
+          >
+            <div class="dog-speech" data-dog-speech></div>
+            <div class="wander-dog-flip">
+              <div class="wander-dog-bob">
+                <svg viewBox="0 0 80 60" class="w-[73px] h-[57px] drop-shadow-sm">
+                  <%!-- Back dainty legs --%>
+                  <g class="dog-leg dog-leg-b">
+                    <rect
+                      x="24"
+                      y="39"
+                      width="4.5"
+                      height="14"
+                      rx="2.2"
+                      fill="#f3ece1"
+                      stroke="#c4b5a3"
+                      stroke-width="0.8"
+                    />
+                    <rect
+                      x="44"
+                      y="39"
+                      width="4.5"
+                      height="14"
+                      rx="2.2"
+                      fill="#f3ece1"
+                      stroke="#c4b5a3"
+                      stroke-width="0.8"
+                    />
+                  </g>
+                  <%!-- Perky curled tail --%>
+                  <path
+                    d="M20,31 Q10,20 17,15"
+                    fill="none"
+                    stroke="#ffffff"
+                    stroke-width="4.5"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    d="M20,31 Q10,20 17,15"
+                    fill="none"
+                    stroke="#c4b5a3"
+                    stroke-width="1"
+                    stroke-linecap="round"
+                  />
+                  <%!-- Small slender body --%>
+                  <rect
+                    x="20"
+                    y="27"
+                    width="32"
+                    height="15"
+                    rx="7.5"
+                    fill="#ffffff"
+                    stroke="#c4b5a3"
+                    stroke-width="1"
+                  />
+                  <%!-- Front dainty legs --%>
+                  <g class="dog-leg dog-leg-a">
+                    <rect
+                      x="27"
+                      y="40"
+                      width="4.5"
+                      height="14"
+                      rx="2.2"
+                      fill="#ffffff"
+                      stroke="#c4b5a3"
+                      stroke-width="0.8"
+                    />
+                    <rect
+                      x="46"
+                      y="40"
+                      width="4.5"
+                      height="14"
+                      rx="2.2"
+                      fill="#ffffff"
+                      stroke="#c4b5a3"
+                      stroke-width="0.8"
+                    />
+                  </g>
+                  <%!-- Iconic huge pointy Chihuahua ears + round apple head --%>
+                  <path d="M44,19 L36,2 L52,13 Z" fill="#ffffff" stroke="#c4b5a3" stroke-width="1" />
+                  <path d="M44,17 L39,6 L50,14 Z" fill="#fbcfe8" />
+                  <path d="M56,18 L66,2 L64,20 Z" fill="#ffffff" stroke="#c4b5a3" stroke-width="1" />
+                  <path d="M57,17 L63,6 L62,17 Z" fill="#fbcfe8" />
+                  <circle cx="53" cy="24" r="10.5" fill="#ffffff" stroke="#c4b5a3" stroke-width="1" />
+                  <ellipse
+                    cx="62"
+                    cy="26.5"
+                    rx="5"
+                    ry="4"
+                    fill="#ffffff"
+                    stroke="#c4b5a3"
+                    stroke-width="0.9"
+                  />
+                  <circle cx="51.5" cy="22.5" r="2.2" fill="#1e1b18" />
+                  <circle cx="59" cy="22.5" r="2.2" fill="#1e1b18" />
+                  <circle cx="52.2" cy="21.7" r="0.7" fill="#ffffff" />
+                  <circle cx="59.7" cy="21.7" r="0.7" fill="#ffffff" />
+                  <circle cx="65.5" cy="26" r="1.8" fill="#1e1b18" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <%!-- Park Prop 1: Bouncing Tennis Ball --%>
+          <div class="park-prop corgi-tennis-ball" data-park-prop="ball">
+            <svg viewBox="0 0 28 28" class="w-7 h-7 drop-shadow-sm ball-spin">
+              <circle cx="14" cy="14" r="12" fill="#d9f941" stroke="#65a30d" stroke-width="1.5" />
+              <path
+                d="M5,7 Q13,14 5,21 M23,7 Q15,14 23,21"
+                fill="none"
+                stroke="#ffffff"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </div>
+
+          <%!-- Park Prop 2: Smooth Gliding Frisbee (no bounce) --%>
+          <div class="park-prop corgi-frisbee" data-park-prop="frisbee">
+            <svg viewBox="0 0 48 20" class="w-12 h-5 drop-shadow-sm frisbee-spin">
+              <ellipse
+                cx="24"
+                cy="11"
+                rx="22"
+                ry="7"
+                fill="#ef4444"
+                stroke="#991b1b"
+                stroke-width="1.4"
+              />
+              <ellipse cx="24" cy="9.5" rx="16" ry="4.5" fill="#f87171" />
+              <ellipse cx="24" cy="9" rx="9" ry="2.3" fill="#fca5a5" opacity="0.85" />
+            </svg>
+          </div>
+
+          <%!-- Park Prop 3: Uncatchable Cottontail Rabbit --%>
+          <div class="park-prop corgi-rabbit" data-park-prop="rabbit">
+            <div class="prop-flip">
+              <svg viewBox="0 0 64 48" class="w-16 h-12 drop-shadow-sm rabbit-hop">
+                <%!-- Fluffy white cottontail --%>
+                <circle cx="13" cy="28" r="5" fill="#ffffff" stroke="#a8a29e" stroke-width="1" />
+                <%!-- Hind & front hopping legs --%>
+                <ellipse cx="23" cy="39" rx="6" ry="3.5" fill="#9ca3af" />
+                <ellipse cx="44" cy="39" rx="5" ry="3" fill="#b4aca3" />
+                <%!-- Bunny body --%>
+                <ellipse
+                  cx="29"
+                  cy="29"
+                  rx="13"
+                  ry="10"
+                  fill="#a8a29e"
+                  stroke="#78716c"
+                  stroke-width="1"
+                />
+                <%!-- Long ears --%>
+                <ellipse
+                  cx="38"
+                  cy="10"
+                  rx="3.2"
+                  ry="9"
+                  transform="rotate(-14 38 10)"
+                  fill="#a8a29e"
+                  stroke="#78716c"
+                  stroke-width="1"
+                />
+                <ellipse cx="38" cy="10" rx="1.6" ry="6" transform="rotate(-14 38 10)" fill="#fbcfe8" />
+                <ellipse
+                  cx="45"
+                  cy="10"
+                  rx="3.2"
+                  ry="9"
+                  transform="rotate(8 45 10)"
+                  fill="#a8a29e"
+                  stroke="#78716c"
+                  stroke-width="1"
+                />
+                <ellipse cx="45" cy="10" rx="1.6" ry="6" transform="rotate(8 45 10)" fill="#fbcfe8" />
+                <%!-- Head, eye & pink nose --%>
+                <circle cx="44" cy="22" r="8.5" fill="#b4aca3" stroke="#78716c" stroke-width="1" />
+                <circle cx="47" cy="20.5" r="1.8" fill="#1e1b18" />
+                <circle cx="47.5" cy="20" r="0.55" fill="#ffffff" />
+                <circle cx="52" cy="23" r="1.7" fill="#f472b6" />
+              </svg>
+            </div>
+          </div>
+
+          <%!-- Dropped treats layer --%>
+          <div class="corgi-treats-layer" data-treats-layer />
+        </div>
+      </div>
+
+      <%!-- Heavy Metal: Metalocalypse-inspired Mordhaus fortress, searchlights, lightning & pyro --%>
+      <div class="theme-scene scene-heavy-metal">
+        <div class="metal-storm-glow" />
+        <div class="metal-searchlight metal-searchlight-left" />
+        <div class="metal-searchlight metal-searchlight-right" />
+        <div class="metal-pyro metal-pyro-left" />
+        <div class="metal-pyro metal-pyro-right" />
+        <svg class="metal-lightning" viewBox="0 0 1440 500" preserveAspectRatio="none">
+          <path
+            d="M1110,0 L1068,118 L1122,126 L1052,258 L1094,264 L1026,395"
+            fill="none"
+            stroke="#fecaca"
+            stroke-width="3.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M270,0 L304,96 L262,108 L314,220"
+            fill="none"
+            stroke="#fca5a5"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <svg class="metal-fortress" viewBox="0 0 1440 640" preserveAspectRatio="xMidYMax slice">
+          <defs>
+            <radialGradient id="metalInferno" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ef4444" stop-opacity="0.55" />
+              <stop offset="50%" stop-color="#991b1b" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="#08080a" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <ellipse cx="220" cy="490" rx="220" ry="120" fill="url(#metalInferno)" />
+          <ellipse cx="1220" cy="480" rx="240" ry="130" fill="url(#metalInferno)" />
+
+          <%!-- Distant jagged black metal mountain crags --%>
+          <path
+            fill="#0d0d11"
+            d="M0,640 L0,430 L110,275 L225,405 L350,245 L475,450 L620,495 L790,465 L950,295 L1085,410 L1215,215 L1345,380 L1440,305 L1440,640 Z"
+          />
+
+          <%!-- LEFT: Gothic-Industrial Mordhaus West Wing, Spiked Keep & Smokestacks --%>
+          <g fill="#050507">
+            <%!-- Twin smokestacks --%>
+            <rect x="48" y="195" width="22" height="235" />
+            <rect x="86" y="218" width="20" height="212" />
+            <rect x="44" y="190" width="30" height="8" />
+            <rect x="82" y="213" width="28" height="8" />
+            <%!-- Main West Fortress + Gothic Spires --%>
+            <rect x="115" y="245" width="165" height="395" />
+            <polygon points="105,250 148,108 190,250" />
+            <polygon points="196,250 240,126 284,250" />
+            <rect x="145" y="88" width="6" height="35" />
+            <rect x="237" y="108" width="6" height="32" />
+            <%!-- Steel buttress wing & battlements --%>
+            <rect x="280" y="355" width="105" height="285" />
+            <polygon points="280,355 294,322 308,355 322,322 336,355 350,322 364,355 378,322 385,355" />
+            <rect x="0" y="425" width="140" height="215" />
+          </g>
+          <%!-- Blood-red lancet windows on West Wing --%>
+          <g class="metal-windows" fill="#dc2626">
+            <path d="M148,285 Q156,265 164,285 V338 H148 Z" />
+            <path d="M188,285 Q196,265 204,285 V338 H188 Z" />
+            <path d="M228,285 Q236,265 244,285 V338 H228 Z" />
+            <rect x="306" y="390" width="14" height="36" />
+            <rect x="338" y="390" width="14" height="36" />
+            <rect x="46" y="465" width="44" height="16" />
+          </g>
+
+          <%!-- RIGHT: Towering Mordhaus Citadel Spire, Iron Gantry & Skull-Peak Silos --%>
+          <g fill="#050507">
+            <%!-- High spire & lightning rods --%>
+            <rect x="1175" y="190" width="195" height="450" />
+            <polygon points="1165,195 1230,42 1295,195" />
+            <polygon points="1285,205 1335,88 1385,205" />
+            <rect x="1227" y="18" width="6" height="40" />
+            <%!-- Industrial stacks & steel pipes --%>
+            <rect x="1378" y="165" width="24" height="295" />
+            <rect x="1410" y="188" width="22" height="272" />
+            <rect x="1068" y="330" width="112" height="310" />
+            <polygon points="1068,330 1084,292 1100,330 1116,292 1132,330 1148,292 1164,330 1180,292 1180,330" />
+            <%!-- Iron truss bridge jutting toward center --%>
+            <rect x="990" y="458" width="120" height="14" />
+            <rect x="1005" y="472" width="10" height="168" />
+          </g>
+          <%!-- Glowing crimson cathedral slits & furnace vents --%>
+          <g class="metal-windows" fill="#dc2626">
+            <path d="M1210,238 Q1222,208 1234,238 V310 H1210 Z" />
+            <path d="M1258,238 Q1270,208 1282,238 V310 H1258 Z" />
+            <path d="M1314,250 Q1324,225 1334,250 V310 H1314 Z" />
+            <rect x="1094" y="368" width="16" height="44" />
+            <rect x="1128" y="368" width="16" height="44" />
+            <rect x="1206" y="368" width="84" height="10" />
+            <rect x="1206" y="392" width="84" height="10" />
+          </g>
+          <%!-- Rising industrial smoke plumes --%>
+          <g fill="#18181b" opacity="0.55" class="metal-smoke">
+            <circle cx="59" cy="160" r="22" />
+            <circle cx="78" cy="126" r="28" />
+            <circle cx="1390" cy="132" r="24" />
+            <circle cx="1412" cy="95" r="32" />
+          </g>
+          <rect x="0" y="600" width="1440" height="40" fill="#030304" />
+        </svg>
+      </div>
 
       <%!-- Forest: layered pine silhouettes + fireflies --%>
       <div class="theme-scene scene-forest">
@@ -48,22 +502,6 @@ defmodule ZacharySiteWeb.ThemeScene do
       <%!-- Monsoon Night: grand Japanese pagoda, temple eaves, torii, lanterns & animated rain --%>
       <div class="theme-scene scene-monsoon">
         <div class="monsoon-mist" />
-        <div class="monsoon-rain monsoon-rain-1" />
-        <div class="monsoon-rain monsoon-rain-2" />
-        <div class="monsoon-streaks">
-          <span class="rain-streak rs1" />
-          <span class="rain-streak rs2" />
-          <span class="rain-streak rs3" />
-          <span class="rain-streak rs4" />
-          <span class="rain-streak rs5" />
-          <span class="rain-streak rs6" />
-          <span class="rain-streak rs7" />
-          <span class="rain-streak rs8" />
-          <span class="rain-streak rs9" />
-          <span class="rain-streak rs10" />
-          <span class="rain-streak rs11" />
-          <span class="rain-streak rs12" />
-        </div>
         <svg class="monsoon-skyline" viewBox="0 0 1440 640" preserveAspectRatio="xMidYMax slice">
           <defs>
             <radialGradient id="monsoonMoonHalo" cx="50%" cy="50%" r="50%">
@@ -86,17 +524,17 @@ defmodule ZacharySiteWeb.ThemeScene do
           <%!-- Subtle diffused moonlit storm glow behind center-right --%>
           <circle cx="960" cy="185" r="240" fill="url(#monsoonMoonHalo)" />
 
-          <%!-- Distant misty hills & low town roofs (keeps center calm for readable prose) --%>
+          <%!-- Distant misty hills & low town roofs (walls extend cleanly above roof arches) --%>
           <path
             fill="#090e1a"
             d="M0,640 L0,470 Q240,425 460,480 Q710,440 940,485 Q1180,430 1440,470 L1440,640 Z"
           />
           <g fill="#070b14">
-            <rect x="445" y="545" width="135" height="95" />
+            <rect x="445" y="528" width="135" height="112" />
             <path d="M425,548 Q512,530 600,548 L575,525 L450,525 Z" />
-            <rect x="615" y="562" width="110" height="78" />
+            <rect x="615" y="548" width="110" height="92" />
             <path d="M600,564 Q670,548 740,564 L720,545 L620,545 Z" />
-            <rect x="820" y="550" width="145" height="90" />
+            <rect x="820" y="534" width="145" height="106" />
             <path d="M800,553 Q892,534 985,553 L960,530 L825,530 Z" />
           </g>
           <g fill="#f59e0b" opacity="0.38">
@@ -112,12 +550,24 @@ defmodule ZacharySiteWeb.ThemeScene do
             <circle cx="145" cy="495" r="95" fill="url(#monsoonLanternGlow)" />
             <circle cx="315" cy="495" r="65" fill="url(#monsoonCrimsonGlow)" />
 
-            <%!-- Upper irimoya hip-and-gable roof --%>
+            <%!-- Upper story wall drawn first & extending up under the roof ridge (zero gap) --%>
+            <rect x="32" y="272" width="268" height="145" fill="#060a14" />
+            <g class="monsoon-lanterns" fill="#fbbf24" opacity="0.8">
+              <rect x="64" y="326" width="46" height="54" rx="1" />
+              <rect x="142" y="326" width="46" height="54" rx="1" />
+              <rect x="220" y="326" width="46" height="54" rx="1" />
+            </g>
+            <g stroke="#060a14" stroke-width="2.5">
+              <path d="M87,326 V380 M64,344 H110 M64,362 H110" />
+              <path d="M165,326 V380 M142,344 H188 M142,362 H188" />
+              <path d="M243,326 V380 M220,344 H266 M220,362 H266" />
+            </g>
+
+            <%!-- Upper irimoya hip-and-gable roof overlapping upper wall --%>
             <path
               fill="#050810"
               d="M-20,315 Q165,286 355,315 L312,258 Q165,240 20,258 Z"
             />
-            <%!-- Roof ridge & upturned corner finials --%>
             <path
               d="M-24,313 Q165,284 358,313"
               fill="none"
@@ -128,21 +578,25 @@ defmodule ZacharySiteWeb.ThemeScene do
             <rect x="38" y="246" width="254" height="11" rx="2" fill="#04070d" />
             <path d="M22,252 L42,240 L48,256 Z M308,252 L288,240 L282,256 Z" fill="#050810" />
 
-            <%!-- Upper story timber & shoji gallery --%>
-            <rect x="32" y="310" width="268" height="96" fill="#060a14" />
-            <g class="monsoon-lanterns" fill="#fbbf24" opacity="0.8">
-              <rect x="64" y="326" width="46" height="54" rx="1" />
-              <rect x="142" y="326" width="46" height="54" rx="1" />
-              <rect x="220" y="326" width="46" height="54" rx="1" />
+            <%!-- Ground-floor wall drawn before lower roof & extending up under eaves (zero gap) --%>
+            <rect x="18" y="394" width="320" height="216" fill="#050811" />
+            <g class="monsoon-lanterns" fill="#f59e0b" opacity="0.86">
+              <rect x="52" y="458" width="68" height="118" rx="1" />
+              <rect x="146" y="458" width="68" height="118" rx="1" />
+              <rect x="240" y="458" width="60" height="118" rx="1" />
             </g>
-            <%!-- Shoji wooden lattice mullions --%>
-            <g stroke="#060a14" stroke-width="2.5">
-              <path d="M87,326 V380 M64,344 H110 M64,362 H110" />
-              <path d="M165,326 V380 M142,344 H188 M142,362 H188" />
-              <path d="M243,326 V380 M220,344 H266 M220,362 H266" />
+            <g stroke="#050811" stroke-width="3">
+              <path d="M75,458 V576 M97,458 V576 M52,488 H120 M52,518 H120 M52,548 H120" />
+              <path d="M169,458 V576 M191,458 V576 M146,488 H214 M146,518 H214 M146,548 H214" />
+              <path d="M260,458 V576 M280,458 V576 M240,488 H300 M240,518 H300 M240,548 H300" />
             </g>
+            <rect x="10" y="576" width="342" height="12" fill="#03050a" />
+            <rect x="18" y="394" width="12" height="216" fill="#03050a" />
+            <rect x="128" y="394" width="12" height="216" fill="#03050a" />
+            <rect x="222" y="394" width="12" height="216" fill="#03050a" />
+            <rect x="316" y="394" width="12" height="216" fill="#03050a" />
 
-            <%!-- Lower sweeping eaves roof --%>
+            <%!-- Lower sweeping eaves roof overlapping ground-floor wall --%>
             <path
               fill="#04070e"
               d="M-30,432 Q185,396 392,432 L348,392 Q185,375 18,392 Z"
@@ -154,25 +608,6 @@ defmodule ZacharySiteWeb.ThemeScene do
               stroke-width="3"
               stroke-linecap="round"
             />
-
-            <%!-- Ground-floor wooden hall, columns & glowing shoji doors --%>
-            <rect x="18" y="428" width="320" height="182" fill="#050811" />
-            <g class="monsoon-lanterns" fill="#f59e0b" opacity="0.86">
-              <rect x="52" y="458" width="68" height="118" rx="1" />
-              <rect x="146" y="458" width="68" height="118" rx="1" />
-              <rect x="240" y="458" width="60" height="118" rx="1" />
-            </g>
-            <g stroke="#050811" stroke-width="3">
-              <path d="M75,458 V576 M97,458 V576 M52,488 H120 M52,518 H120 M52,548 H120" />
-              <path d="M169,458 V576 M191,458 V576 M146,488 H214 M146,518 H214 M146,548 H214" />
-              <path d="M260,458 V576 M280,458 V576 M240,488 H300 M240,518 H300 M240,548 H300" />
-            </g>
-            <%!-- Veranda deck & posts --%>
-            <rect x="10" y="576" width="342" height="12" fill="#03050a" />
-            <rect x="18" y="428" width="12" height="182" fill="#03050a" />
-            <rect x="128" y="428" width="12" height="182" fill="#03050a" />
-            <rect x="222" y="428" width="12" height="182" fill="#03050a" />
-            <rect x="316" y="428" width="12" height="182" fill="#03050a" />
 
             <%!-- Hanging glowing paper chochin lanterns under eaves --%>
             <g class="monsoon-lantern-sway">
@@ -197,57 +632,56 @@ defmodule ZacharySiteWeb.ThemeScene do
             </g>
           </g>
 
-          <%!-- RIGHT: Grand 5-Tier Gojunoto Pagoda with Sorin Spire & Glowing Lattices --%>
+          <%!-- RIGHT: Grand 5-Tier Gojunoto Pagoda (all tier walls extend above roof arches) --%>
           <g>
-            <%!-- Pagoda warm aura --%>
             <circle cx="1225" cy="410" r="145" fill="url(#monsoonLanternGlow)" />
 
             <%!-- Sorin spire & decorative rings --%>
             <g fill="#060912" stroke="#1e293b" stroke-width="1">
-              <rect x="1221" y="34" width="8" height="118" />
+              <rect x="1221" y="34" width="8" height="124" />
               <circle cx="1225" cy="46" r="5" />
               <rect x="1214" y="64" width="22" height="3" />
               <rect x="1214" y="74" width="22" height="3" />
               <rect x="1214" y="84" width="22" height="3" />
               <rect x="1214" y="94" width="22" height="3" />
               <rect x="1212" y="104" width="26" height="4" />
-              <path d="M1208,150 L1225,134 L1242,150 Z" />
+              <path d="M1208,154 L1225,134 L1242,154 Z" />
             </g>
 
-            <%!-- Tier 5 (top) --%>
-            <rect x="1175" y="182" width="100" height="44" fill="#060a14" />
+            <%!-- Tier 5 wall + roof --%>
+            <rect x="1175" y="158" width="100" height="78" fill="#060a14" />
             <path
               fill="#04070e"
               d="M1130,192 Q1225,168 1320,192 L1278,152 Q1225,144 1172,152 Z"
             />
             <path d="M1128,191 Q1225,167 1322,191" fill="none" stroke="#1e293b" stroke-width="2.5" />
 
-            <%!-- Tier 4 --%>
-            <rect x="1162" y="256" width="126" height="50" fill="#060a14" />
+            <%!-- Tier 4 wall + roof --%>
+            <rect x="1162" y="232" width="126" height="82" fill="#060a14" />
             <path
               fill="#04070e"
               d="M1108,268 Q1225,240 1342,268 L1292,224 Q1225,214 1158,224 Z"
             />
             <path d="M1106,267 Q1225,239 1344,267" fill="none" stroke="#1e293b" stroke-width="2.5" />
 
-            <%!-- Tier 3 --%>
-            <rect x="1148" y="338" width="154" height="54" fill="#060a14" />
+            <%!-- Tier 3 wall + roof --%>
+            <rect x="1148" y="312" width="154" height="86" fill="#060a14" />
             <path
               fill="#04070e"
               d="M1085,352 Q1225,320 1365,352 L1306,304 Q1225,294 1144,304 Z"
             />
             <path d="M1083,351 Q1225,319 1367,351" fill="none" stroke="#1e293b" stroke-width="2.5" />
 
-            <%!-- Tier 2 --%>
-            <rect x="1134" y="424" width="182" height="58" fill="#060a14" />
+            <%!-- Tier 2 wall + roof --%>
+            <rect x="1134" y="396" width="182" height="92" fill="#060a14" />
             <path
               fill="#04070e"
               d="M1062,440 Q1225,404 1388,440 L1320,388 Q1225,376 1130,388 Z"
             />
             <path d="M1060,439 Q1225,403 1390,439" fill="none" stroke="#1e293b" stroke-width="2.5" />
 
-            <%!-- Tier 1 (ground hall) --%>
-            <rect x="1118" y="514" width="214" height="96" fill="#050811" />
+            <%!-- Tier 1 (ground hall) wall + roof --%>
+            <rect x="1118" y="484" width="214" height="126" fill="#050811" />
             <path
               fill="#04070e"
               d="M1035,532 Q1225,492 1415,532 L1338,476 Q1225,462 1112,476 Z"
@@ -258,20 +692,15 @@ defmodule ZacharySiteWeb.ThemeScene do
             <g class="monsoon-lanterns" fill="#fbbf24" opacity="0.82">
               <rect x="1196" y="196" width="20" height="24" rx="1" />
               <rect x="1234" y="196" width="20" height="24" rx="1" />
-
               <rect x="1186" y="272" width="24" height="28" rx="1" />
               <rect x="1240" y="272" width="24" height="28" rx="1" />
-
               <rect x="1174" y="356" width="28" height="32" rx="1" />
               <rect x="1248" y="356" width="28" height="32" rx="1" />
-
               <rect x="1162" y="446" width="32" height="32" rx="1" />
               <rect x="1256" y="446" width="32" height="32" rx="1" />
-
               <rect x="1152" y="542" width="44" height="58" rx="1" />
               <rect x="1254" y="542" width="44" height="58" rx="1" />
             </g>
-            <%!-- Lattice mullions on pagoda windows --%>
             <g stroke="#050811" stroke-width="2">
               <path d="M1206,196 V220 M1244,196 V220" />
               <path d="M1198,272 V300 M1252,272 V300 M1186,286 H1210 M1240,286 H1264" />
@@ -297,6 +726,32 @@ defmodule ZacharySiteWeb.ThemeScene do
             <ellipse cx="1225" cy="624" rx="115" ry="4" />
           </g>
         </svg>
+
+        <%!-- Rainfall rendered IN FRONT of the skyline so drops visibly streak past lanterns & eaves --%>
+        <div class="monsoon-rain monsoon-rain-1" />
+        <div class="monsoon-rain monsoon-rain-2" />
+        <div class="monsoon-streaks">
+          <span class="rain-streak rs1" />
+          <span class="rain-streak rs2" />
+          <span class="rain-streak rs3" />
+          <span class="rain-streak rs4" />
+          <span class="rain-streak rs5" />
+          <span class="rain-streak rs6" />
+          <span class="rain-streak rs7" />
+          <span class="rain-streak rs8" />
+          <span class="rain-streak rs9" />
+          <span class="rain-streak rs10" />
+          <span class="rain-streak rs11" />
+          <span class="rain-streak rs12" />
+          <span class="rain-streak rs13" />
+          <span class="rain-streak rs14" />
+          <span class="rain-streak rs15" />
+          <span class="rain-streak rs16" />
+          <span class="rain-streak rs17" />
+          <span class="rain-streak rs18" />
+          <span class="rain-streak rs19" />
+          <span class="rain-streak rs20" />
+        </div>
       </div>
 
       <%!-- Volcano: erupting calderas, molten glow, rising embers & falling debris --%>
@@ -462,7 +917,31 @@ defmodule ZacharySiteWeb.ThemeScene do
           />
         </svg>
         <div class="outrun-grid-wrap">
-          <div class="outrun-grid" />
+          <svg class="outrun-grid-rays" viewBox="0 0 1440 240" preserveAspectRatio="none">
+            <g stroke="#22d3ee" stroke-width="1.2" opacity="0.42">
+              <line x1="720" y1="0" x2="-360" y2="240" />
+              <line x1="720" y1="0" x2="-120" y2="240" />
+              <line x1="720" y1="0" x2="80" y2="240" />
+              <line x1="720" y1="0" x2="260" y2="240" />
+              <line x1="720" y1="0" x2="420" y2="240" />
+              <line x1="720" y1="0" x2="570" y2="240" />
+              <line x1="720" y1="0" x2="720" y2="240" />
+              <line x1="720" y1="0" x2="870" y2="240" />
+              <line x1="720" y1="0" x2="1020" y2="240" />
+              <line x1="720" y1="0" x2="1180" y2="240" />
+              <line x1="720" y1="0" x2="1360" y2="240" />
+              <line x1="720" y1="0" x2="1560" y2="240" />
+              <line x1="720" y1="0" x2="1800" y2="240" />
+            </g>
+          </svg>
+          <span class="outrun-hline hl1" />
+          <span class="outrun-hline hl2" />
+          <span class="outrun-hline hl3" />
+          <span class="outrun-hline hl4" />
+          <span class="outrun-hline hl5" />
+          <span class="outrun-hline hl6" />
+          <span class="outrun-hline hl7" />
+          <span class="outrun-hline hl8" />
         </div>
       </div>
 

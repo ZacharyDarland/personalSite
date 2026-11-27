@@ -5,21 +5,27 @@ import {Socket} from "phoenix"
 import {LiveSocket} from "phoenix_live_view"
 import {hooks as colocatedHooks} from "phoenix-colocated/zachary_site"
 import topbar from "../vendor/topbar"
+import {syncCorgiPark} from "./corgi_park"
 
 const THEME_COOKIE = "zd_theme"
 const colorSchemeQuery = window.matchMedia("(prefers-color-scheme: dark)")
+const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)")
+
+const normalizeTheme = (pref) => (pref === "brutalist-metal" ? "heavy-metal" : pref || "system")
 
 const resolveTheme = (pref) => {
-  if (!pref || pref === "system") {
+  const normalized = normalizeTheme(pref)
+  if (normalized === "system") {
     return colorSchemeQuery.matches ? "dark" : "light"
   }
-  return pref
+  return normalized
 }
 
 const applyTheme = (pref) => {
-  const safePref = pref || "system"
+  const safePref = normalizeTheme(pref)
   document.documentElement.dataset.themePref = safePref
   document.documentElement.dataset.theme = resolveTheme(safePref)
+  syncCorgiPark()
 }
 
 window.ZDTheme = {
@@ -28,7 +34,7 @@ window.ZDTheme = {
     return document.documentElement.dataset.themePref || "system"
   },
   set(pref) {
-    const safePref = pref || "system"
+    const safePref = normalizeTheme(pref)
     document.cookie = `${THEME_COOKIE}=${encodeURIComponent(safePref)}; path=/; max-age=31536000; SameSite=Lax`
     applyTheme(safePref)
     const menu = document.getElementById("theme-picker-menu")
@@ -41,6 +47,10 @@ colorSchemeQuery.addEventListener("change", () => {
     applyTheme("system")
   }
 })
+
+reducedMotionQuery.addEventListener("change", syncCorgiPark)
+document.addEventListener("DOMContentLoaded", syncCorgiPark)
+if (document.readyState !== "loading") syncCorgiPark()
 
 document.addEventListener("click", (event) => {
   const menu = document.getElementById("theme-picker-menu")
