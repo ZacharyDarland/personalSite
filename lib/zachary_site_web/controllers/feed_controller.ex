@@ -72,10 +72,15 @@ defmodule ZacharySiteWeb.FeedController do
   def llms(conn, _params) do
     projects_md =
       Enum.map_join(Projects.all_projects(), "\n", fn p ->
-        if p.url do
-          "- [#{p.name}](#{@base_url}#{p.url}) (#{p.status_label}): #{p.summary}"
-        else
-          "- **#{p.name}** (#{p.status_label}): #{p.summary}"
+        cond do
+          p.url && p.external? ->
+            "- [#{p.name}](#{p.url}) (#{p.status_label}): #{p.summary}"
+
+          p.url ->
+            "- [#{p.name}](#{@base_url}#{p.url}) (#{p.status_label}): #{p.summary}"
+
+          true ->
+            "- **#{p.name}** (#{p.status_label}): #{p.summary}"
         end
       end)
 

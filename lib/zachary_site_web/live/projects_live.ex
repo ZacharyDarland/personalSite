@@ -102,11 +102,20 @@ defmodule ZacharySiteWeb.ProjectsLive do
             </div>
 
             <.link
-              :if={project.url}
+              :if={project.url && !project.external?}
               navigate={project.url}
               class="site-accent-text text-xs font-medium hover:underline font-mono"
             >
               Open &rarr;
+            </.link>
+            <.link
+              :if={project.url && project.external?}
+              href={project.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="site-accent-text text-xs font-medium hover:underline font-mono"
+            >
+              Visit &rarr;
             </.link>
           </div>
         </article>

@@ -1,8 +1,14 @@
 // Corgi Park Interactive Simulation
-// Animates three dogs (red sable corgi, white-head red sable corgi, white chihuahua)
-// with sniffing, tag games, mouse chasing, speech bubbles, bouncy tennis ball,
-// gliding frisbee, sneaky uncatchable rabbit, cozy dog bed with per-dog nap rules,
-// and click-anywhere background treats.
+// Animates Princess (red sable corgi), Willow (white-head red sable corgi), and Pepita (white chihuahua)
+// with sniffing, tag games, mouse chasing, speech bubbles, keep-away toys (far-flying tennis ball & gliding frisbee),
+// sneaky uncatchable rabbit, cozy dog bed with per-dog nap rules, shared water dish with turn-taking,
+// 3-bowl mealtime feasts, and click-anywhere background treats.
+
+const DOG_NAMES = {
+  "red-sable": "Princess",
+  "white-head": "Willow",
+  chihuahua: "Pepita",
+};
 
 const SHARED_LINES = [
   "woof",
@@ -11,29 +17,30 @@ const SHARED_LINES = [
   "arf arf",
   "*happy tail wags*",
   "pets please?",
+  "good girls club!",
 ];
 
 const DOG_LINES = {
   "red-sable": [
-    "henlo fren!",
+    "henlo fren! I'm Princess!",
     "zoomies time!",
     "is that cheese??",
-    "best loaf in town",
+    "queen of the yard 👑",
     "bork bork bork!",
   ],
   "white-head": [
-    "I am very handsome",
+    "I'm Willow, very pretty girl",
     "*dramatic sploot*",
-    "gentleman corgi",
+    "dainty lady corgi",
     "snack inspection",
-    "belly rubs?",
+    "belly rubs, pretty please?",
   ],
   chihuahua: [
     "Yo quiero Taco Bell",
-    "I run this yard",
+    "I'm Pepita, queen here",
     "trembling with power",
     "muy caliente",
-    "am smol, fear me",
+    "am tiny princess, fear me",
   ],
 };
 
@@ -51,16 +58,44 @@ const SPOTTED_LINES = {
 };
 
 const NAP_LINES = {
-  "red-sable": ["nap time... zzz", "cozy loaf mode"],
-  "white-head": ["dibs on the bed!", "beauty sleep..."],
-  chihuahua: ["do NOT disturb.", "this bed is mine."],
+  "red-sable": ["princess beauty nap... zzz", "cozy loaf mode"],
+  "white-head": ["dibs on the bed!", "willow nap time..."],
+  chihuahua: ["do NOT disturb.", "pepita's bed now."],
 };
 
 const TREAT_LINES = {
-  "red-sable": ["OM NOM! treat!!", "best daddy ever ❤️", "*cronch cronch*"],
-  "white-head": ["a gourmet biscuit!", "so polite, much yum", "*happy monch*"],
-  chihuahua: ["¡delicioso!", "gimme more!!", "*tiny fierce cronch*"],
+  "red-sable": ["OM NOM! treat!!", "THANK YOU!!", "*cronch cronch*"],
+  "white-head": ["THANK YOU!! ❤️", "a gourmet biscuit!", "*happy monch*"],
+  chihuahua: ["THANK YOU!!", "¡delicioso!", "*tiny fierce cronch*"],
 };
+
+const TOY_GRAB_LINES = {
+  ball: ["MINE! catch me!", "got the ball!!", "try and take it!"],
+  frisbee: ["got the frisbee!!", "catch me if u can!", "MINE!!"],
+};
+
+const TOY_STEAL_LINES = [
+  "yoink! my turn!",
+  "haha stole it!",
+  "keep away!!",
+  "gimme that!",
+];
+
+const WATER_LINES = [
+  "*slurp slurp slurp*",
+  "ahhh refreshing!",
+  "hydration queen 💧",
+  "*happy lap lap*",
+];
+
+const MEAL_FOOD_LINES = {
+  steak: ["OMG T-BONE STEAK!!", "medium rare perfection!", "*steaky bliss*"],
+  chicken: ["ROAST CHICKEN!!", "winner winner chicken dinner!", "*monch monch*"],
+  fish: ["ooh fancy salmon!!", "baked to perfection!", "*happy fishies*"],
+  ham: ["GLAZED HAM!!", "feast time girls!!", "*nom nom nom*"],
+};
+
+const MEAL_FOODS = ["steak", "chicken", "fish", "ham"];
 
 const BG_CLICK_IGNORE_SELECTOR = [
   "a",
@@ -89,8 +124,40 @@ const state = {
   rafId: null,
   lastTime: 0,
   dogs: [],
-  ball: { el: null, active: false, x: 0, y: 0, vx: 0, vy: 0, w: 32, h: 32, holder: null, holdUntil: 0 },
-  frisbee: { el: null, active: false, x: 0, y: 0, vx: 0, vy: 0, w: 48, h: 20, holder: null, holdUntil: 0 },
+  ball: {
+    el: null,
+    active: false,
+    x: 0,
+    y: 0,
+    vx: 0,
+    vy: 0,
+    w: 32,
+    h: 32,
+    holder: null,
+    lastThrower: null,
+    stealCooldownUntil: 0,
+    pickupCooldownUntil: 0,
+    selfThrowAt: 0,
+    keepAwayX: 0,
+    keepAwayY: 0,
+  },
+  frisbee: {
+    el: null,
+    active: false,
+    x: 0,
+    y: 0,
+    vx: 0,
+    vy: 0,
+    w: 48,
+    h: 20,
+    holder: null,
+    lastThrower: null,
+    stealCooldownUntil: 0,
+    pickupCooldownUntil: 0,
+    selfThrowAt: 0,
+    keepAwayX: 0,
+    keepAwayY: 0,
+  },
   rabbit: {
     el: null,
     flipEl: null,
@@ -107,9 +174,27 @@ const state = {
     maxSneakNoticeAt: 0,
   },
   bed: { el: null, active: false, x: 0, y: 0, w: 112, h: 76, occupant: null, vacatedAt: 0, expiresAt: 0 },
+  water: {
+    el: null,
+    active: false,
+    x: 0,
+    y: 0,
+    w: 68,
+    h: 44,
+    queue: [],
+    currentDrinker: null,
+    drinking: false,
+    drinkUntil: 0,
+    expiresAt: 0,
+  },
+  meal: {
+    active: false,
+    bowls: [],
+    fadeAt: 0,
+  },
   treatsLayer: null,
   treats: [],
-  mode: "idle", // "idle" | "tag" | "mouse" | "ball" | "frisbee" | "rabbit"
+  mode: "idle", // "idle" | "tag" | "mouse" | "ball" | "frisbee" | "rabbit" | "mealtime"
   modeUntil: 0,
   tagChaser: null,
   tagTarget: null,
@@ -133,6 +218,15 @@ function pick(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
+function shuffle(arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
 function dist(ax, ay, bx, by) {
   return Math.hypot(bx - ax, by - ay);
 }
@@ -141,8 +235,8 @@ function isBedCommitted(dog) {
   return dog.inBed || state.bed.occupant === dog;
 }
 
-// Chihuahua never leaves the bed; white-head corgi only leaves for a rabbit;
-// red-sable corgi leaves for both the rabbit and toys.
+// Pepita (chihuahua) never leaves the bed; Willow (white-head) only leaves for a rabbit;
+// Princess (red-sable) leaves for both the rabbit and toys.
 function canLeaveBedFor(dog, reason) {
   if (dog.id === "chihuahua") return false;
   if (dog.id === "white-head") return reason === "rabbit";
@@ -197,6 +291,30 @@ function randomRoamTarget(dog) {
       topBound,
       Math.max(topBound, vh - dog.h - bottomPad)
     ),
+  };
+}
+
+function pickKeepAwayTarget(holder) {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  let best = randomRoamTarget(holder);
+  let bestScore = -Infinity;
+  const others = state.dogs.filter((d) => d !== holder && !isBedCommitted(d));
+  for (let i = 0; i < 6; i += 1) {
+    const cand = randomRoamTarget(holder);
+    let minOtherDist = Infinity;
+    for (const o of others) {
+      minOtherDist = Math.min(minOtherDist, dist(cand.x, cand.y, o.x, o.y));
+    }
+    if (others.length === 0) minOtherDist = dist(cand.x, cand.y, holder.x, holder.y);
+    if (minOtherDist > bestScore) {
+      bestScore = minOtherDist;
+      best = cand;
+    }
+  }
+  return {
+    x: clamp(best.x, 30, Math.max(30, vw - holder.w - 30)),
+    y: clamp(best.y, 90, Math.max(90, vh - holder.h - 30)),
   };
 }
 
@@ -270,6 +388,7 @@ function setupEntities() {
       flipEl: el.querySelector(".wander-dog-flip"),
       speechEl: el.querySelector("[data-dog-speech]"),
       id,
+      name: DOG_NAMES[id] || "Puppy",
       kind,
       w,
       h,
@@ -290,7 +409,7 @@ function setupEntities() {
     const t = randomRoamTarget(dog);
     dog.tx = t.x;
     dog.ty = t.y;
-    dog.el.classList.remove("is-resting", "is-walking", "is-running");
+    dog.el.classList.remove("is-resting", "is-walking", "is-running", "is-drinking", "is-eating");
     if (dog.speechEl) {
       dog.speechEl.classList.remove("is-visible");
       dog.speechEl.textContent = "";
@@ -301,11 +420,13 @@ function setupEntities() {
   state.ball.el = document.querySelector("[data-park-prop='ball']");
   state.ball.active = false;
   state.ball.holder = null;
+  state.ball.lastThrower = null;
   if (state.ball.el) state.ball.el.classList.remove("prop-visible");
 
   state.frisbee.el = document.querySelector("[data-park-prop='frisbee']");
   state.frisbee.active = false;
   state.frisbee.holder = null;
+  state.frisbee.lastThrower = null;
   if (state.frisbee.el) state.frisbee.el.classList.remove("prop-visible");
 
   state.rabbit.el = document.querySelector("[data-park-prop='rabbit']");
@@ -319,8 +440,67 @@ function setupEntities() {
   state.bed.occupant = null;
   if (state.bed.el) state.bed.el.classList.remove("prop-visible");
 
+  state.water.el = document.querySelector("[data-park-prop='water-dish']");
+  clearWaterDish();
+
+  state.meal.bowls = [0, 1, 2]
+    .map((idx) => {
+      const el = document.querySelector(`[data-park-prop='food-bowl-${idx}']`);
+      return el
+        ? {
+            el,
+            x: 0,
+            y: 0,
+            w: 74,
+            h: 48,
+            food: "steak",
+            dog: null,
+            eating: false,
+            done: false,
+            eatUntil: 0,
+          }
+        : null;
+    })
+    .filter(Boolean);
+  clearMealtime();
+
   state.treatsLayer = document.querySelector("[data-treats-layer]");
   clearTreats();
+}
+
+function clearWaterDish() {
+  const w = state.water;
+  w.active = false;
+  w.queue = [];
+  w.currentDrinker = null;
+  w.drinking = false;
+  w.drinkUntil = 0;
+  w.expiresAt = 0;
+  if (w.el) w.el.classList.remove("prop-visible", "is-being-drunk");
+  for (const dog of state.dogs) {
+    dog.el.classList.remove("is-drinking");
+  }
+}
+
+function clearMealtime() {
+  state.meal.active = false;
+  state.meal.fadeAt = 0;
+  for (const bowl of state.meal.bowls) {
+    bowl.dog = null;
+    bowl.eating = false;
+    bowl.done = false;
+    bowl.eatUntil = 0;
+    if (bowl.el) {
+      bowl.el.classList.remove("prop-visible");
+      bowl.el.querySelectorAll(".bowl-food").forEach((g) => {
+        g.classList.remove("is-shown", "is-eaten");
+      });
+    }
+  }
+  for (const dog of state.dogs) {
+    dog.el.classList.remove("is-eating");
+  }
+  if (state.mode === "mealtime") state.mode = "idle";
 }
 
 function clearTreats() {
@@ -333,11 +513,13 @@ function clearTreats() {
 }
 
 function spawnBed(now) {
-  if (!state.bed.el || state.bed.active || state.dogs.length === 0) return false;
+  if (!state.bed.el || state.bed.active || state.meal.active || state.dogs.length === 0) return false;
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const candidates = state.dogs.filter((d) => !isBedCommitted(d));
   const sleeper = candidates.length > 0 ? pick(candidates) : pick(state.dogs);
+
+  if (state.water.active && state.water.currentDrinker === sleeper) return false;
 
   const b = state.bed;
   b.x = clamp(rand(110, Math.max(120, vw - b.w - 110)), 40, Math.max(40, vw - b.w - 40));
@@ -356,39 +538,125 @@ function spawnBed(now) {
   return true;
 }
 
+function spawnWaterDish(now) {
+  const w = state.water;
+  if (!w.el || w.active || state.meal.active) return false;
+  const awake = shuffle(state.dogs.filter((d) => !isBedCommitted(d)));
+  if (awake.length === 0) return false;
+
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  w.x = clamp(rand(120, Math.max(140, vw - w.w - 120)), 60, Math.max(60, vw - w.w - 60));
+  w.y = clamp(rand(150, Math.max(170, vh - w.h - 70)), 110, Math.max(110, vh - w.h - 50));
+
+  if (state.bed.active && dist(w.x, w.y, state.bed.x, state.bed.y) < 140) {
+    w.x = state.bed.x < vw * 0.5 ? clamp(vw - 190, 60, vw - w.w - 60) : 90;
+  }
+
+  w.currentDrinker = awake[0];
+  w.queue = awake.slice(1);
+  w.drinking = false;
+  w.drinkUntil = 0;
+  w.expiresAt = now + 22000;
+  w.active = true;
+  w.el.classList.remove("is-being-drunk");
+  w.el.style.transform = `translate3d(${w.x.toFixed(1)}px, ${w.y.toFixed(1)}px, 0)`;
+  w.el.classList.add("prop-visible");
+  say(w.currentDrinker, "thirsty! water dish!", 1500, now);
+  return true;
+}
+
+function spawnMealtime(now) {
+  if (
+    state.meal.active ||
+    state.bed.active ||
+    state.water.active ||
+    state.meal.bowls.length < 3 ||
+    state.dogs.length < 3
+  ) {
+    return false;
+  }
+
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const spacing = clamp(vw * 0.17, 130, 210);
+  const centerX = vw * 0.5;
+  const bowlY = clamp(rand(vh * 0.42, vh * 0.68), 160, Math.max(180, vh - 110));
+  const foods = shuffle(MEAL_FOODS).slice(0, 3);
+  const eaters = shuffle(state.dogs).slice(0, 3);
+
+  state.meal.active = true;
+  state.meal.fadeAt = 0;
+  state.mode = "mealtime";
+  state.modeUntil = now + 15000;
+
+  state.meal.bowls.forEach((bowl, idx) => {
+    bowl.x = clamp(centerX + (idx - 1) * spacing - bowl.w / 2, 75, Math.max(75, vw - bowl.w - 40));
+    bowl.y = clamp(bowlY + rand(-18, 18), 140, Math.max(160, vh - bowl.h - 45));
+    bowl.food = foods[idx];
+    bowl.dog = eaters[idx];
+    bowl.eating = false;
+    bowl.done = false;
+    bowl.eatUntil = 0;
+
+    bowl.el.querySelectorAll(".bowl-food").forEach((g) => {
+      const item = g.getAttribute("data-food-item");
+      g.classList.toggle("is-shown", item === bowl.food);
+      g.classList.remove("is-eaten");
+    });
+    bowl.el.style.transform = `translate3d(${bowl.x.toFixed(1)}px, ${bowl.y.toFixed(1)}px, 0)`;
+    bowl.el.classList.add("prop-visible");
+    say(bowl.dog, `DINNER!!`, 1400, now);
+  });
+
+  return true;
+}
+
 function spawnBall(now) {
   if (!state.ball.el) return;
+  if (state.water.active) clearWaterDish();
+  if (state.meal.active) clearMealtime();
+
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const fromLeft = Math.random() < 0.5;
   state.ball.x = fromLeft ? -36 : vw + 10;
-  state.ball.y = rand(110, Math.max(150, vh * 0.45));
-  state.ball.vx = (fromLeft ? 1 : -1) * rand(210, 290);
-  state.ball.vy = rand(-60, 40);
+  state.ball.y = rand(110, Math.max(150, vh * 0.42));
+  state.ball.vx = (fromLeft ? 1 : -1) * rand(340, 460);
+  state.ball.vy = rand(-80, 40);
   state.ball.holder = null;
-  state.ball.holdUntil = 0;
+  state.ball.lastThrower = null;
+  state.ball.stealCooldownUntil = 0;
+  state.ball.pickupCooldownUntil = 0;
+  state.ball.selfThrowAt = 0;
   state.ball.active = true;
   state.ball.el.classList.add("prop-visible");
   state.mode = "ball";
-  state.modeUntil = now + 11000;
+  state.modeUntil = now + 15000;
   wakeDogsFor("ball", now);
 }
 
 function spawnFrisbee(now) {
   if (!state.frisbee.el) return;
+  if (state.water.active) clearWaterDish();
+  if (state.meal.active) clearMealtime();
+
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const fromLeft = Math.random() < 0.5;
   state.frisbee.x = fromLeft ? -52 : vw + 10;
   state.frisbee.y = rand(120, Math.max(160, vh - 140));
-  state.frisbee.vx = (fromLeft ? 1 : -1) * rand(230, 310);
+  state.frisbee.vx = (fromLeft ? 1 : -1) * rand(280, 380);
   state.frisbee.vy = rand(-55, 55);
   state.frisbee.holder = null;
-  state.frisbee.holdUntil = 0;
+  state.frisbee.lastThrower = null;
+  state.frisbee.stealCooldownUntil = 0;
+  state.frisbee.pickupCooldownUntil = 0;
+  state.frisbee.selfThrowAt = 0;
   state.frisbee.active = true;
   state.frisbee.el.classList.add("prop-visible");
   state.mode = "frisbee";
-  state.modeUntil = now + 10000;
+  state.modeUntil = now + 14000;
   wakeDogsFor("frisbee", now);
 }
 
@@ -418,6 +686,9 @@ function triggerRabbitChase(spotter, now) {
   r.phase = "fleeing";
   r.el.classList.remove("is-sneaking");
 
+  if (state.water.active) clearWaterDish();
+  if (state.meal.active) clearMealtime();
+
   const rcx = r.x + r.w / 2;
   const dcx = spotter.x + spotter.w / 2;
   const fleeRight = rcx >= dcx;
@@ -431,9 +702,9 @@ function triggerRabbitChase(spotter, now) {
   say(spotter, SPOTTED_LINES[spotter.id] || "?! A BUNNY!", 1800, now);
   wakeDogsFor("rabbit", now);
 
-  const redSable = state.dogs.find((d) => d.id === "red-sable");
-  if (redSable && !isBedCommitted(redSable)) {
-    redSable.nextBarkAt = now + 220;
+  const princess = state.dogs.find((d) => d.id === "red-sable");
+  if (princess && !isBedCommitted(princess)) {
+    princess.nextBarkAt = now + 220;
   }
 }
 
@@ -464,6 +735,8 @@ function triggerNextEvent(now) {
   if (
     state.ball.active ||
     state.frisbee.active ||
+    state.water.active ||
+    state.meal.active ||
     (state.rabbit.active && state.rabbit.phase === "fleeing")
   ) {
     return;
@@ -477,6 +750,10 @@ function triggerNextEvent(now) {
   }
   if (!state.bed.active) {
     choices.push("bed", "bed");
+    if (state.dogs.length >= 3) choices.push("mealtime", "mealtime");
+  }
+  if (!state.water.active) {
+    choices.push("water", "water");
   }
   if (!state.rabbit.active) {
     choices.push("rabbit", "rabbit");
@@ -489,7 +766,11 @@ function triggerNextEvent(now) {
   const next = pick(choices);
   if (next === "ball") spawnBall(now);
   else if (next === "frisbee") spawnFrisbee(now);
-  else if (next === "rabbit") {
+  else if (next === "water") {
+    if (!spawnWaterDish(now) && !startTag(now)) state.mode = "idle";
+  } else if (next === "mealtime") {
+    if (!spawnMealtime(now) && !startTag(now)) state.mode = "idle";
+  } else if (next === "rabbit") {
     if (!spawnRabbit(now) && !startTag(now)) state.mode = "idle";
   } else if (next === "bed") {
     if (!spawnBed(now) && !startTag(now)) state.mode = "idle";
@@ -519,6 +800,94 @@ function updateBed(now) {
   }
 }
 
+function updateWater(now) {
+  const w = state.water;
+  if (!w.active || !w.el) return;
+  w.el.style.transform = `translate3d(${w.x.toFixed(1)}px, ${w.y.toFixed(1)}px, 0)`;
+  w.el.classList.toggle("is-being-drunk", Boolean(w.currentDrinker && w.drinking));
+
+  if (!w.currentDrinker || now >= w.expiresAt) {
+    clearWaterDish();
+  }
+}
+
+function updateMealtime(now) {
+  const m = state.meal;
+  if (!m.active) return;
+
+  for (const bowl of m.bowls) {
+    bowl.el.style.transform = `translate3d(${bowl.x.toFixed(1)}px, ${bowl.y.toFixed(1)}px, 0)`;
+  }
+
+  const allDone = m.bowls.every((b) => b.done);
+  if (allDone) {
+    if (!m.fadeAt) {
+      m.fadeAt = now + 1200;
+    } else if (now >= m.fadeAt) {
+      clearMealtime();
+      state.nextEventAt = now + rand(3000, 5500);
+    }
+  } else if (now > state.modeUntil + 6000) {
+    clearMealtime();
+  }
+}
+
+function assignKeepAway(toy, dog, now, isBall) {
+  toy.holder = dog;
+  toy.stealCooldownUntil = now + 900;
+  const target = pickKeepAwayTarget(dog);
+  toy.keepAwayX = target.x;
+  toy.keepAwayY = target.y;
+  const willSelfThrow = Math.random() < (isBall ? 0.7 : 0.35);
+  toy.selfThrowAt = willSelfThrow ? now + rand(1900, 3600) : 0;
+}
+
+function launchBall(b, thrower, now, exitScreen) {
+  const vw = window.innerWidth;
+  let throwDir = thrower.facing || (Math.random() < 0.5 ? 1 : -1);
+  if (exitScreen) {
+    throwDir = b.x < vw * 0.5 ? -1 : 1;
+  } else if (b.x < vw * 0.28) {
+    throwDir = 1;
+  } else if (b.x > vw * 0.72) {
+    throwDir = -1;
+  }
+  b.vx = throwDir * rand(540, 740);
+  b.vy = -rand(420, 560);
+  b.lastThrower = thrower;
+  b.holder = null;
+  b.selfThrowAt = 0;
+  b.pickupCooldownUntil = exitScreen ? now + 5000 : now + 500;
+  say(thrower, exitScreen ? "bye bye ball!" : "YEET!! fetch!", 1500, now);
+}
+
+function launchFrisbee(f, thrower, now, exitScreen) {
+  const vw = window.innerWidth;
+  if (exitScreen) {
+    const dir = f.x < vw * 0.5 ? -1 : 1;
+    f.vx = dir * 430;
+    f.vy = rand(-40, 40);
+    f.pickupCooldownUntil = now + 5000;
+  } else {
+    const others = state.dogs.filter((d) => d !== thrower && !isBedCommitted(d));
+    const target = others.length > 0 ? pick(others) : null;
+    if (target) {
+      const angle = Math.atan2(target.y - f.y, target.x - f.x);
+      const spd = rand(330, 430);
+      f.vx = Math.cos(angle) * spd;
+      f.vy = Math.sin(angle) * spd;
+    } else {
+      f.vx = (thrower.facing || 1) * 360;
+      f.vy = rand(-55, 55);
+    }
+    f.pickupCooldownUntil = now + 450;
+  }
+  f.lastThrower = thrower;
+  f.holder = null;
+  f.selfThrowAt = 0;
+  say(thrower, exitScreen ? "bye frisbee!" : "catch!!", 1400, now);
+}
+
 function updateBall(dt, now) {
   const b = state.ball;
   if (!b.active || !b.el) return;
@@ -527,52 +896,68 @@ function updateBall(dt, now) {
   const floorY = vh - b.h - 24;
 
   if (b.holder) {
-    b.x = b.holder.x + (b.holder.facing > 0 ? b.holder.w * 0.72 : -b.w * 0.4);
-    b.y = b.holder.y + b.holder.h * 0.52;
-    if (now >= b.holdUntil) {
-      const dir = b.holder.facing || (Math.random() < 0.5 ? 1 : -1);
-      b.vx = dir * rand(280, 420);
-      b.vy = -rand(260, 400);
+    if (isBedCommitted(b.holder)) {
       b.holder = null;
+    } else {
+      b.x = b.holder.x + (b.holder.facing > 0 ? b.holder.w * 0.72 : -b.w * 0.4);
+      b.y = b.holder.y + b.holder.h * 0.52;
+
+      if (now > state.modeUntil) {
+        launchBall(b, b.holder, now, true);
+      } else if (b.selfThrowAt && now >= b.selfThrowAt) {
+        launchBall(b, b.holder, now, false);
+      } else if (now >= b.stealCooldownUntil) {
+        for (const other of state.dogs) {
+          if (other === b.holder || isBedCommitted(other)) continue;
+          const d = dist(
+            other.x + other.w / 2,
+            other.y + other.h / 2,
+            b.holder.x + b.holder.w / 2,
+            b.holder.y + b.holder.h / 2
+          );
+          if (d < 54) {
+            assignKeepAway(b, other, now, true);
+            say(other, pick(TOY_STEAL_LINES), 1500, now);
+            break;
+          }
+        }
+      }
     }
   } else {
-    b.vy += 680 * dt;
+    b.vy += 540 * dt;
     b.x += b.vx * dt;
     b.y += b.vy * dt;
 
     if (b.y >= floorY) {
       b.y = floorY;
-      b.vy = -Math.abs(b.vy) * 0.76;
-      b.vx *= 0.94;
-      if (Math.abs(b.vy) < 55) b.vy = -120;
+      b.vy = -Math.abs(b.vy) * 0.8;
+      b.vx *= 0.97;
+      if (Math.abs(b.vy) < 55) b.vy = -125;
     }
     if (b.y < 70) {
       b.y = 70;
-      b.vy = Math.abs(b.vy) * 0.7;
+      b.vy = Math.abs(b.vy) * 0.72;
     }
 
-    for (const dog of state.dogs) {
-      if (isBedCommitted(dog)) continue;
-      const dcx = dog.x + dog.w / 2;
-      const dcy = dog.y + dog.h / 2;
-      if (dist(dcx, dcy, b.x + b.w / 2, b.y + b.h / 2) < 44 && Math.random() < 0.45) {
-        if (Math.random() < 0.35) {
-          b.holder = dog;
-          b.holdUntil = now + rand(450, 950);
-        } else {
-          const throwDir = Math.random() < 0.5 ? 1 : -1;
-          b.vx = throwDir * rand(300, 430);
-          b.vy = -rand(280, 420);
+    if (now >= b.pickupCooldownUntil) {
+      for (const dog of state.dogs) {
+        if (isBedCommitted(dog)) continue;
+        if (dog === b.lastThrower && now < b.pickupCooldownUntil + 450) continue;
+        const dcx = dog.x + dog.w / 2;
+        const dcy = dog.y + dog.h / 2;
+        if (dist(dcx, dcy, b.x + b.w / 2, b.y + b.h / 2) < 46) {
+          assignKeepAway(b, dog, now, true);
+          say(dog, pick(TOY_GRAB_LINES.ball), 1500, now);
+          break;
         }
-        if (Math.random() < 0.45) say(dog, "boing! ball!", 1500, now);
-        break;
       }
     }
   }
 
-  if (b.x < -70 || b.x > vw + 70 || now > state.modeUntil + 5000) {
+  if (b.x < -70 || b.x > vw + 70 || now > state.modeUntil + 6000) {
     b.active = false;
     b.holder = null;
+    b.lastThrower = null;
     b.el.classList.remove("prop-visible");
     if (state.mode === "ball") state.mode = "idle";
     return;
@@ -588,42 +973,56 @@ function updateFrisbee(dt, now) {
   const vh = window.innerHeight;
 
   if (f.holder) {
-    f.x = f.holder.x + (f.holder.facing > 0 ? f.holder.w * 0.65 : -f.w * 0.5);
-    f.y = f.holder.y + f.holder.h * 0.46;
-    if (now >= f.holdUntil) {
-      const others = state.dogs.filter((d) => d !== f.holder && !isBedCommitted(d));
-      const target = others.length > 0 ? pick(others) : null;
-      if (target) {
-        const angle = Math.atan2(target.y - f.y, target.x - f.x);
-        const spd = rand(300, 400);
-        f.vx = Math.cos(angle) * spd;
-        f.vy = Math.sin(angle) * spd;
-      } else {
-        f.vx = (f.holder.facing || 1) * 340;
-        f.vy = rand(-50, 50);
-      }
+    if (isBedCommitted(f.holder)) {
       f.holder = null;
+    } else {
+      f.x = f.holder.x + (f.holder.facing > 0 ? f.holder.w * 0.65 : -f.w * 0.5);
+      f.y = f.holder.y + f.holder.h * 0.46;
+
+      if (now > state.modeUntil) {
+        launchFrisbee(f, f.holder, now, true);
+      } else if (f.selfThrowAt && now >= f.selfThrowAt) {
+        launchFrisbee(f, f.holder, now, false);
+      } else if (now >= f.stealCooldownUntil) {
+        for (const other of state.dogs) {
+          if (other === f.holder || isBedCommitted(other)) continue;
+          const d = dist(
+            other.x + other.w / 2,
+            other.y + other.h / 2,
+            f.holder.x + f.holder.w / 2,
+            f.holder.y + f.holder.h / 2
+          );
+          if (d < 54) {
+            assignKeepAway(f, other, now, false);
+            say(other, pick(TOY_STEAL_LINES), 1500, now);
+            break;
+          }
+        }
+      }
     }
   } else {
     f.x += f.vx * dt;
     f.y = clamp(f.y + f.vy * dt, 90, Math.max(120, vh - 80));
 
-    for (const dog of state.dogs) {
-      if (isBedCommitted(dog)) continue;
-      const dcx = dog.x + dog.w / 2;
-      const dcy = dog.y + dog.h / 2;
-      if (dist(dcx, dcy, f.x + f.w / 2, f.y + f.h / 2) < 46 && now > f.holdUntil + 650) {
-        f.holder = dog;
-        f.holdUntil = now + rand(400, 850);
-        if (Math.random() < 0.5) say(dog, "caught it!", 1400, now);
-        break;
+    if (now >= f.pickupCooldownUntil) {
+      for (const dog of state.dogs) {
+        if (isBedCommitted(dog)) continue;
+        if (dog === f.lastThrower && now < f.pickupCooldownUntil + 450) continue;
+        const dcx = dog.x + dog.w / 2;
+        const dcy = dog.y + dog.h / 2;
+        if (dist(dcx, dcy, f.x + f.w / 2, f.y + f.h / 2) < 48) {
+          assignKeepAway(f, dog, now, false);
+          say(dog, pick(TOY_GRAB_LINES.frisbee), 1500, now);
+          break;
+        }
       }
     }
   }
 
-  if (f.x < -85 || f.x > vw + 85 || now > state.modeUntil + 4000) {
+  if (f.x < -85 || f.x > vw + 85 || now > state.modeUntil + 5000) {
     f.active = false;
     f.holder = null;
+    f.lastThrower = null;
     f.el.classList.remove("prop-visible");
     if (state.mode === "frisbee") state.mode = "idle";
     return;
@@ -739,7 +1138,14 @@ function updateDogs(dt, now) {
   const vh = window.innerHeight;
   const rabbitFleeing = state.rabbit.active && state.rabbit.phase === "fleeing";
 
-  if (state.mode !== "idle" && now > state.modeUntil && !state.ball.active && !state.frisbee.active && !rabbitFleeing) {
+  if (
+    state.mode !== "idle" &&
+    now > state.modeUntil &&
+    !state.ball.active &&
+    !state.frisbee.active &&
+    !rabbitFleeing &&
+    !state.meal.active
+  ) {
     state.mode = "idle";
   }
 
@@ -748,6 +1154,9 @@ function updateDogs(dt, now) {
       dog.speechEl.classList.remove("is-visible");
       dog.bubbleHideAt = 0;
     }
+
+    let isDrinking = false;
+    let isEating = false;
 
     // 1. Resting / walking to Dog Bed
     if (state.bed.active && state.bed.occupant === dog) {
@@ -792,6 +1201,7 @@ function updateDogs(dt, now) {
 
       dog.el.classList.toggle("is-walking", dog.walking);
       dog.el.classList.toggle("is-running", dog.running);
+      dog.el.classList.remove("is-drinking", "is-eating");
       dog.el.style.transform = `translate3d(${dog.x.toFixed(1)}px, ${dog.y.toFixed(1)}px, 0)`;
       if (dog.flipEl) dog.flipEl.style.transform = `scaleX(${dog.facing})`;
       continue;
@@ -799,6 +1209,7 @@ function updateDogs(dt, now) {
 
     let speed = dog.kind === "chihuahua" ? 80 : 88;
     let shouldRun = false;
+    let handledStationaryAction = false;
 
     // 2. Priority target selection for awake dogs
     if (rabbitFleeing) {
@@ -812,18 +1223,56 @@ function updateDogs(dt, now) {
         say(dog, pick(RABBIT_BARKS), 1100, now);
         dog.nextBarkAt = now + rand(1100, 1800);
       }
-    } else if (state.ball.active && state.ball.holder !== dog) {
-      dog.tx = clamp(state.ball.x - dog.w * 0.4, 10, vw - dog.w - 10);
-      dog.ty = clamp(state.ball.y - dog.h * 0.4, 80, vh - dog.h - 20);
-      speed = dog.kind === "chihuahua" ? 195 : 225;
-      shouldRun = true;
-      dog.pauseUntil = 0;
-    } else if (state.frisbee.active && state.frisbee.holder !== dog) {
-      dog.tx = clamp(state.frisbee.x - dog.w * 0.35, 10, vw - dog.w - 10);
-      dog.ty = clamp(state.frisbee.y - dog.h * 0.4, 80, vh - dog.h - 20);
-      speed = dog.kind === "chihuahua" ? 190 : 220;
-      shouldRun = true;
-      dog.pauseUntil = 0;
+    } else if (state.ball.active) {
+      if (state.ball.holder === dog) {
+        if (dist(dog.x, dog.y, state.ball.keepAwayX, state.ball.keepAwayY) < 36) {
+          const next = pickKeepAwayTarget(dog);
+          state.ball.keepAwayX = next.x;
+          state.ball.keepAwayY = next.y;
+        }
+        dog.tx = state.ball.keepAwayX;
+        dog.ty = state.ball.keepAwayY;
+        speed = dog.kind === "chihuahua" ? 195 : 216;
+        shouldRun = true;
+        dog.pauseUntil = 0;
+      } else if (state.ball.holder) {
+        dog.tx = clamp(state.ball.holder.x, 10, vw - dog.w - 10);
+        dog.ty = clamp(state.ball.holder.y, 80, vh - dog.h - 20);
+        speed = dog.kind === "chihuahua" ? 212 : 238;
+        shouldRun = true;
+        dog.pauseUntil = 0;
+      } else {
+        dog.tx = clamp(state.ball.x - dog.w * 0.4, 10, vw - dog.w - 10);
+        dog.ty = clamp(state.ball.y - dog.h * 0.4, 80, vh - dog.h - 20);
+        speed = dog.kind === "chihuahua" ? 202 : 230;
+        shouldRun = true;
+        dog.pauseUntil = 0;
+      }
+    } else if (state.frisbee.active) {
+      if (state.frisbee.holder === dog) {
+        if (dist(dog.x, dog.y, state.frisbee.keepAwayX, state.frisbee.keepAwayY) < 36) {
+          const next = pickKeepAwayTarget(dog);
+          state.frisbee.keepAwayX = next.x;
+          state.frisbee.keepAwayY = next.y;
+        }
+        dog.tx = state.frisbee.keepAwayX;
+        dog.ty = state.frisbee.keepAwayY;
+        speed = dog.kind === "chihuahua" ? 195 : 216;
+        shouldRun = true;
+        dog.pauseUntil = 0;
+      } else if (state.frisbee.holder) {
+        dog.tx = clamp(state.frisbee.holder.x, 10, vw - dog.w - 10);
+        dog.ty = clamp(state.frisbee.holder.y, 80, vh - dog.h - 20);
+        speed = dog.kind === "chihuahua" ? 210 : 236;
+        shouldRun = true;
+        dog.pauseUntil = 0;
+      } else {
+        dog.tx = clamp(state.frisbee.x - dog.w * 0.35, 10, vw - dog.w - 10);
+        dog.ty = clamp(state.frisbee.y - dog.h * 0.4, 80, vh - dog.h - 20);
+        speed = dog.kind === "chihuahua" ? 198 : 226;
+        shouldRun = true;
+        dog.pauseUntil = 0;
+      }
     } else if (state.treats.length > 0 && now >= dog.pauseUntil) {
       const found = findNearestTreat(dog);
       if (found) {
@@ -838,6 +1287,119 @@ function updateDogs(dt, now) {
           dog.ty = clamp(found.treat.y - dog.h * 0.65, 80, vh - dog.h - 20);
           speed = dog.kind === "chihuahua" ? 190 : 215;
           shouldRun = true;
+        }
+      }
+    } else if (state.meal.active) {
+      const bowl = state.meal.bowls.find((b) => b.dog === dog);
+      if (bowl) {
+        const standX = clamp(bowl.x - dog.w + 26, 8, vw - dog.w - 8);
+        const standY = clamp(bowl.y - dog.h + 36, 80, vh - dog.h - 16);
+
+        if (bowl.done) {
+          handledStationaryAction = true;
+          dog.walking = false;
+          dog.running = false;
+        } else if (bowl.eating) {
+          handledStationaryAction = true;
+          dog.x = standX;
+          dog.y = standY;
+          dog.facing = 1;
+          dog.walking = false;
+          dog.running = false;
+          isEating = true;
+          if (now >= bowl.eatUntil) {
+            bowl.eating = false;
+            bowl.done = true;
+            isEating = false;
+            bowl.el.querySelectorAll(".bowl-food").forEach((g) => {
+              if (g.classList.contains("is-shown")) g.classList.add("is-eaten");
+            });
+            say(dog, "all gone! *burp*", 1600, now);
+          }
+        } else {
+          const d = dist(dog.x, dog.y, standX, standY);
+          if (d < 12) {
+            handledStationaryAction = true;
+            dog.x = standX;
+            dog.y = standY;
+            dog.facing = 1;
+            bowl.eating = true;
+            bowl.eatUntil = now + rand(3600, 5200);
+            dog.walking = false;
+            dog.running = false;
+            isEating = true;
+            say(dog, pick(MEAL_FOOD_LINES[bowl.food] || SHARED_LINES), 2400, now);
+          } else {
+            dog.tx = standX;
+            dog.ty = standY;
+            speed = dog.kind === "chihuahua" ? 185 : 210;
+            shouldRun = true;
+            dog.pauseUntil = 0;
+          }
+        }
+      }
+    } else if (state.water.active) {
+      const w = state.water;
+      if (w.currentDrinker === dog) {
+        const drinkX = clamp(w.x - dog.w + 24, 8, vw - dog.w - 8);
+        const drinkY = clamp(w.y - dog.h + 34, 80, vh - dog.h - 16);
+        if (w.drinking) {
+          handledStationaryAction = true;
+          dog.x = drinkX;
+          dog.y = drinkY;
+          dog.facing = 1;
+          dog.walking = false;
+          dog.running = false;
+          isDrinking = true;
+          if (now >= w.drinkUntil) {
+            w.drinking = false;
+            isDrinking = false;
+            w.currentDrinker = w.queue.shift() || null;
+            if (w.currentDrinker) {
+              say(w.currentDrinker, "my turn for water!", 1400, now);
+            } else {
+              say(dog, "ahh, refreshing!", 1400, now);
+              clearWaterDish();
+            }
+          }
+        } else {
+          const d = dist(dog.x, dog.y, drinkX, drinkY);
+          if (d < 12) {
+            handledStationaryAction = true;
+            dog.x = drinkX;
+            dog.y = drinkY;
+            dog.facing = 1;
+            w.drinking = true;
+            w.drinkUntil = now + rand(2300, 3300);
+            dog.walking = false;
+            dog.running = false;
+            isDrinking = true;
+            say(dog, pick(WATER_LINES), 2000, now);
+          } else {
+            dog.tx = drinkX;
+            dog.ty = drinkY;
+            speed = dog.kind === "chihuahua" ? 115 : 130;
+            shouldRun = false;
+            dog.pauseUntil = 0;
+          }
+        }
+      } else {
+        const qIdx = w.queue.indexOf(dog);
+        if (qIdx !== -1) {
+          const waitX = clamp(w.x + w.w + 28 + qIdx * 48, 20, vw - dog.w - 20);
+          const waitY = clamp(w.y + (qIdx % 2 === 0 ? -12 : 22), 88, vh - dog.h - 24);
+          dog.tx = waitX;
+          dog.ty = waitY;
+          const d = dist(dog.x, dog.y, waitX, waitY);
+          if (d < 14) {
+            handledStationaryAction = true;
+            dog.facing = w.x >= dog.x ? 1 : -1;
+            dog.walking = false;
+            dog.running = false;
+          } else {
+            speed = dog.kind === "chihuahua" ? 95 : 108;
+            dog.pauseUntil = 0;
+          }
         }
       }
     } else if (state.mode === "tag" && state.dogs.length >= 2) {
@@ -864,7 +1426,7 @@ function updateDogs(dt, now) {
         dog.pauseUntil = 0;
       }
     } else if (state.mode === "mouse" && now - state.mouseLastMoved < 9000) {
-      const angle = (state.dogs.indexOf(dog) * 2.1) + (now * 0.0005);
+      const angle = state.dogs.indexOf(dog) * 2.1 + now * 0.0005;
       const offsetR = 38 + state.dogs.indexOf(dog) * 18;
       dog.tx = clamp(state.mouseX - dog.w / 2 + Math.cos(angle) * offsetR, 12, vw - dog.w - 12);
       dog.ty = clamp(state.mouseY - dog.h / 2 + Math.sin(angle) * offsetR, 82, vh - dog.h - 20);
@@ -876,43 +1438,47 @@ function updateDogs(dt, now) {
       }
     }
 
-    if (now < dog.pauseUntil) {
-      dog.walking = false;
-      dog.running = false;
-    } else {
-      const dx = dog.tx - dog.x;
-      const dy = dog.ty - dog.y;
-      const d = Math.hypot(dx, dy);
-
-      if (d < 10) {
-        if (state.mode === "idle" && state.treats.length === 0) {
-          dog.pauseUntil = now + rand(1500, 4200);
-          const nextT = randomRoamTarget(dog);
-          dog.tx = nextT.x;
-          dog.ty = nextT.y;
-          if (Math.random() < 0.65 && (!dog.bubbleHideAt || now > dog.bubbleHideAt)) {
-            sayRandomLine(dog, now);
-          }
-        }
+    if (!handledStationaryAction) {
+      if (now < dog.pauseUntil) {
         dog.walking = false;
         dog.running = false;
       } else {
-        const step = Math.min(d, speed * dt);
-        dog.x += (dx / d) * step;
-        dog.y += (dy / d) * step;
-        if (Math.abs(dx) > 4) dog.facing = dx >= 0 ? 1 : -1;
-        dog.walking = !shouldRun;
-        dog.running = shouldRun;
-      }
-    }
+        const dx = dog.tx - dog.x;
+        const dy = dog.ty - dog.y;
+        const d = Math.hypot(dx, dy);
 
-    if (state.mode === "idle" && now >= dog.nextSniffAt && Math.random() < 0.015) {
-      dog.pauseUntil = now + rand(900, 2000);
-      dog.nextSniffAt = now + rand(4500, 9000);
+        if (d < 10) {
+          if (state.mode === "idle" && state.treats.length === 0 && !state.water.active) {
+            dog.pauseUntil = now + rand(1500, 4200);
+            const nextT = randomRoamTarget(dog);
+            dog.tx = nextT.x;
+            dog.ty = nextT.y;
+            if (Math.random() < 0.65 && (!dog.bubbleHideAt || now > dog.bubbleHideAt)) {
+              sayRandomLine(dog, now);
+            }
+          }
+          dog.walking = false;
+          dog.running = false;
+        } else {
+          const step = Math.min(d, speed * dt);
+          dog.x += (dx / d) * step;
+          dog.y += (dy / d) * step;
+          if (Math.abs(dx) > 4) dog.facing = dx >= 0 ? 1 : -1;
+          dog.walking = !shouldRun;
+          dog.running = shouldRun;
+        }
+      }
+
+      if (state.mode === "idle" && !state.water.active && !state.meal.active && now >= dog.nextSniffAt && Math.random() < 0.015) {
+        dog.pauseUntil = now + rand(900, 2000);
+        dog.nextSniffAt = now + rand(4500, 9000);
+      }
     }
 
     dog.el.classList.toggle("is-walking", dog.walking);
     dog.el.classList.toggle("is-running", dog.running);
+    dog.el.classList.toggle("is-drinking", isDrinking);
+    dog.el.classList.toggle("is-eating", isEating);
     dog.el.style.transform = `translate3d(${dog.x.toFixed(1)}px, ${dog.y.toFixed(1)}px, 0)`;
     if (dog.flipEl) {
       dog.flipEl.style.transform = `scaleX(${dog.facing})`;
@@ -930,6 +1496,8 @@ function tick(now) {
   }
 
   updateBed(now);
+  updateWater(now);
+  updateMealtime(now);
   updateBall(dt, now);
   updateFrisbee(dt, now);
   updateRabbit(dt, now);
@@ -977,7 +1545,7 @@ export function stopCorgiPark() {
   for (const dog of state.dogs) {
     dog.inBed = false;
     dog.bedUntil = 0;
-    dog.el.classList.remove("is-resting", "is-walking", "is-running");
+    dog.el.classList.remove("is-resting", "is-walking", "is-running", "is-drinking", "is-eating");
   }
   if (state.bed.el) {
     state.bed.active = false;
@@ -989,6 +1557,8 @@ export function stopCorgiPark() {
     state.rabbit.phase = "sneaking";
     state.rabbit.el.classList.remove("prop-visible", "is-sneaking");
   }
+  clearWaterDish();
+  clearMealtime();
   clearTreats();
   state.dogs = [];
 }

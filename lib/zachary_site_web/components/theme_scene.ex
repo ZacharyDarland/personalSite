@@ -55,7 +55,171 @@ defmodule ZacharySiteWeb.ThemeScene do
             </svg>
           </div>
 
-          <%!-- 1. Red Sable Corgi (~30% bigger) --%>
+          <%!-- Shared Water Dish (girls take turns drinking) --%>
+          <div class="park-prop corgi-water-dish" data-park-prop="water-dish">
+            <svg viewBox="0 0 68 44" class="w-[68px] h-[44px] drop-shadow-sm">
+              <ellipse cx="34" cy="36" rx="29" ry="7" fill="#1e293b" opacity="0.16" />
+              <path
+                d="M10,20 L14,33 Q34,39 54,33 L58,20 Z"
+                fill="#0284c7"
+                stroke="#075985"
+                stroke-width="1.6"
+              />
+              <ellipse
+                cx="34"
+                cy="19"
+                rx="24"
+                ry="10"
+                fill="#38bdf8"
+                stroke="#075985"
+                stroke-width="1.6"
+              />
+              <ellipse cx="34" cy="20" rx="19" ry="7.2" fill="#7dd3fc" />
+              <ellipse cx="27" cy="18.5" rx="7" ry="2.2" fill="#e0f2fe" opacity="0.75" />
+              <ellipse
+                class="water-ripple"
+                cx="34"
+                cy="20"
+                rx="13"
+                ry="4.5"
+                fill="none"
+                stroke="#f0f9ff"
+                stroke-width="1.2"
+              />
+            </svg>
+          </div>
+
+          <%!-- Three Food Bowls (Princess, Willow & Pepita eat together at mealtime) --%>
+          <%= for {idx, rim, body, stroke} <- [
+                {0, "#fb7185", "#e11d48", "#881337"},
+                {1, "#2dd4bf", "#0d9488", "#115e59"},
+                {2, "#fbbf24", "#d97706", "#78350f"}
+              ] do %>
+            <div class="park-prop corgi-food-bowl" data-park-prop={"food-bowl-#{idx}"}>
+              <svg viewBox="0 0 74 48" class="w-[74px] h-[48px] drop-shadow-sm">
+                <ellipse cx="37" cy="39" rx="31" ry="7.5" fill="#1e1b18" opacity="0.18" />
+                <path
+                  d="M9,22 L14,36 Q37,42 60,36 L65,22 Z"
+                  fill={body}
+                  stroke={stroke}
+                  stroke-width="1.6"
+                />
+                <ellipse
+                  cx="37"
+                  cy="21"
+                  rx="28"
+                  ry="11"
+                  fill={rim}
+                  stroke={stroke}
+                  stroke-width="1.6"
+                />
+                <ellipse cx="37" cy="21" rx="22" ry="7.8" fill="#fef3c7" opacity="0.92" />
+
+                <%!-- 1. T-Bone Steak --%>
+                <g class="bowl-food" data-food-item="steak">
+                  <path
+                    d="M21,21 Q22,14 34,14 Q48,14 52,19 Q54,24 44,26 Q30,27 22,24 Z"
+                    fill="#7f1d1d"
+                    stroke="#450a0a"
+                    stroke-width="1.1"
+                  />
+                  <path
+                    d="M24,21 Q26,16 35,16 Q45,16 48,20 Q45,24 34,24 Z"
+                    fill="#b91c1c"
+                  />
+                  <path
+                    d="M35,15 L35,25 M31,17 L41,17"
+                    stroke="#fef2f2"
+                    stroke-width="2.1"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    d="M27,18 L29,22 M42,18 L44,22"
+                    stroke="#450a0a"
+                    stroke-width="1"
+                    opacity="0.65"
+                  />
+                </g>
+
+                <%!-- 2. Roasted Chicken --%>
+                <g class="bowl-food" data-food-item="chicken">
+                  <ellipse
+                    cx="36"
+                    cy="20.5"
+                    rx="13.5"
+                    ry="6.8"
+                    fill="#b45309"
+                    stroke="#78350f"
+                    stroke-width="1.1"
+                  />
+                  <ellipse cx="34" cy="18.8" rx="9" ry="3.5" fill="#d97706" />
+                  <rect
+                    x="46"
+                    y="18.2"
+                    width="8"
+                    height="3.2"
+                    rx="1.4"
+                    fill="#fef3c7"
+                    stroke="#78350f"
+                    stroke-width="0.9"
+                  />
+                  <circle cx="54" cy="18.3" r="1.8" fill="#fef3c7" />
+                  <circle cx="54" cy="21" r="1.8" fill="#fef3c7" />
+                  <ellipse cx="32" cy="17.5" rx="4" ry="1.4" fill="#fde68a" opacity="0.65" />
+                </g>
+
+                <%!-- 3. Baked Whole Fish --%>
+                <g class="bowl-food" data-food-item="fish">
+                  <path
+                    d="M47,20.5 L55,15 L53,20.5 L55,26 Z"
+                    fill="#60a5fa"
+                    stroke="#1e3a8a"
+                    stroke-width="1"
+                  />
+                  <ellipse
+                    cx="35"
+                    cy="20.5"
+                    rx="14"
+                    ry="6.2"
+                    fill="#93c5fd"
+                    stroke="#1e3a8a"
+                    stroke-width="1.1"
+                  />
+                  <ellipse cx="35" cy="19.2" rx="10" ry="2.6" fill="#dbeafe" opacity="0.7" />
+                  <circle cx="26.5" cy="19.3" r="1.5" fill="#1e293b" />
+                  <path
+                    d="M32,17 L34,23 M37,17 L39,23 M42,17.5 L44,22.5"
+                    stroke="#1d4ed8"
+                    stroke-width="1"
+                    opacity="0.55"
+                  />
+                </g>
+
+                <%!-- 4. Glazed Ham --%>
+                <g class="bowl-food" data-food-item="ham">
+                  <ellipse
+                    cx="37"
+                    cy="20.5"
+                    rx="14.5"
+                    ry="6.6"
+                    fill="#f43f5e"
+                    stroke="#881337"
+                    stroke-width="1.1"
+                  />
+                  <ellipse cx="37" cy="19.5" rx="11.5" ry="4.4" fill="#fb7185" />
+                  <circle cx="34" cy="20" r="2.6" fill="#fef3c7" stroke="#881337" stroke-width="0.9" />
+                  <path
+                    d="M41,17 L45,22 M43,22 L47,17"
+                    stroke="#ffe4e6"
+                    stroke-width="1"
+                    opacity="0.75"
+                  />
+                </g>
+              </svg>
+            </div>
+          <% end %>
+
+          <%!-- 1. Red Sable Corgi: Princess (~30% bigger) --%>
           <div
             class="wander-dog dog-red-sable"
             data-wander-dog
@@ -504,11 +668,6 @@ defmodule ZacharySiteWeb.ThemeScene do
         <div class="monsoon-mist" />
         <svg class="monsoon-skyline" viewBox="0 0 1440 640" preserveAspectRatio="xMidYMax slice">
           <defs>
-            <radialGradient id="monsoonMoonHalo" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#93c5fd" stop-opacity="0.16" />
-              <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.06" />
-              <stop offset="100%" stop-color="#0b101d" stop-opacity="0" />
-            </radialGradient>
             <radialGradient id="monsoonLanternGlow" cx="50%" cy="50%" r="50%">
               <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.52" />
               <stop offset="50%" stop-color="#f59e0b" stop-opacity="0.18" />
@@ -520,9 +679,6 @@ defmodule ZacharySiteWeb.ThemeScene do
               <stop offset="100%" stop-color="#e11d48" stop-opacity="0" />
             </radialGradient>
           </defs>
-
-          <%!-- Subtle diffused moonlit storm glow behind center-right --%>
-          <circle cx="960" cy="185" r="240" fill="url(#monsoonMoonHalo)" />
 
           <%!-- Distant misty hills & low town roofs (walls extend cleanly above roof arches) --%>
           <path
@@ -741,16 +897,6 @@ defmodule ZacharySiteWeb.ThemeScene do
           <span class="rain-streak rs8" />
           <span class="rain-streak rs9" />
           <span class="rain-streak rs10" />
-          <span class="rain-streak rs11" />
-          <span class="rain-streak rs12" />
-          <span class="rain-streak rs13" />
-          <span class="rain-streak rs14" />
-          <span class="rain-streak rs15" />
-          <span class="rain-streak rs16" />
-          <span class="rain-streak rs17" />
-          <span class="rain-streak rs18" />
-          <span class="rain-streak rs19" />
-          <span class="rain-streak rs20" />
         </div>
       </div>
 

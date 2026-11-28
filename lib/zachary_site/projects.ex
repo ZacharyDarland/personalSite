@@ -5,6 +5,20 @@ defmodule ZacharySite.Projects do
 
   @projects [
     %{
+      slug: "effortless-time-clock",
+      name: "Effortless Time Clock",
+      status: :in_progress,
+      status_label: "In Progress",
+      kind: "Web App",
+      summary:
+        "Simple online tool for managing employees, tracking their time, and handling onboarding paperwork.",
+      stack: ["Web App", "Time Tracking", "Onboarding"],
+      url: "https://effortlesstimeclock.com",
+      external?: true,
+      featured: true,
+      updated_at: ~D[2026-11-27]
+    },
+    %{
       slug: "restaurant-journal",
       name: "Restaurant Journal (Working Title)",
       status: :in_progress,

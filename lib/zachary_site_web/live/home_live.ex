@@ -109,6 +109,19 @@ defmodule ZacharySiteWeb.HomeLive do
     """
   end
 
+  defp project_card(%{project: %{external?: true}} = assigns) do
+    ~H"""
+    <.link
+      href={@project.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="site-card-interactive group block p-5"
+    >
+      <.project_card_inner project={@project} linked={true} />
+    </.link>
+    """
+  end
+
   defp project_card(assigns) do
     ~H"""
     <.link navigate={@project.url} class="site-card-interactive group block p-5">

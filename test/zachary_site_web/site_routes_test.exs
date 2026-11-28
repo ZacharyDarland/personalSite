@@ -15,11 +15,14 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     assert html =~ "Blog"
     assert html =~ ~s(href="/blog")
     assert html =~ "Writing"
+    assert html =~ "Effortless Time Clock"
+    assert html =~ ~s(href="https://effortlesstimeclock.com")
     assert html =~ "Restaurant Journal (Working Title)"
     assert html =~ "DNS &amp; Email Hygiene Checker"
+    assert html =~ "Building Effortless Time Clock"
     assert html =~ "Self-Hosting RustDesk With Docker Compose"
     assert html =~ "A short guide for running RustDesk on docker."
-    assert html =~ "Setting up a usable Linux VM on a Google Pixel 8"
+    assert html =~ "Setting up a Linux VM on a Google Pixel 8"
     refute html =~ "Auditing Roster Drift"
     assert html =~ "https://github.com/ZacharyDarland/"
     assert html =~ "https://x.com/ZacharyDarland"
@@ -43,10 +46,18 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
 
   test "GET /projects shows real projects and filters by status", %{conn: conn} do
     {:ok, view, html} = live(conn, ~p"/projects")
+    assert html =~ "Effortless Time Clock"
+    assert html =~ ~s(href="https://effortlesstimeclock.com")
     assert html =~ "Restaurant Journal (Working Title)"
     assert html =~ "DNS &amp; Email Hygiene Checker"
     refute html =~ "K-12 Roster Drift Auditor"
     refute html =~ ">zacharydarland.com<"
+
+    in_progress_html = view |> element("button", "In Progress") |> render_click()
+    assert in_progress_html =~ "Effortless Time Clock"
+
+    live_html = view |> element("button", "Live") |> render_click()
+    refute live_html =~ "Effortless Time Clock"
 
     archived_html = view |> element("button", "Archived") |> render_click()
     assert archived_html =~ "Nothing archived yet"
@@ -60,16 +71,25 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     assert index_html =~
              "Writeups for interesting issues I&#39;ve come across and build logs from my projects"
 
+    assert index_html =~ "Building Effortless Time Clock"
     assert index_html =~ "Self-Hosting RustDesk With Docker Compose"
-    assert index_html =~ "Setting up a usable Linux VM on a Google Pixel 8"
+    assert index_html =~ "Setting up a Linux VM on a Google Pixel 8"
     refute index_html =~ "Auditing Roster Drift"
 
-    conn = get(conn, ~p"/blog/setting-up-a-usable-linux-vm-on-a-google-pixel-8")
+    conn = get(conn, ~p"/blog/building-effortless-time-clock")
+    etc_html = html_response(conn, 200)
+    assert etc_html =~ "Building Effortless Time Clock"
+    assert etc_html =~ "effortlesstimeclock.com"
+
+    assert etc_html =~
+             ~s(rel="canonical" href="https://zacharydarland.com/blog/building-effortless-time-clock")
+
+    conn = get(conn, ~p"/blog/setting-up-a-linux-vm-on-a-google-pixel-8")
     pixel_html = html_response(conn, 200)
-    assert pixel_html =~ "Setting up a usable Linux VM on a Google Pixel 8"
+    assert pixel_html =~ "Setting up a Linux VM on a Google Pixel 8"
 
     assert pixel_html =~
-             ~s(rel="canonical" href="https://zacharydarland.com/blog/setting-up-a-usable-linux-vm-on-a-google-pixel-8")
+             ~s(rel="canonical" href="https://zacharydarland.com/blog/setting-up-a-linux-vm-on-a-google-pixel-8")
 
     conn = get(conn, ~p"/blog/self-hosting-rustdesk-docker-firewall-checklist")
     show_html = html_response(conn, 200)
@@ -104,25 +124,37 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     assert rss_conn.resp_body =~ "<rss version=\"2.0\""
 
     assert rss_conn.resp_body =~
+             "https://zacharydarland.com/blog/building-effortless-time-clock"
+
+    assert rss_conn.resp_body =~
              "https://zacharydarland.com/blog/self-hosting-rustdesk-docker-firewall-checklist"
 
     sitemap_conn = get(conn, ~p"/sitemap.xml")
     assert response_content_type(sitemap_conn, :xml) =~ "application/xml"
 
     assert sitemap_conn.resp_body =~
+             "https://zacharydarland.com/blog/building-effortless-time-clock"
+
+    assert sitemap_conn.resp_body =~
              "https://zacharydarland.com/blog/self-hosting-rustdesk-docker-firewall-checklist"
 
     assert sitemap_conn.resp_body =~
-             "https://zacharydarland.com/blog/setting-up-a-usable-linux-vm-on-a-google-pixel-8"
+             "https://zacharydarland.com/blog/setting-up-a-linux-vm-on-a-google-pixel-8"
 
     refute sitemap_conn.resp_body =~ "auditing-gws-canvas-facts-roster-drift"
 
     llms_conn = get(conn, ~p"/llms.txt")
     assert response_content_type(llms_conn, :text) =~ "text/plain"
     assert llms_conn.resp_body =~ "# Zachary Darland"
+    assert llms_conn.resp_body =~ "[Effortless Time Clock](https://effortlesstimeclock.com)"
+
+    assert llms_conn.resp_body =~
+             "https://zacharydarland.com/blog/building-effortless-time-clock"
+
     assert llms_conn.resp_body =~ "Restaurant Journal (Working Title)"
     assert llms_conn.resp_body =~ "https://zacharydarland.com/blog"
     refute llms_conn.resp_body =~ "https://zacharydarland.com)"
+    refute llms_conn.resp_body =~ "https://zacharydarland.comhttps://"
 
     health_conn = get(conn, ~p"/healthz")
     assert health_conn.status == 200
@@ -158,6 +190,12 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     assert default_html =~ "dog-white-head"
     assert default_html =~ "dog-chihuahua"
     assert default_html =~ "corgi-dog-bed"
+    assert default_html =~ "corgi-water-dish"
+    assert default_html =~ "corgi-food-bowl"
+    assert default_html =~ ~s(data-food-item="steak")
+    assert default_html =~ ~s(data-food-item="chicken")
+    assert default_html =~ ~s(data-food-item="fish")
+    assert default_html =~ ~s(data-food-item="ham")
     assert default_html =~ "corgi-tennis-ball"
     assert default_html =~ "corgi-frisbee"
     assert default_html =~ "corgi-rabbit"

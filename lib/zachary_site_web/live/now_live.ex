@@ -50,8 +50,17 @@ defmodule ZacharySiteWeb.NowLive do
             <li :for={project <- @recent_projects} class="site-text text-sm leading-relaxed">
               <div class="flex flex-wrap items-baseline justify-between gap-2">
                 <.link
-                  :if={project.url}
+                  :if={project.url && !project.external?}
                   navigate={project.url}
+                  class="site-heading font-semibold hover:underline underline-offset-4"
+                >
+                  {project.name}
+                </.link>
+                <.link
+                  :if={project.url && project.external?}
+                  href={project.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   class="site-heading font-semibold hover:underline underline-offset-4"
                 >
                   {project.name}
