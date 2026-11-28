@@ -17,7 +17,7 @@ defmodule ZacharySiteWeb.ThemeScene do
         <div class="crt-vignette" />
       </div>
 
-      <%!-- Corgi Mode: paw pattern + wandering red sable corgi, white-head corgi & white chihuahua --%>
+      <%!-- Corgi Time: paw pattern + wandering red sable corgi, white-head corgi & white chihuahua --%>
       <div class="theme-scene scene-corgi">
         <div class="corgi-paws" />
         <div class="corgi-playground">

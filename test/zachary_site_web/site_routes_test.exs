@@ -19,6 +19,7 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     assert html =~ ~s(href="https://effortlesstimeclock.com")
     assert html =~ "Restaurant Journal (Working Title)"
     assert html =~ "DNS &amp; Email Hygiene Checker"
+    assert html =~ "Corgi Time: An Interactive Dog Park Theme for the Site"
     assert html =~ "Building Effortless Time Clock"
     assert html =~ "Self-Hosting RustDesk With Docker Compose"
     assert html =~ "A short guide for running RustDesk on docker."
@@ -71,10 +72,21 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     assert index_html =~
              "Writeups for interesting issues I&#39;ve come across and build logs from my projects"
 
+    assert index_html =~ "Corgi Time: An Interactive Dog Park Theme for the Site"
     assert index_html =~ "Building Effortless Time Clock"
     assert index_html =~ "Self-Hosting RustDesk With Docker Compose"
     assert index_html =~ "Setting up a Linux VM on a Google Pixel 8"
     refute index_html =~ "Auditing Roster Drift"
+
+    conn = get(conn, ~p"/blog/introducing-corgi-time-theme")
+    corgi_html = html_response(conn, 200)
+    assert corgi_html =~ "Corgi Time: An Interactive Dog Park Theme for the Site"
+    assert corgi_html =~ "Princess"
+    assert corgi_html =~ "Willow"
+    assert corgi_html =~ "Pepita"
+
+    assert corgi_html =~
+             ~s(rel="canonical" href="https://zacharydarland.com/blog/introducing-corgi-time-theme")
 
     conn = get(conn, ~p"/blog/building-effortless-time-clock")
     etc_html = html_response(conn, 200)
@@ -124,6 +136,9 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     assert rss_conn.resp_body =~ "<rss version=\"2.0\""
 
     assert rss_conn.resp_body =~
+             "https://zacharydarland.com/blog/introducing-corgi-time-theme"
+
+    assert rss_conn.resp_body =~
              "https://zacharydarland.com/blog/building-effortless-time-clock"
 
     assert rss_conn.resp_body =~
@@ -131,6 +146,9 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
 
     sitemap_conn = get(conn, ~p"/sitemap.xml")
     assert response_content_type(sitemap_conn, :xml) =~ "application/xml"
+
+    assert sitemap_conn.resp_body =~
+             "https://zacharydarland.com/blog/introducing-corgi-time-theme"
 
     assert sitemap_conn.resp_body =~
              "https://zacharydarland.com/blog/building-effortless-time-clock"
@@ -147,6 +165,9 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     assert response_content_type(llms_conn, :text) =~ "text/plain"
     assert llms_conn.resp_body =~ "# Zachary Darland"
     assert llms_conn.resp_body =~ "[Effortless Time Clock](https://effortlesstimeclock.com)"
+
+    assert llms_conn.resp_body =~
+             "https://zacharydarland.com/blog/introducing-corgi-time-theme"
 
     assert llms_conn.resp_body =~
              "https://zacharydarland.com/blog/building-effortless-time-clock"
@@ -178,6 +199,11 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     assert default_html =~ ~s(data-theme-option="outrun")
     assert default_html =~ ~s(data-theme-option="red-rock")
     assert default_html =~ ~s(data-theme-option="corgi")
+    assert default_html =~ "Corgi Time"
+    refute default_html =~ "Corgi Mode"
+    assert default_html =~ "Default"
+    refute default_html =~ "Craft &amp; Style"
+    refute default_html =~ "Living Scenes"
     assert default_html =~ ~s(data-theme-option="heavy-metal")
     assert default_html =~ "Heavy Metal"
     assert default_html =~ ~s(data-theme-option="retro-os")

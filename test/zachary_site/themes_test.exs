@@ -3,12 +3,35 @@ defmodule ZacharySite.ThemesTest do
 
   alias ZacharySite.Themes
 
-  test "defines all 17 themes across 3 groups" do
+  test "defines all 17 themes across Default and Themes groups" do
     themes = Themes.all()
     assert length(themes) == 17
 
     grouped = Themes.grouped()
-    assert Enum.map(grouped, &elem(&1, 0)) == ["Default", "Craft & Style", "Living Scenes"]
+    assert Enum.map(grouped, &elem(&1, 0)) == ["Default", "Themes"]
+
+    [{"Default", default_themes}, {"Themes", other_themes}] = grouped
+    assert Enum.map(default_themes, & &1.id) == ~w(system light dark)
+    assert length(other_themes) == 14
+
+    assert Enum.map(other_themes, & &1.name) == [
+             "Aquarium",
+             "Aurora Borealis",
+             "Corgi Time",
+             "CRT Amber",
+             "Forest",
+             "Heavy Metal",
+             "Monsoon Night",
+             "Orbital Space",
+             "Outrun Synthwave",
+             "Packet Sniffer",
+             "Red-Rock Dusk",
+             "Retro OS",
+             "Tokyo Midnight",
+             "Volcano"
+           ]
+
+    assert Enum.find(themes, &(&1.id == "corgi")).name == "Corgi Time"
 
     expected = ~w(
       system light dark

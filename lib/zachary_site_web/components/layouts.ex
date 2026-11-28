@@ -120,8 +120,17 @@ defmodule ZacharySiteWeb.Layouts do
         aria-label="Choose theme"
         class="theme-menu-panel absolute right-0 mt-2 w-60 max-h-[75vh] overflow-y-auto p-2 z-50 space-y-2.5"
       >
-        <div :for={{group_name, themes} <- @theme_groups} class="space-y-0.5">
-          <p class="site-subtle px-2 pt-1 font-mono text-[10px] uppercase tracking-wider">
+        <div
+          :for={{group_name, themes} <- @theme_groups}
+          class={[
+            "space-y-0.5",
+            group_name != "Default" && "site-divider border-t pt-2"
+          ]}
+        >
+          <p
+            :if={group_name == "Default"}
+            class="site-subtle px-2 pt-1 font-mono text-[10px] uppercase tracking-wider"
+          >
             {group_name}
           </p>
           <button

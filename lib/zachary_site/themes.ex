@@ -3,7 +3,7 @@ defmodule ZacharySite.Themes do
   Registry and cookie validation for all site themes.
   """
 
-  @groups ["Default", "Craft & Style", "Living Scenes"]
+  @groups ["Default", "Themes"]
 
   @themes [
     # Default
@@ -26,92 +26,90 @@ defmodule ZacharySite.Themes do
       swatches: ["#0F1419", "#F1F5F9", "#22C55E"]
     },
 
-    # Craft & Style
-    %{
-      id: "tokyo-midnight",
-      name: "Tokyo Midnight",
-      group: "Craft & Style",
-      swatches: ["#1A1B26", "#7AA2F7", "#BB9AF7"]
-    },
-    %{
-      id: "crt-amber",
-      name: "CRT Amber",
-      group: "Craft & Style",
-      swatches: ["#0B0800", "#FFB000", "#784D00"]
-    },
-    %{
-      id: "retro-os",
-      name: "Retro OS",
-      group: "Craft & Style",
-      swatches: ["#008080", "#C0C0C0", "#000080"]
-    },
-    %{
-      id: "corgi",
-      name: "Corgi Mode",
-      group: "Craft & Style",
-      swatches: ["#FFF7EB", "#D97706", "#3B2314"]
-    },
-
-    # Living Scenes
-    %{
-      id: "heavy-metal",
-      name: "Heavy Metal",
-      group: "Living Scenes",
-      swatches: ["#08080A", "#DC2626", "#E5E5E0"]
-    },
-    %{
-      id: "forest",
-      name: "Forest",
-      group: "Living Scenes",
-      swatches: ["#0B1712", "#1F3B2C", "#FACC15"]
-    },
-    %{
-      id: "monsoon",
-      name: "Monsoon Night",
-      group: "Living Scenes",
-      swatches: ["#0B101D", "#1E293B", "#F59E0B"]
-    },
-    %{
-      id: "volcano",
-      name: "Volcano",
-      group: "Living Scenes",
-      swatches: ["#140A08", "#F97316", "#EF4444"]
-    },
+    # Themes
     %{
       id: "aquarium",
       name: "Aquarium",
-      group: "Living Scenes",
+      group: "Themes",
       swatches: ["#06222E", "#14B8A6", "#FB7185"]
     },
     %{
       id: "aurora",
       name: "Aurora Borealis",
-      group: "Living Scenes",
+      group: "Themes",
       swatches: ["#050B14", "#34D399", "#A78BFA"]
+    },
+    %{
+      id: "corgi",
+      name: "Corgi Time",
+      group: "Themes",
+      swatches: ["#FFF7EB", "#D97706", "#3B2314"]
+    },
+    %{
+      id: "crt-amber",
+      name: "CRT Amber",
+      group: "Themes",
+      swatches: ["#0B0800", "#FFB000", "#784D00"]
+    },
+    %{
+      id: "forest",
+      name: "Forest",
+      group: "Themes",
+      swatches: ["#0B1712", "#1F3B2C", "#FACC15"]
+    },
+    %{
+      id: "heavy-metal",
+      name: "Heavy Metal",
+      group: "Themes",
+      swatches: ["#08080A", "#DC2626", "#E5E5E0"]
+    },
+    %{
+      id: "monsoon",
+      name: "Monsoon Night",
+      group: "Themes",
+      swatches: ["#0B101D", "#1E293B", "#F59E0B"]
     },
     %{
       id: "orbital",
       name: "Orbital Space",
-      group: "Living Scenes",
+      group: "Themes",
       swatches: ["#030712", "#38BDF8", "#E0F2FE"]
-    },
-    %{
-      id: "packet-sniffer",
-      name: "Packet Sniffer",
-      group: "Living Scenes",
-      swatches: ["#070D0B", "#10B981", "#064E3B"]
     },
     %{
       id: "outrun",
       name: "Outrun Synthwave",
-      group: "Living Scenes",
+      group: "Themes",
       swatches: ["#130926", "#F43F5E", "#22D3EE"]
+    },
+    %{
+      id: "packet-sniffer",
+      name: "Packet Sniffer",
+      group: "Themes",
+      swatches: ["#070D0B", "#10B981", "#064E3B"]
     },
     %{
       id: "red-rock",
       name: "Red-Rock Dusk",
-      group: "Living Scenes",
+      group: "Themes",
       swatches: ["#1F1016", "#EA580C", "#FDBA74"]
+    },
+    %{
+      id: "retro-os",
+      name: "Retro OS",
+      group: "Themes",
+      swatches: ["#008080", "#C0C0C0", "#000080"]
+    },
+    %{
+      id: "tokyo-midnight",
+      name: "Tokyo Midnight",
+      group: "Themes",
+      swatches: ["#1A1B26", "#7AA2F7", "#BB9AF7"]
+    },
+    %{
+      id: "volcano",
+      name: "Volcano",
+      group: "Themes",
+      swatches: ["#140A08", "#F97316", "#EF4444"]
     }
   ]
 
@@ -123,7 +121,16 @@ defmodule ZacharySite.Themes do
 
   def grouped do
     Enum.map(@groups, fn group ->
-      {group, Enum.filter(@themes, &(&1.group == group))}
+      themes = Enum.filter(@themes, &(&1.group == group))
+
+      themes =
+        if group == "Default" do
+          themes
+        else
+          Enum.sort_by(themes, &String.downcase(&1.name))
+        end
+
+      {group, themes}
     end)
   end
 

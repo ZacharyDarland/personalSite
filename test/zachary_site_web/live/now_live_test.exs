@@ -20,11 +20,10 @@ defmodule ZacharySiteWeb.NowLiveTest do
     assert html =~ "Effortless Time Clock"
     assert html =~ ~s(href="https://effortlesstimeclock.com")
     assert html =~ "Restaurant Journal (Working Title)"
+    assert html =~ "Corgi Time: An Interactive Dog Park Theme for the Site"
+    assert html =~ ~s(href="/blog/introducing-corgi-time-theme")
     assert html =~ "Building Effortless Time Clock"
     assert html =~ ~s(href="/blog/building-effortless-time-clock")
-    assert html =~ "Self-Hosting RustDesk With Docker Compose"
-    assert html =~ "A short guide for running RustDesk on docker."
-    assert html =~ ~s(href="/blog/self-hosting-rustdesk-docker-firewall-checklist")
     assert html =~ "Chilling out with my wife and our corgis watching Nosotros Los Guapos"
   end
 end
