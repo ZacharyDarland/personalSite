@@ -18,7 +18,7 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     assert html =~ "Effortless Time Clock"
     assert html =~ ~s(href="https://effortlesstimeclock.com")
     assert html =~ "Restaurant Journal (Working Title)"
-    assert html =~ "DNS &amp; Email Hygiene Checker"
+    refute html =~ "DNS &amp; Email Hygiene Checker"
     assert html =~ "Corgi Time: An Interactive Dog Park Theme for the Site"
     assert html =~ "Building Effortless Time Clock"
     assert html =~ "Self-Hosting RustDesk With Docker Compose"

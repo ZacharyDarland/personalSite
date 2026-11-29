@@ -298,8 +298,8 @@ defmodule ZacharySiteWeb.ThemeScene do
                     <rect x="52" y="42" width="7" height="14" rx="3.5" fill="#9a4419" />
                     <ellipse cx="56" cy="56" rx="4.5" ry="2.5" fill="#fffbf5" />
                   </g>
-                  <%!-- Nubby tail --%>
-                  <ellipse cx="14" cy="34" rx="6" ry="5" fill="#c86d2d" class="dog-tail" />
+                  <%!-- Short nubby tail (same width as Princess's, ~1/3 the length) --%>
+                  <ellipse cx="16.5" cy="34" rx="3" ry="5" fill="#c86d2d" class="dog-tail" />
                   <%!-- Red-sable corgi body --%>
                   <rect x="16" y="25" width="48" height="22" rx="11" fill="#c86d2d" />
                   <path d="M22,26 Q40,22 56,28 Q42,36 22,33 Z" fill="#8c3e18" />

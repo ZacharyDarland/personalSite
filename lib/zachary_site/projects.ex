@@ -43,7 +43,7 @@ defmodule ZacharySite.Projects do
       stack: ["Phoenix LiveView", "Erlang :inet_res"],
       url: "/tools/dns-check",
       external?: false,
-      featured: true,
+      featured: false,
       updated_at: ~D[2026-11-24]
     }
   ]
