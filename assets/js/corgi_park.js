@@ -97,6 +97,15 @@ const MEAL_FOOD_LINES = {
 
 const MEAL_FOODS = ["steak", "chicken", "fish", "ham"];
 
+const PET_HEARTS = ["❤️", "💕", "💖", "🩷"];
+
+const PET_LINES = [
+  "*happy tail wags*",
+  "ooh scritches!! ❤️",
+  "more pets please!",
+  "*pure bliss*",
+];
+
 const BG_CLICK_IGNORE_SELECTOR = [
   "a",
   "button",
@@ -196,6 +205,8 @@ const state = {
   },
   treatsLayer: null,
   treats: [],
+  heartsLayer: null,
+  hearts: [],
   mode: "idle", // "idle" | "tag" | "mouse" | "ball" | "frisbee" | "rabbit" | "mealtime"
   modeUntil: 0,
   tagChaser: null,
@@ -204,8 +215,12 @@ const state = {
   mouseX: 0,
   mouseY: 0,
   mouseLastMoved: 0,
+  hasMousePos: false,
+  pointerOnBg: true,
+  pointerInsideWindow: false,
   nextEventAt: 0,
   pointerBound: false,
+  windowLeaveBound: false,
   clickBound: false,
 };
 
@@ -327,10 +342,115 @@ function pickKeepAwayTarget(holder) {
   return pickSpreadTarget(holder, others);
 }
 
+function isPointerOverDog(dog, mx, my, pad = 8) {
+  return (
+    mx >= dog.x - pad &&
+    mx <= dog.x + dog.w + pad &&
+    my >= dog.y - pad &&
+    my <= dog.y + dog.h + pad
+  );
+}
+
+function removeHeart(heart) {
+  const idx = state.hearts.indexOf(heart);
+  if (idx !== -1) state.hearts.splice(idx, 1);
+  if (heart.timer) clearTimeout(heart.timer);
+  if (heart.el && heart.el.parentNode) {
+    heart.el.parentNode.removeChild(heart.el);
+  }
+}
+
+function clearHearts() {
+  for (const heart of state.hearts.slice()) {
+    removeHeart(heart);
+  }
+  state.hearts = [];
+}
+
+function spawnPetHeart(dog, now) {
+  if (!state.heartsLayer) return;
+  if (state.hearts.length >= 24) {
+    removeHeart(state.hearts[0]);
+  }
+  const baseX = state.hasMousePos
+    ? clamp(state.mouseX, dog.x + 8, dog.x + dog.w - 8)
+    : dog.x + dog.w / 2;
+  const baseY = state.hasMousePos
+    ? clamp(state.mouseY - 10, dog.y - 6, dog.y + dog.h * 0.6)
+    : dog.y + 8;
+  const hx = baseX + rand(-14, 14);
+  const hy = baseY + rand(-6, 6);
+
+  const el = document.createElement("span");
+  el.className = "pet-heart";
+  el.textContent = pick(PET_HEARTS);
+  el.style.setProperty("--hx", `${hx.toFixed(1)}px`);
+  el.style.setProperty("--hy", `${hy.toFixed(1)}px`);
+  el.style.setProperty("--hdx", `${rand(-22, 22).toFixed(1)}px`);
+  el.style.setProperty("--hrot", `${rand(-18, 18).toFixed(1)}deg`);
+  state.heartsLayer.appendChild(el);
+
+  const heart = { el, createdAt: now, timer: null };
+  el.addEventListener("animationend", () => removeHeart(heart), { once: true });
+  heart.timer = setTimeout(() => removeHeart(heart), 1250);
+  state.hearts.push(heart);
+}
+
+function onPointerLeave() {
+  state.pointerInsideWindow = false;
+  for (const dog of state.dogs) {
+    dog.petUntil = 0;
+    dog.petMotion = 0;
+  }
+}
+
 function onPointerMove(e) {
+  const now = performance.now();
+  const moveDist = state.hasMousePos
+    ? Math.min(80, dist(e.clientX, e.clientY, state.mouseX, state.mouseY))
+    : 0;
   state.mouseX = e.clientX;
   state.mouseY = e.clientY;
-  state.mouseLastMoved = performance.now();
+  state.mouseLastMoved = now;
+  state.hasMousePos = true;
+  state.pointerInsideWindow = true;
+  state.pointerOnBg =
+    !(e.target instanceof Element) || !e.target.closest(BG_CLICK_IGNORE_SELECTOR);
+
+  let hoveredDog = null;
+  if (state.pointerOnBg) {
+    let bestDist = Infinity;
+    for (const dog of state.dogs) {
+      if (isPointerOverDog(dog, state.mouseX, state.mouseY, 8)) {
+        const d = dist(state.mouseX, state.mouseY, dog.x + dog.w / 2, dog.y + dog.h / 2);
+        if (d < bestDist) {
+          bestDist = d;
+          hoveredDog = dog;
+        }
+      }
+    }
+  }
+
+  for (const dog of state.dogs) {
+    if (dog === hoveredDog) {
+      dog.petMotion += moveDist;
+      if (dog.petMotion >= 14 || now < dog.petUntil) {
+        const wasPetted = now < dog.petUntil;
+        dog.petUntil = now + 900;
+        if (!wasPetted) {
+          if (now >= dog.nextPetLineAt) {
+            say(dog, pick(PET_LINES), 1800, now);
+            dog.nextPetLineAt = now + 5000;
+          }
+          spawnPetHeart(dog, now);
+          dog.nextHeartAt = now + rand(260, 360);
+        }
+      }
+    } else {
+      dog.petUntil = 0;
+      dog.petMotion = 0;
+    }
+  }
 }
 
 function createTreatElement(x, y, rotDeg) {
@@ -414,11 +534,22 @@ function setupEntities() {
       bedUntil: 0,
       nextSniffAt: performance.now() + rand(1500, 4500),
       nextBarkAt: 0,
+      petMotion: 0,
+      petUntil: 0,
+      nextHeartAt: 0,
+      nextPetLineAt: 0,
     };
     const t = randomRoamTarget(dog);
     dog.tx = t.x;
     dog.ty = t.y;
-    dog.el.classList.remove("is-resting", "is-walking", "is-running", "is-drinking", "is-eating");
+    dog.el.classList.remove(
+      "is-resting",
+      "is-walking",
+      "is-running",
+      "is-drinking",
+      "is-eating",
+      "is-petted"
+    );
     if (dog.speechEl) {
       dog.speechEl.classList.remove("is-visible");
       dog.speechEl.textContent = "";
@@ -475,6 +606,9 @@ function setupEntities() {
 
   state.treatsLayer = document.querySelector("[data-treats-layer]");
   clearTreats();
+
+  state.heartsLayer = document.querySelector("[data-hearts-layer]");
+  clearHearts();
 }
 
 function waterSlotForDog(dog) {
@@ -1334,6 +1468,16 @@ function updateDogs(dt, now) {
 
     let isDrinking = false;
     let isEating = false;
+    const isPetted =
+      state.pointerInsideWindow &&
+      state.pointerOnBg &&
+      now < dog.petUntil &&
+      isPointerOverDog(dog, state.mouseX, state.mouseY, 14);
+
+    if (isPetted && now >= dog.nextHeartAt) {
+      spawnPetHeart(dog, now);
+      dog.nextHeartAt = now + rand(260, 360);
+    }
 
     // 1. Resting / walking to Dog Bed
     if (state.bed.active && state.bed.occupant === dog) {
@@ -1355,6 +1499,9 @@ function updateDogs(dt, now) {
           state.bed.expiresAt = Math.max(state.bed.expiresAt, dog.bedUntil + 1800);
           dog.el.classList.add("is-resting");
           say(dog, pick(NAP_LINES[dog.id] || SHARED_LINES), 2200, now);
+        } else if (isPetted) {
+          dog.walking = false;
+          dog.running = false;
         } else {
           const walkSpeed = dog.kind === "chihuahua" ? 86 : 94;
           const step = Math.min(d, walkSpeed * dt);
@@ -1369,7 +1516,7 @@ function updateDogs(dt, now) {
         dog.y = bedCenterY;
         dog.walking = false;
         dog.running = false;
-        if (now >= dog.bedUntil) {
+        if (!isPetted && now >= dog.bedUntil) {
           wakeDogFromBed(dog, now);
           dog.pauseUntil = now + 700;
           say(dog, "*big stretch!*", 1500, now);
@@ -1378,6 +1525,7 @@ function updateDogs(dt, now) {
 
       dog.el.classList.toggle("is-walking", dog.walking);
       dog.el.classList.toggle("is-running", dog.running);
+      dog.el.classList.toggle("is-petted", isPetted);
       dog.el.classList.remove("is-drinking", "is-eating");
       dog.el.style.transform = `translate3d(${dog.x.toFixed(1)}px, ${dog.y.toFixed(1)}px, 0)`;
       if (dog.flipEl) dog.flipEl.style.transform = `scaleX(${dog.facing})`;
@@ -1389,7 +1537,11 @@ function updateDogs(dt, now) {
     let handledStationaryAction = false;
 
     // 2. Priority target selection for awake dogs
-    if (rabbitChased) {
+    if (isPetted) {
+      handledStationaryAction = true;
+      dog.walking = false;
+      dog.running = false;
+    } else if (rabbitChased) {
       dog.tx = clamp(state.rabbit.x + (state.rabbit.facing > 0 ? -24 : 24), 10, vw - dog.w - 10);
       dog.ty = clamp(state.rabbit.y - 10, 80, vh - dog.h - 20);
       speed = dog.kind === "chihuahua" ? 210 : 245;
@@ -1704,6 +1856,7 @@ function updateDogs(dt, now) {
     dog.el.classList.toggle("is-running", dog.running);
     dog.el.classList.toggle("is-drinking", isDrinking);
     dog.el.classList.toggle("is-eating", isEating);
+    dog.el.classList.toggle("is-petted", isPetted);
     dog.el.style.transform = `translate3d(${dog.x.toFixed(1)}px, ${dog.y.toFixed(1)}px, 0)`;
     if (dog.flipEl) {
       dog.flipEl.style.transform = `scaleX(${dog.facing})`;
@@ -1745,6 +1898,11 @@ function start() {
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     state.pointerBound = true;
   }
+  if (!state.windowLeaveBound) {
+    document.addEventListener("pointerleave", onPointerLeave);
+    window.addEventListener("blur", onPointerLeave);
+    state.windowLeaveBound = true;
+  }
   if (!state.clickBound) {
     document.addEventListener("click", onBackgroundClick);
     state.clickBound = true;
@@ -1763,6 +1921,11 @@ export function stopCorgiPark() {
     window.removeEventListener("pointermove", onPointerMove);
     state.pointerBound = false;
   }
+  if (state.windowLeaveBound) {
+    document.removeEventListener("pointerleave", onPointerLeave);
+    window.removeEventListener("blur", onPointerLeave);
+    state.windowLeaveBound = false;
+  }
   if (state.clickBound) {
     document.removeEventListener("click", onBackgroundClick);
     state.clickBound = false;
@@ -1770,7 +1933,16 @@ export function stopCorgiPark() {
   for (const dog of state.dogs) {
     dog.inBed = false;
     dog.bedUntil = 0;
-    dog.el.classList.remove("is-resting", "is-walking", "is-running", "is-drinking", "is-eating");
+    dog.petUntil = 0;
+    dog.petMotion = 0;
+    dog.el.classList.remove(
+      "is-resting",
+      "is-walking",
+      "is-running",
+      "is-drinking",
+      "is-eating",
+      "is-petted"
+    );
   }
   if (state.bed.el) {
     state.bed.active = false;
@@ -1785,6 +1957,7 @@ export function stopCorgiPark() {
   clearWaterDish();
   clearMealtime();
   clearTreats();
+  clearHearts();
   state.dogs = [];
 }
 

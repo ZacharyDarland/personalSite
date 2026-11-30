@@ -226,6 +226,7 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     assert default_html =~ "corgi-frisbee"
     assert default_html =~ "corgi-rabbit"
     assert default_html =~ "data-treats-layer"
+    assert default_html =~ "data-hearts-layer"
     assert default_html =~ "data-dog-speech"
 
     aquarium_html =

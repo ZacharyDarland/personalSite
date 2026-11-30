@@ -528,6 +528,9 @@ defmodule ZacharySiteWeb.ThemeScene do
 
           <%!-- Dropped treats layer --%>
           <div class="corgi-treats-layer" data-treats-layer />
+
+          <%!-- Floating petting hearts layer --%>
+          <div class="corgi-hearts-layer" data-hearts-layer />
         </div>
       </div>
 

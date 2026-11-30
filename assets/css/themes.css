@@ -1137,6 +1137,34 @@ html[data-theme="red-rock"] .scene-red-rock {
   z-index: 1;
 }
 
+.corgi-hearts-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 2;
+}
+
+.pet-heart {
+  position: fixed;
+  left: 0;
+  top: 0;
+  font-size: 16px;
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform, opacity;
+  animation: pet-heart-float 1.05s ease-out forwards;
+}
+
+.wander-dog.is-petted .dog-tail {
+  animation-duration: 0.24s;
+}
+
+.wander-dog.is-petted:not(.is-resting) .wander-dog-bob {
+  animation: dog-pet-happy 0.42s ease-in-out infinite;
+}
+
 .park-treat {
   position: fixed;
   left: 0;
@@ -1853,6 +1881,26 @@ html[data-theme="red-rock"] .scene-red-rock {
   0% { transform: translate3d(var(--tx, 0px), calc(var(--ty, 0px) - 24px), 0) scale(0.6) rotate(-14deg); opacity: 0; }
   75% { transform: translate3d(var(--tx, 0px), calc(var(--ty, 0px) + 2px), 0) scale(1.1) rotate(6deg); opacity: 1; }
   100% { transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0) scale(1) rotate(var(--trot, 0deg)); opacity: 1; }
+}
+
+@keyframes pet-heart-float {
+  0% {
+    transform: translate3d(var(--hx, 0px), var(--hy, 0px), 0) scale(0.55) rotate(-8deg);
+    opacity: 0;
+  }
+  18% {
+    transform: translate3d(calc(var(--hx, 0px) + var(--hdx, 0px) * 0.25), calc(var(--hy, 0px) - 14px), 0) scale(1.15) rotate(6deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(calc(var(--hx, 0px) + var(--hdx, 0px)), calc(var(--hy, 0px) - 62px), 0) scale(0.92) rotate(var(--hrot, 10deg));
+    opacity: 0;
+  }
+}
+
+@keyframes dog-pet-happy {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  50% { transform: translateY(2px) scale(1.03, 0.96); }
 }
 
 @keyframes water-ripple {
