@@ -26,3 +26,9 @@ If you open the **Theme** menu in the top-right header, you'll find a new option
 The whole thing runs client-side using SVG artwork, CSS, and a lightweight `requestAnimationFrame` simulation (`corgi_park.js`). It only activates when **Corgi Time** is selected, so the rest of the site stays minimal and fast.
 
 Open the **Theme** picker in the header, switch to **Corgi Time**, and click anywhere in the background to toss them a treat.
+
+
+## Closing thoughts
+
+I thought it would be really nice to immortalize our dogs in the website. I added a bunch of their preferences to make it feel like them.
+They're nice to sit and watch. I hope you all enjoy them as well.

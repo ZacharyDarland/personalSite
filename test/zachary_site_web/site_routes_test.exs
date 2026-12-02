@@ -19,6 +19,7 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     assert html =~ ~s(href="https://effortlesstimeclock.com")
     assert html =~ "Restaurant Journal (Working Title)"
     refute html =~ "DNS &amp; Email Hygiene Checker"
+    assert html =~ "Building a Restaurant Journal App for Android"
     assert html =~ "Corgi Time: An Interactive Dog Park Theme for the Site"
     assert html =~ "Building Effortless Time Clock"
     assert html =~ "Self-Hosting RustDesk With Docker Compose"
@@ -72,11 +73,21 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     assert index_html =~
              "Writeups for interesting issues I&#39;ve come across and build logs from my projects"
 
+    assert index_html =~ "Building a Restaurant Journal App for Android"
     assert index_html =~ "Corgi Time: An Interactive Dog Park Theme for the Site"
     assert index_html =~ "Building Effortless Time Clock"
     assert index_html =~ "Self-Hosting RustDesk With Docker Compose"
     assert index_html =~ "Setting up a Linux VM on a Google Pixel 8"
     refute index_html =~ "Auditing Roster Drift"
+
+    conn = get(conn, ~p"/blog/building-a-restaurant-journal-android-app")
+    rj_html = html_response(conn, 200)
+    assert rj_html =~ "Building a Restaurant Journal App for Android"
+    assert rj_html =~ "GPS"
+    assert rj_html =~ "menu"
+
+    assert rj_html =~
+             ~s(rel="canonical" href="https://zacharydarland.com/blog/building-a-restaurant-journal-android-app")
 
     conn = get(conn, ~p"/blog/introducing-corgi-time-theme")
     corgi_html = html_response(conn, 200)
@@ -136,6 +147,9 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     assert rss_conn.resp_body =~ "<rss version=\"2.0\""
 
     assert rss_conn.resp_body =~
+             "https://zacharydarland.com/blog/building-a-restaurant-journal-android-app"
+
+    assert rss_conn.resp_body =~
              "https://zacharydarland.com/blog/introducing-corgi-time-theme"
 
     assert rss_conn.resp_body =~
@@ -146,6 +160,9 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
 
     sitemap_conn = get(conn, ~p"/sitemap.xml")
     assert response_content_type(sitemap_conn, :xml) =~ "application/xml"
+
+    assert sitemap_conn.resp_body =~
+             "https://zacharydarland.com/blog/building-a-restaurant-journal-android-app"
 
     assert sitemap_conn.resp_body =~
              "https://zacharydarland.com/blog/introducing-corgi-time-theme"
@@ -165,6 +182,9 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     assert response_content_type(llms_conn, :text) =~ "text/plain"
     assert llms_conn.resp_body =~ "# Zachary Darland"
     assert llms_conn.resp_body =~ "[Effortless Time Clock](https://effortlesstimeclock.com)"
+
+    assert llms_conn.resp_body =~
+             "https://zacharydarland.com/blog/building-a-restaurant-journal-android-app"
 
     assert llms_conn.resp_body =~
              "https://zacharydarland.com/blog/introducing-corgi-time-theme"

@@ -5,20 +5,23 @@ defmodule ZacharySite.BlogTest do
 
   test "loads all compiled markdown posts sorted newest first" do
     posts = Blog.all_posts()
-    assert length(posts) == 4
+    assert length(posts) == 5
 
-    [first, second, third, fourth] = posts
+    [first, second, third, fourth, fifth] = posts
     assert Date.compare(first.date, second.date) == :gt
     assert Date.compare(second.date, third.date) == :gt
     assert Date.compare(third.date, fourth.date) == :gt
-    assert first.id == "introducing-corgi-time-theme"
-    assert first.date == ~D[2026-11-28]
-    assert second.id == "building-effortless-time-clock"
-    assert second.date == ~D[2026-11-27]
-    assert third.id == "self-hosting-rustdesk-docker-firewall-checklist"
-    assert third.description == "A short guide for running RustDesk on docker."
-    assert fourth.id == "setting-up-a-linux-vm-on-a-google-pixel-8"
-    assert fourth.date == ~D[2026-11-15]
+    assert Date.compare(fourth.date, fifth.date) == :gt
+    assert first.id == "building-a-restaurant-journal-android-app"
+    assert first.date == ~D[2026-12-01]
+    assert second.id == "introducing-corgi-time-theme"
+    assert second.date == ~D[2026-11-28]
+    assert third.id == "building-effortless-time-clock"
+    assert third.date == ~D[2026-11-27]
+    assert fourth.id == "self-hosting-rustdesk-docker-firewall-checklist"
+    assert fourth.description == "A short guide for running RustDesk on docker."
+    assert fifth.id == "setting-up-a-linux-vm-on-a-google-pixel-8"
+    assert fifth.date == ~D[2026-11-15]
   end
 
   test "returns expected tags and filters posts by tag and query" do
@@ -27,6 +30,7 @@ defmodule ZacharySite.BlogTest do
     assert "sysadmin" in tags
     assert "linux" in tags
     assert "android" in tags
+    assert "mobile" in tags
     assert "projects" in tags
     assert "product" in tags
     assert "saas" in tags
@@ -36,10 +40,11 @@ defmodule ZacharySite.BlogTest do
 
     assert length(Blog.get_posts_by_tag("devops")) == 1
     assert length(Blog.get_posts_by_tag("linux")) == 1
-    assert length(Blog.get_posts_by_tag("projects")) == 1
+    assert length(Blog.get_posts_by_tag("projects")) == 2
     assert length(Blog.search_posts("all", "Pixel 8")) == 1
     assert length(Blog.search_posts("all", "Effortless Time Clock")) == 1
     assert length(Blog.search_posts("all", "Corgi Time")) == 1
+    assert length(Blog.search_posts("all", "Restaurant Journal")) == 1
     assert Blog.search_posts("devops", "Pixel 8") == []
   end
 
