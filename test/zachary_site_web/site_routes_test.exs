@@ -228,6 +228,10 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     assert default_html =~ ~s(data-theme-option="volcano")
     assert default_html =~ ~s(data-theme-option="monsoon")
     assert default_html =~ ~s(data-theme-option="aurora")
+    assert default_html =~ "aurora-curtain-1"
+    assert default_html =~ "aurora-curtain-2"
+    assert default_html =~ "aurora-curtain-3"
+    assert default_html =~ "aurora-rays-1"
     assert default_html =~ ~s(data-theme-option="outrun")
     assert default_html =~ ~s(data-theme-option="red-rock")
     assert default_html =~ ~s(data-theme-option="corgi")

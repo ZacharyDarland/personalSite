@@ -1006,13 +1006,117 @@ defmodule ZacharySiteWeb.ThemeScene do
         </svg>
       </div>
 
-      <%!-- Aurora Borealis: rippling northern lights + stars + mountains --%>
+      <%!-- Aurora Borealis: multi-colored rippling curtains, vertical rays, stars & mountains --%>
       <div class="theme-scene scene-aurora">
         <div class="starfield" />
-        <div class="aurora-ribbon aurora-1" />
-        <div class="aurora-ribbon aurora-2" />
-        <div class="aurora-ribbon aurora-3" />
+        <div class="aurora-sky-glow" />
+
+        <%!-- Curtain 1: Primary sweeping emerald → cyan → violet northern lights ribbon --%>
+        <svg
+          class="aurora-curtain aurora-curtain-1"
+          viewBox="0 0 1800 520"
+          preserveAspectRatio="none"
+        >
+          <defs>
+            <linearGradient id="auroraGrad1" x1="0%" y1="100%" x2="0%" y2="0%">
+              <stop offset="0%" stop-color="#34d399" stop-opacity="0" />
+              <stop offset="14%" stop-color="#34d399" stop-opacity="0.88" />
+              <stop offset="36%" stop-color="#2dd4bf" stop-opacity="0.62" />
+              <stop offset="64%" stop-color="#38bdf8" stop-opacity="0.34" />
+              <stop offset="86%" stop-color="#a78bfa" stop-opacity="0.16" />
+              <stop offset="100%" stop-color="#a78bfa" stop-opacity="0" />
+            </linearGradient>
+            <linearGradient id="auroraEdge1" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#10b981" stop-opacity="0" />
+              <stop offset="22%" stop-color="#34d399" stop-opacity="0.9" />
+              <stop offset="52%" stop-color="#22d3ee" stop-opacity="0.85" />
+              <stop offset="78%" stop-color="#6ee7b7" stop-opacity="0.9" />
+              <stop offset="100%" stop-color="#a78bfa" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M-60,360 C180,290 360,410 620,330 C880,250 1080,380 1340,300 C1540,240 1690,320 1860,270 L1860,45 C1660,95 1480,25 1260,85 C1010,150 820,40 560,115 C320,185 150,70 -60,130 Z"
+            fill="url(#auroraGrad1)"
+          />
+          <path
+            d="M-60,352 C180,282 360,402 620,322 C880,242 1080,372 1340,292 C1540,232 1690,312 1860,262"
+            fill="none"
+            stroke="url(#auroraEdge1)"
+            stroke-width="14"
+            stroke-linecap="round"
+            opacity="0.72"
+          />
+        </svg>
+
+        <%!-- Curtain 2: High-altitude violet → magenta/rose → teal secondary ribbon --%>
+        <svg
+          class="aurora-curtain aurora-curtain-2"
+          viewBox="0 0 1800 520"
+          preserveAspectRatio="none"
+        >
+          <defs>
+            <linearGradient id="auroraGrad2" x1="0%" y1="100%" x2="0%" y2="0%">
+              <stop offset="0%" stop-color="#22d3ee" stop-opacity="0" />
+              <stop offset="18%" stop-color="#22d3ee" stop-opacity="0.65" />
+              <stop offset="45%" stop-color="#8b5cf6" stop-opacity="0.58" />
+              <stop offset="72%" stop-color="#ec4899" stop-opacity="0.38" />
+              <stop offset="90%" stop-color="#f43f5e" stop-opacity="0.16" />
+              <stop offset="100%" stop-color="#f43f5e" stop-opacity="0" />
+            </linearGradient>
+            <linearGradient id="auroraEdge2" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0" />
+              <stop offset="28%" stop-color="#a78bfa" stop-opacity="0.8" />
+              <stop offset="58%" stop-color="#f472b6" stop-opacity="0.75" />
+              <stop offset="82%" stop-color="#22d3ee" stop-opacity="0.75" />
+              <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M-60,300 C210,375 430,245 710,320 C990,395 1210,255 1490,330 C1660,370 1750,310 1860,295 L1860,30 C1690,75 1510,120 1320,65 C1060,-5 860,130 610,60 C350,-10 170,115 -60,65 Z"
+            fill="url(#auroraGrad2)"
+          />
+          <path
+            d="M-60,294 C210,369 430,239 710,314 C990,389 1210,249 1490,324 C1660,364 1750,304 1860,289"
+            fill="none"
+            stroke="url(#auroraEdge2)"
+            stroke-width="11"
+            stroke-linecap="round"
+            opacity="0.65"
+          />
+        </svg>
+
+        <%!-- Curtain 3: Tighter lower dancing mint → electric green → rose-violet fold --%>
+        <svg
+          class="aurora-curtain aurora-curtain-3"
+          viewBox="0 0 1800 460"
+          preserveAspectRatio="none"
+        >
+          <defs>
+            <linearGradient id="auroraGrad3" x1="0%" y1="100%" x2="0%" y2="0%">
+              <stop offset="0%" stop-color="#6ee7b7" stop-opacity="0" />
+              <stop offset="15%" stop-color="#34d399" stop-opacity="0.82" />
+              <stop offset="42%" stop-color="#10b981" stop-opacity="0.48" />
+              <stop offset="70%" stop-color="#c084fc" stop-opacity="0.28" />
+              <stop offset="88%" stop-color="#f472b6" stop-opacity="0.14" />
+              <stop offset="100%" stop-color="#f472b6" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M-40,335 C220,260 440,365 760,290 C1040,225 1290,345 1570,275 C1700,242 1780,275 1860,255 L1860,60 C1680,105 1470,40 1210,105 C960,168 740,55 460,125 C250,178 110,95 -40,145 Z"
+            fill="url(#auroraGrad3)"
+          />
+        </svg>
+
+        <%!-- Shimmering vertical auroral light rays drifting across the curtains --%>
+        <div class="aurora-rays aurora-rays-1" />
+        <div class="aurora-rays aurora-rays-2" />
+
         <svg class="horizon-mountains" viewBox="0 0 1440 220" preserveAspectRatio="none">
+          <path
+            fill="#071321"
+            opacity="0.72"
+            d="M0,220 L0,152 L190,104 L360,150 L540,86 L730,144 L910,96 L1090,152 L1270,80 L1440,126 L1440,220 Z"
+          />
           <path
             fill="#040811"
             d="M0,220 L0,175 L150,120 L290,170 L460,95 L630,165 L800,110 L960,165 L1140,88 L1310,160 L1440,128 L1440,220 Z"
