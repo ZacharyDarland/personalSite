@@ -39,7 +39,8 @@ kbd,
   color: var(--text-body);
   font-size: 1.02rem;
   line-height: 1.72;
-  max-width: 70ch;
+  max-width: min(70ch, 100%);
+  overflow-wrap: break-word;
 }
 
 .article-prose > * + * {
@@ -73,6 +74,7 @@ kbd,
   color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 3px;
+  overflow-wrap: anywhere;
 }
 
 .article-prose a:hover {
@@ -129,6 +131,7 @@ kbd,
   border-radius: 0.25rem;
   font-size: 0.88em;
   border: 1px solid var(--border-color);
+  overflow-wrap: anywhere;
 }
 
 .article-prose pre {
@@ -137,6 +140,7 @@ kbd,
   padding: 1rem 1.15rem;
   border-radius: var(--card-radius);
   overflow-x: auto;
+  max-width: 100%;
   font-size: 0.875rem;
   line-height: 1.6;
   border: 1px solid var(--code-border);

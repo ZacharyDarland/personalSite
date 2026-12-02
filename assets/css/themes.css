@@ -655,6 +655,7 @@ body {
   background-color: var(--bg-page);
   background-image: var(--bg-page-gradient);
   background-attachment: fixed;
+  overflow-x: clip;
   color: var(--text-primary);
   font-family: var(--font-body);
 }

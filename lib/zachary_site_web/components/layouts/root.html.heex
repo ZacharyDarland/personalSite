@@ -53,9 +53,9 @@
     <script defer phx-track-static type="text/javascript" src={~p"/assets/js/app.js"}>
     </script>
   </head>
-  <body class="min-h-screen antialiased relative overflow-x-hidden">
+  <body class="min-h-screen antialiased relative overflow-x-clip">
     <ZacharySiteWeb.ThemeScene.backdrop />
-    <div class="relative z-10 min-h-screen flex flex-col">
+    <div class="relative z-10 min-h-screen flex flex-col min-w-0">
       {@inner_content}
     </div>
   </body>

@@ -20,38 +20,44 @@ defmodule ZacharySiteWeb.Layouts do
     ~H"""
     <div class="min-h-screen flex flex-col">
       <header class="site-header sticky top-0 z-30 backdrop-blur-sm">
-        <div class="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
+        <div class="mx-auto flex max-w-3xl items-center justify-between gap-x-5 gap-y-1.5 px-4 py-4 max-sm:flex-wrap max-sm:py-2.5 sm:px-6">
           <.link
             navigate={~p"/"}
-            class="site-heading font-semibold tracking-tight hover:opacity-80 transition-opacity shrink-0"
+            class="site-heading font-semibold tracking-tight hover:opacity-80 transition-opacity shrink-0 max-sm:order-1"
           >
             Zachary Darland
           </.link>
 
-          <nav aria-label="Main navigation" class="flex items-center gap-3 sm:gap-5 text-sm">
-            <.nav_link
-              navigate={~p"/projects"}
-              label="Projects"
-              active={@current_path == "/projects"}
-            />
+          <nav
+            aria-label="Main navigation"
+            class="ml-auto flex items-center gap-5 text-sm max-sm:order-3 max-sm:ml-0 max-sm:w-full max-sm:justify-between max-sm:gap-2"
+          >
+            <.nav_link navigate={~p"/"} label="Home" active={@current_path == "/"} />
+            <.nav_link navigate={~p"/now"} label="Now" active={@current_path == "/now"} />
             <.nav_link
               navigate={~p"/blog"}
               label="Writing"
               active={String.starts_with?(@current_path, "/blog")}
             />
             <.nav_link
+              navigate={~p"/projects"}
+              label="Projects"
+              active={@current_path == "/projects"}
+            />
+            <.nav_link
               navigate={~p"/tools"}
               label="Tools"
               active={String.starts_with?(@current_path, "/tools")}
             />
-            <.nav_link navigate={~p"/now"} label="Now" active={@current_path == "/now"} />
-
-            <.theme_picker theme_groups={@theme_groups} />
           </nav>
+
+          <div class="shrink-0 max-sm:order-2">
+            <.theme_picker theme_groups={@theme_groups} />
+          </div>
         </div>
       </header>
 
-      <main class="flex-1 px-4 py-10 sm:px-6 sm:py-12">
+      <main class="flex-1 min-w-0 px-4 py-10 sm:px-6 sm:py-12">
         <div class="mx-auto max-w-3xl space-y-12">
           {render_slot(@inner_block)}
         </div>
@@ -118,7 +124,7 @@ defmodule ZacharySiteWeb.Layouts do
       <div
         role="menu"
         aria-label="Choose theme"
-        class="theme-menu-panel absolute right-0 mt-2 w-60 max-h-[75vh] overflow-y-auto p-2 z-50 space-y-2.5"
+        class="theme-menu-panel absolute right-0 mt-2 w-60 max-w-[calc(100vw-2rem)] max-h-[75vh] overflow-y-auto p-2 z-50 space-y-2.5"
       >
         <div
           :for={{group_name, themes} <- @theme_groups}

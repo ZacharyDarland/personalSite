@@ -210,6 +210,18 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
   test "theme picker renders all themes and zd_theme cookie persists SSR theme", %{conn: conn} do
     default_html = conn |> get(~p"/") |> html_response(200)
     assert default_html =~ ~s(data-theme-pref="system")
+    assert default_html =~ "overflow-x-clip"
+    assert default_html =~ "max-sm:flex-wrap"
+    assert default_html =~ "max-sm:justify-between"
+    assert default_html =~ "max-w-[calc(100vw-2rem)]"
+
+    nav_labels =
+      default_html
+      |> LazyHTML.from_document()
+      |> LazyHTML.query("nav[aria-label='Main navigation'] a")
+      |> Enum.map(&(&1 |> LazyHTML.text() |> String.trim()))
+
+    assert nav_labels == ["Home", "Now", "Writing", "Projects", "Tools"]
     assert default_html =~ "Theme"
     assert default_html =~ ~s(data-theme-option="tokyo-midnight")
     assert default_html =~ ~s(data-theme-option="aquarium")
