@@ -90,12 +90,6 @@ defmodule ZacharySiteWeb.Layouts do
             >
               LinkedIn
             </a>
-            <a href="/rss.xml" class="hover:underline underline-offset-4">
-              RSS
-            </a>
-            <a href="/llms.txt" class="hover:underline underline-offset-4">
-              /llms.txt
-            </a>
             <a href="/sitemap.xml" class="hover:underline underline-offset-4">
               Sitemap
             </a>

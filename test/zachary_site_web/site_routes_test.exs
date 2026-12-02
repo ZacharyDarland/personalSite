@@ -16,7 +16,7 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     assert html =~ ~s(href="/blog")
     assert html =~ "Writing"
     assert html =~ "Effortless Time Clock"
-    assert html =~ ~s(href="https://effortlesstimeclock.com")
+    assert html =~ ~s(href="/blog/building-effortless-time-clock")
     assert html =~ "Restaurant Journal (Working Title)"
     refute html =~ "DNS &amp; Email Hygiene Checker"
     assert html =~ "Building a Restaurant Journal App for Android"
@@ -29,6 +29,9 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     assert html =~ "https://github.com/ZacharyDarland/"
     assert html =~ "https://x.com/ZacharyDarland"
     assert html =~ "https://www.linkedin.com/in/zdarland/"
+    assert has_element?(view, ~s(footer a[href="/sitemap.xml"]))
+    refute has_element?(view, ~s(footer a[href="/rss.xml"]))
+    refute has_element?(view, ~s(footer a[href="/llms.txt"]))
     assert html =~ ~s(rel="icon" type="image/svg+xml" href="/favicon.svg")
 
     refute html =~ "client-error"
@@ -49,7 +52,7 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
   test "GET /projects shows real projects and filters by status", %{conn: conn} do
     {:ok, view, html} = live(conn, ~p"/projects")
     assert html =~ "Effortless Time Clock"
-    assert html =~ ~s(href="https://effortlesstimeclock.com")
+    assert html =~ ~s(href="/blog/building-effortless-time-clock")
     assert html =~ "Restaurant Journal (Working Title)"
     assert html =~ "DNS &amp; Email Hygiene Checker"
     refute html =~ "K-12 Roster Drift Auditor"
@@ -176,12 +179,16 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     assert sitemap_conn.resp_body =~
              "https://zacharydarland.com/blog/setting-up-a-linux-vm-on-a-google-pixel-8"
 
+    assert sitemap_conn.resp_body =~ "https://zacharydarland.com/llms.txt"
+
     refute sitemap_conn.resp_body =~ "auditing-gws-canvas-facts-roster-drift"
 
     llms_conn = get(conn, ~p"/llms.txt")
     assert response_content_type(llms_conn, :text) =~ "text/plain"
     assert llms_conn.resp_body =~ "# Zachary Darland"
-    assert llms_conn.resp_body =~ "[Effortless Time Clock](https://effortlesstimeclock.com)"
+
+    assert llms_conn.resp_body =~
+             "[Effortless Time Clock](https://zacharydarland.com/blog/building-effortless-time-clock)"
 
     assert llms_conn.resp_body =~
              "https://zacharydarland.com/blog/building-a-restaurant-journal-android-app"

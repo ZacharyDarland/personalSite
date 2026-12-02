@@ -18,7 +18,7 @@ defmodule ZacharySiteWeb.NowLiveTest do
     {:ok, _view, html} = live(conn, ~p"/now")
     assert html =~ "What I am focused on right now"
     assert html =~ "Effortless Time Clock"
-    assert html =~ ~s(href="https://effortlesstimeclock.com")
+    assert html =~ ~s(href="/blog/building-effortless-time-clock")
     assert html =~ "Restaurant Journal (Working Title)"
     assert html =~ "Building a Restaurant Journal App for Android"
     assert html =~ ~s(href="/blog/building-a-restaurant-journal-android-app")
