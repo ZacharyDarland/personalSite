@@ -232,6 +232,10 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     assert default_html =~ "Theme"
     assert default_html =~ ~s(data-theme-option="tokyo-midnight")
     assert default_html =~ ~s(data-theme-option="aquarium")
+    assert default_html =~ "fish-5"
+    assert default_html =~ "aquarium-shark"
+    assert default_html =~ "aquarium-octopus"
+    assert default_html =~ "aquarium-crab"
     assert default_html =~ ~s(data-theme-option="volcano")
     assert default_html =~ ~s(data-theme-option="monsoon")
     assert default_html =~ ~s(data-theme-option="aurora")

@@ -987,6 +987,133 @@ defmodule ZacharySiteWeb.ThemeScene do
             <circle cx="43" cy="15" r="1.8" fill="#0f172a" />
           </svg>
         </div>
+        <div class="fish fish-5">
+          <%!-- Striped teal-and-gold angelfish swimming right --%>
+          <svg viewBox="0 0 64 52" class="w-12 h-10">
+            <path
+              d="M52,26 Q42,6 22,4 L26,20 L6,14 L14,26 L6,38 L26,32 L22,48 Q42,46 52,26 Z"
+              fill="#2dd4bf"
+            />
+            <path d="M36,10 Q39,26 36,42" stroke="#facc15" stroke-width="3.2" fill="none" />
+            <path d="M27,12 Q30,26 27,40" stroke="#0f766e" stroke-width="2.6" fill="none" />
+            <circle cx="44" cy="24" r="2" fill="#0f172a" />
+          </svg>
+        </div>
+        <div class="fish fish-6">
+          <%!-- Violet reef tang swimming left --%>
+          <svg viewBox="0 0 64 36" class="w-11 h-6">
+            <path
+              d="M12,18 Q26,3 48,14 L60,7 L55,18 L60,29 L48,22 Q26,33 12,18 Z"
+              fill="#a78bfa"
+            />
+            <path d="M48,14 L60,7 L55,18 L60,29 L48,22 Z" fill="#fde047" opacity="0.9" />
+            <circle cx="20" cy="16" r="2" fill="#0f172a" />
+          </svg>
+        </div>
+        <div class="fish fish-7">
+          <%!-- Tiny coral-orange schooling pair swimming right --%>
+          <svg viewBox="0 0 84 40" class="w-16 h-8">
+            <path
+              d="M76,13 Q66,5 53,11 L45,7 L48,13 L45,19 L53,15 Q66,21 76,13 Z"
+              fill="#fb7185"
+            />
+            <circle cx="71" cy="12" r="1.4" fill="#0f172a" />
+            <path
+              d="M44,27 Q34,19 21,25 L13,21 L16,27 L13,33 L21,29 Q34,35 44,27 Z"
+              fill="#fda4af"
+            />
+            <circle cx="39" cy="26" r="1.4" fill="#0f172a" />
+          </svg>
+        </div>
+        <div class="fish fish-8">
+          <%!-- Mint-emerald reef fish swimming left --%>
+          <svg viewBox="0 0 64 34" class="w-12 h-7">
+            <path
+              d="M13,17 Q28,4 47,13 L59,8 L54,17 L59,26 L47,21 Q28,30 13,17 Z"
+              fill="#34d399"
+            />
+            <path d="M26,11 Q34,17 26,23" stroke="#a7f3d0" stroke-width="2.2" fill="none" />
+            <circle cx="21" cy="15" r="1.9" fill="#0f172a" />
+          </svg>
+        </div>
+
+        <%!-- Occasional sleek reef shark cruising right-to-left --%>
+        <div class="aquarium-shark">
+          <svg viewBox="0 0 180 76" class="w-44 h-[74px] drop-shadow-sm">
+            <%!-- Crescent tail fin with gentle swish --%>
+            <g class="shark-tail">
+              <path d="M142,38 L174,14 L162,38 L172,58 L142,43 Z" fill="#475569" />
+            </g>
+            <%!-- Dorsal fin --%>
+            <path d="M74,25 Q88,4 102,22 L92,29 Z" fill="#475569" />
+            <%!-- Small second dorsal & pelvic fins --%>
+            <path d="M126,31 L135,23 L138,34 Z" fill="#475569" />
+            <path d="M112,48 L124,57 L128,47 Z" fill="#475569" />
+            <%!-- Streamlined shark body --%>
+            <path
+              d="M8,38 Q26,21 72,22 Q116,23 148,37 Q116,52 68,51 Q28,50 8,38 Z"
+              fill="#64748b"
+            />
+            <%!-- Pale counter-shaded underbelly --%>
+            <path
+              d="M14,40 Q42,50 88,49 Q116,48 138,41 Q104,44 64,43 Q34,43 14,40 Z"
+              fill="#cbd5e1"
+              opacity="0.85"
+            />
+            <%!-- Swept pectoral fin --%>
+            <path d="M62,44 Q76,65 92,62 Q82,49 78,43 Z" fill="#475569" />
+            <%!-- Gill slits & dark eye --%>
+            <g stroke="#334155" stroke-width="1.5" stroke-linecap="round" opacity="0.85">
+              <line x1="50" y1="33" x2="50" y2="41" />
+              <line x1="54.5" y1="33" x2="54.5" y2="41" />
+              <line x1="59" y1="33.5" x2="59" y2="40.5" />
+            </g>
+            <circle cx="29" cy="34" r="2.3" fill="#0f172a" />
+            <circle cx="28.3" cy="33.3" r="0.7" fill="#f8fafc" />
+            <path
+              d="M18,42 Q26,44 35,42"
+              fill="none"
+              stroke="#334155"
+              stroke-width="1.4"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+
+        <%!-- Occasional octopus gliding left-to-right --%>
+        <div class="aquarium-octopus">
+          <svg viewBox="0 0 96 72" class="w-24 h-[72px] drop-shadow-sm octopus-body">
+            <%!-- Trailing undulating tentacles --%>
+            <g fill="none" stroke="#a855f7" stroke-width="4.2" stroke-linecap="round">
+              <path d="M46,32 Q28,22 10,28" />
+              <path d="M46,37 Q26,34 6,41" />
+              <path d="M48,42 Q30,46 12,54" />
+              <path d="M52,46 Q38,56 22,63" />
+              <path d="M56,48 Q46,60 36,66" />
+            </g>
+            <g
+              fill="none"
+              stroke="#e9d5ff"
+              stroke-width="1.3"
+              stroke-dasharray="2 5"
+              stroke-linecap="round"
+              opacity="0.75"
+            >
+              <path d="M42,33 Q26,25 13,29" />
+              <path d="M43,39 Q26,37 10,42" />
+              <path d="M46,44 Q32,48 16,55" />
+            </g>
+            <%!-- Bulbous mantle & head facing right --%>
+            <ellipse cx="64" cy="30" rx="22" ry="17" fill="#c084fc" />
+            <ellipse cx="69" cy="25" rx="11" ry="7" fill="#d8b4fe" opacity="0.45" />
+            <ellipse cx="56" cy="40" rx="14" ry="10" fill="#a855f7" />
+            <%!-- Expressive eyes --%>
+            <circle cx="67" cy="36" r="3.4" fill="#fff7ed" />
+            <circle cx="68" cy="36" r="1.8" fill="#0f172a" />
+            <circle cx="76" cy="34" r="3" fill="#fff7ed" />
+            <circle cx="77" cy="34" r="1.6" fill="#0f172a" />
+          </svg>
+        </div>
 
         <svg class="aquarium-reef" viewBox="0 0 1440 240" preserveAspectRatio="none">
           <g class="kelp-sway" fill="#0d9488" opacity="0.5">
@@ -1004,6 +1131,56 @@ defmodule ZacharySiteWeb.ThemeScene do
             d="M0,240 L0,210 Q180,192 360,212 Q540,228 720,208 Q920,190 1120,214 Q1290,228 1440,202 L1440,240 Z"
           />
         </svg>
+
+        <%!-- Occasional reef crab crawling along the sandy seabed --%>
+        <div class="aquarium-crab">
+          <svg viewBox="0 0 76 52" class="w-[62px] h-[42px] drop-shadow-sm crab-scuttle">
+            <%!-- Scurrying side legs --%>
+            <g fill="none" stroke="#dc2626" stroke-width="2.4" stroke-linecap="round">
+              <path d="M22,34 L12,38 L7,46" />
+              <path d="M24,38 L15,43 L12,49" />
+              <path d="M28,40 L22,46 L20,50" />
+              <path d="M54,34 L64,38 L69,46" />
+              <path d="M52,38 L61,43 L64,49" />
+              <path d="M48,40 L54,46 L56,50" />
+            </g>
+            <%!-- Raised pinching claws --%>
+            <g class="crab-claw">
+              <path
+                d="M22,28 Q12,20 12,12"
+                fill="none"
+                stroke="#dc2626"
+                stroke-width="3"
+                stroke-linecap="round"
+              />
+              <path
+                d="M12,14 Q5,9 9,4 Q14,8 14,12 Q18,7 19,12 Q16,16 12,14 Z"
+                fill="#ef4444"
+              />
+              <path
+                d="M54,28 Q64,20 64,12"
+                fill="none"
+                stroke="#dc2626"
+                stroke-width="3"
+                stroke-linecap="round"
+              />
+              <path
+                d="M64,14 Q71,9 67,4 Q62,8 62,12 Q58,7 57,12 Q60,16 64,14 Z"
+                fill="#ef4444"
+              />
+            </g>
+            <%!-- Stalked eyes --%>
+            <line x1="32" y1="22" x2="30" y2="15" stroke="#dc2626" stroke-width="2" />
+            <line x1="44" y1="22" x2="46" y2="15" stroke="#dc2626" stroke-width="2" />
+            <circle cx="30" cy="14" r="2.6" fill="#fff7ed" />
+            <circle cx="30" cy="14" r="1.4" fill="#0f172a" />
+            <circle cx="46" cy="14" r="2.6" fill="#fff7ed" />
+            <circle cx="46" cy="14" r="1.4" fill="#0f172a" />
+            <%!-- Rounded crimson-orange shell --%>
+            <ellipse cx="38" cy="32" rx="19" ry="12" fill="#ef4444" />
+            <ellipse cx="38" cy="29" rx="13" ry="6.5" fill="#f97316" opacity="0.65" />
+          </svg>
+        </div>
       </div>
 
       <%!-- Aurora Borealis: multi-colored rippling curtains, vertical rays, stars & mountains --%>
