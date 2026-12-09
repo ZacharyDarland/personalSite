@@ -13,10 +13,10 @@ defmodule ZacharySite.Projects do
       summary:
         "Simple online tool for managing employees, tracking their time, and handling onboarding paperwork.",
       stack: ["Web App", "Time Tracking", "Onboarding"],
-      url: "/blog/building-effortless-time-clock",
+      url: "/blog/effortless-time-clock-document-form-filling",
       external?: false,
       featured: true,
-      updated_at: ~D[2026-11-27]
+      updated_at: ~D[2026-12-05]
     },
     %{
       slug: "restaurant-journal",

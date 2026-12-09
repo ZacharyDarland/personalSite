@@ -18,12 +18,14 @@ defmodule ZacharySiteWeb.NowLiveTest do
     {:ok, _view, html} = live(conn, ~p"/now")
     assert html =~ "What I am focused on right now"
     assert html =~ "Effortless Time Clock"
-    assert html =~ ~s(href="/blog/building-effortless-time-clock")
+    assert html =~ ~s(href="/blog/effortless-time-clock-document-form-filling")
     assert html =~ "Restaurant Journal (Working Title)"
-    assert html =~ "Building a Restaurant Journal App for Android"
-    assert html =~ ~s(href="/blog/building-a-restaurant-journal-android-app")
-    assert html =~ "Corgi Time: An Interactive Dog Park Theme for the Site"
-    assert html =~ ~s(href="/blog/introducing-corgi-time-theme")
+
+    assert html =~
+             "Effortless Time Clock Update: Import, Fill, and Save Documents in One Clean Swoop"
+
+    assert html =~ "Restaurant Journal Update: Nearby Locations Are Finally Importing"
+    assert html =~ ~s(href="/blog/restaurant-journal-nearby-locations-working")
     assert html =~ "Chilling out with my wife and our corgis watching Nosotros Los Guapos"
   end
 end

@@ -1,0 +1,26 @@
+#!/bin/sh
+set -eu
+
+cd -P -- "$(dirname -- "$0")"
+
+if [ "$#" -gt 1 ]; then
+  echo "Usage: $(basename -- "$0") [--emails | --csv]" >&2
+  exit 1
+fi
+
+case "${1:-}" in
+  ""|--emails)
+    exec ./zachary_site eval "ZacharySite.Release.dump_subscribers(:emails)"
+    ;;
+  --csv)
+    exec ./zachary_site eval "ZacharySite.Release.dump_subscribers(:csv)"
+    ;;
+  -h|--help)
+    echo "Usage: $(basename -- "$0") [--emails | --csv]"
+    exit 0
+    ;;
+  *)
+    echo "Usage: $(basename -- "$0") [--emails | --csv]" >&2
+    exit 1
+    ;;
+esac

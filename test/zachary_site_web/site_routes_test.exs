@@ -16,15 +16,17 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     assert html =~ ~s(href="/blog")
     assert html =~ "Writing"
     assert html =~ "Effortless Time Clock"
-    assert html =~ ~s(href="/blog/building-effortless-time-clock")
+    assert html =~ ~s(href="/blog/effortless-time-clock-document-form-filling")
     assert html =~ "Restaurant Journal (Working Title)"
     refute html =~ "DNS &amp; Email Hygiene Checker"
+
+    assert html =~
+             "Effortless Time Clock Update: Import, Fill, and Save Documents in One Clean Swoop"
+
+    assert html =~ "Restaurant Journal Update: Nearby Locations Are Finally Importing"
     assert html =~ "Building a Restaurant Journal App for Android"
     assert html =~ "Corgi Time: An Interactive Dog Park Theme for the Site"
     assert html =~ "Building Effortless Time Clock"
-    assert html =~ "Self-Hosting RustDesk With Docker Compose"
-    assert html =~ "A short guide for running RustDesk on docker."
-    assert html =~ "Setting up a Linux VM on a Google Pixel 8"
     refute html =~ "Auditing Roster Drift"
     assert html =~ "https://github.com/ZacharyDarland/"
     assert html =~ "https://x.com/ZacharyDarland"
@@ -52,7 +54,7 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
   test "GET /projects shows real projects and filters by status", %{conn: conn} do
     {:ok, view, html} = live(conn, ~p"/projects")
     assert html =~ "Effortless Time Clock"
-    assert html =~ ~s(href="/blog/building-effortless-time-clock")
+    assert html =~ ~s(href="/blog/effortless-time-clock-document-form-filling")
     assert html =~ "Restaurant Journal (Working Title)"
     assert html =~ "DNS &amp; Email Hygiene Checker"
     refute html =~ "K-12 Roster Drift Auditor"
@@ -76,12 +78,32 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     assert index_html =~
              "Writeups for interesting issues I&#39;ve come across and build logs from my projects"
 
+    assert index_html =~
+             "Effortless Time Clock Update: Import, Fill, and Save Documents in One Clean Swoop"
+
+    assert index_html =~ "Restaurant Journal Update: Nearby Locations Are Finally Importing"
     assert index_html =~ "Building a Restaurant Journal App for Android"
     assert index_html =~ "Corgi Time: An Interactive Dog Park Theme for the Site"
     assert index_html =~ "Building Effortless Time Clock"
     assert index_html =~ "Self-Hosting RustDesk With Docker Compose"
     assert index_html =~ "Setting up a Linux VM on a Google Pixel 8"
     refute index_html =~ "Auditing Roster Drift"
+
+    conn = get(conn, ~p"/blog/effortless-time-clock-document-form-filling")
+    etc_doc_html = html_response(conn, 200)
+    assert etc_doc_html =~ "Effortless Time Clock Update"
+    assert etc_doc_html =~ "one clean swoop"
+
+    assert etc_doc_html =~
+             ~s(rel="canonical" href="https://zacharydarland.com/blog/effortless-time-clock-document-form-filling")
+
+    conn = get(conn, ~p"/blog/restaurant-journal-nearby-locations-working")
+    rj_loc_html = html_response(conn, 200)
+    assert rj_loc_html =~ "Restaurant Journal Update"
+    assert rj_loc_html =~ "nearby locations"
+
+    assert rj_loc_html =~
+             ~s(rel="canonical" href="https://zacharydarland.com/blog/restaurant-journal-nearby-locations-working")
 
     conn = get(conn, ~p"/blog/building-a-restaurant-journal-android-app")
     rj_html = html_response(conn, 200)
@@ -150,6 +172,12 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     assert rss_conn.resp_body =~ "<rss version=\"2.0\""
 
     assert rss_conn.resp_body =~
+             "https://zacharydarland.com/blog/effortless-time-clock-document-form-filling"
+
+    assert rss_conn.resp_body =~
+             "https://zacharydarland.com/blog/restaurant-journal-nearby-locations-working"
+
+    assert rss_conn.resp_body =~
              "https://zacharydarland.com/blog/building-a-restaurant-journal-android-app"
 
     assert rss_conn.resp_body =~
@@ -163,6 +191,12 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
 
     sitemap_conn = get(conn, ~p"/sitemap.xml")
     assert response_content_type(sitemap_conn, :xml) =~ "application/xml"
+
+    assert sitemap_conn.resp_body =~
+             "https://zacharydarland.com/blog/effortless-time-clock-document-form-filling"
+
+    assert sitemap_conn.resp_body =~
+             "https://zacharydarland.com/blog/restaurant-journal-nearby-locations-working"
 
     assert sitemap_conn.resp_body =~
              "https://zacharydarland.com/blog/building-a-restaurant-journal-android-app"
@@ -188,7 +222,13 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     assert llms_conn.resp_body =~ "# Zachary Darland"
 
     assert llms_conn.resp_body =~
-             "[Effortless Time Clock](https://zacharydarland.com/blog/building-effortless-time-clock)"
+             "[Effortless Time Clock](https://zacharydarland.com/blog/effortless-time-clock-document-form-filling)"
+
+    assert llms_conn.resp_body =~
+             "https://zacharydarland.com/blog/effortless-time-clock-document-form-filling"
+
+    assert llms_conn.resp_body =~
+             "https://zacharydarland.com/blog/restaurant-journal-nearby-locations-working"
 
     assert llms_conn.resp_body =~
              "https://zacharydarland.com/blog/building-a-restaurant-journal-android-app"

@@ -61,3 +61,15 @@ Deploy the entire stack (`web` + `db`) as one integrated Git-connected resource 
    - `PHX_HOST=zacharydarland.com`
 4. Assign your domain (`http://zacharydarland.com` when Cloudflare Tunnel handles HTTPS) to the **`web`** service on port `4000`.
 5. On every push to GitHub, Coolify rebuilds the Phoenix release, runs `./migrate` automatically on startup, and verifies health via `/healthz`.
+
+### Exporting Newsletter Subscribers
+
+Subscribers are only accessible from inside the `web` container terminal (no web route or login is exposed):
+
+```bash
+# One email address per line
+./bin/subscribers
+
+# Full CSV (email, source, inserted_at)
+./bin/subscribers --csv
+```
