@@ -333,4 +333,44 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
 
     assert invalid_html =~ ~s(data-theme-pref="system")
   end
+
+  test "GET /privacy/restaurant-journal renders full policy and is linked only from /sitemap.xml",
+       %{conn: conn} do
+    {:ok, view, html} = live(conn, ~p"/privacy/restaurant-journal")
+
+    assert has_element?(view, "#restaurant-journal-privacy-policy")
+    assert has_element?(view, ~s(a[href="mailto:support@zacharydarland.com"]))
+    assert has_element?(view, ~s(a[href="https://policies.google.com/privacy"]))
+    assert has_element?(view, ~s(a[href="https://www.apple.com/legal/privacy/"]))
+
+    assert html =~
+             ~s(rel="canonical" href="https://zacharydarland.com/privacy/restaurant-journal")
+
+    assert html =~ "Privacy Policy for Restaurant Journal"
+    assert html =~ "December 8, 2026"
+    assert html =~ "Darland Family Softworks"
+    assert html =~ "1. Information Stored Locally on Your Device"
+    assert html =~ "2. Device Permissions We Request"
+    assert html =~ "3. Third-Party Services Used Today"
+    assert html =~ "4. Planned Future Features (Opt-In Only)"
+    assert html =~ "5. Data Retention, Control, and Deletion"
+    assert html =~ "6. Data Security"
+    assert html =~ "7. Children&#39;s Privacy"
+    assert html =~ "8. Changes to This Privacy Policy"
+
+    refute html =~ "[Your Name"
+    refute html =~ "[your-support-email"
+    refute has_element?(view, "form[id^='newsletter-']")
+
+    sitemap_conn = get(conn, ~p"/sitemap.xml")
+
+    assert sitemap_conn.resp_body =~
+             "https://zacharydarland.com/privacy/restaurant-journal"
+
+    for path <- ["/", "/projects", "/blog", "/tools", "/now", "/rss.xml", "/llms.txt"] do
+      resp = get(conn, path)
+      assert resp.status == 200
+      refute resp.resp_body =~ "/privacy/restaurant-journal"
+    end
+  end
 end

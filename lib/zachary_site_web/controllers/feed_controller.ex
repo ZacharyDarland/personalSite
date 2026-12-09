@@ -48,7 +48,16 @@ defmodule ZacharySiteWeb.FeedController do
   end
 
   def sitemap(conn, _params) do
-    static_urls = ["/", "/projects", "/blog", "/tools", "/tools/dns-check", "/now", "/llms.txt"]
+    static_urls = [
+      "/",
+      "/projects",
+      "/blog",
+      "/tools",
+      "/tools/dns-check",
+      "/now",
+      "/llms.txt",
+      "/privacy/restaurant-journal"
+    ]
 
     post_urls = Enum.map(Blog.all_posts(), &"/blog/#{&1.id}")
 

@@ -21,6 +21,7 @@ defmodule ZacharySiteWeb.Router do
     live "/tools", ToolsLive.Index, :index
     live "/tools/dns-check", ToolsLive.DnsCheck, :index
     live "/now", NowLive, :index
+    live "/privacy/restaurant-journal", PrivacyLive.RestaurantJournal, :index
   end
 
   scope "/", ZacharySiteWeb do
