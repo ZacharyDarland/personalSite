@@ -21,13 +21,13 @@ defmodule ZacharySiteWeb.Router do
     live "/tools", ToolsLive.Index, :index
     live "/tools/dns-check", ToolsLive.DnsCheck, :index
     live "/now", NowLive, :index
+    live "/sitemap", SitemapLive, :index
     live "/privacy/restaurant-journal", PrivacyLive.RestaurantJournal, :index
   end
 
   scope "/", ZacharySiteWeb do
     get "/rss.xml", FeedController, :rss
     get "/sitemap.xml", FeedController, :sitemap
-    get "/llms.txt", FeedController, :llms
     get "/healthz", FeedController, :healthz
   end
 

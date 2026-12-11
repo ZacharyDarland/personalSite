@@ -8,7 +8,7 @@ Calm, ultra-lean personal portfolio hub, **NimblePublisher** technical blog, and
 - **Git-Backed Blog (`/blog`, `/blog/:id`):** Compiled in-memory via `NimblePublisher` + `Makeup` syntax highlighting from `priv/posts/**/*.md`, with per-post `<link rel="canonical">` tags for safe company-blog cross-posting.
 - **Zero-Login DNS & Email Hygiene Checker (`/tools/dns-check`):** LiveView tool using Erlang's built-in `:inet_res` to inspect `MX`, `SPF`, `DMARC`, and `CAA` records.
 - **Postgres-Backed Newsletter:** `Field Notes` subscriber table (`subscribers`) with duplicate-safe inserts.
-- **Machine-Readable Endpoints:** `/rss.xml`, `/sitemap.xml`, `/llms.txt`, and `/healthz`.
+- **Machine-Readable Endpoints:** `/rss.xml`, `/sitemap.xml`, and `/healthz`.
 
 ## Running Locally (Docker Compose — Zero Host Dependencies)
 

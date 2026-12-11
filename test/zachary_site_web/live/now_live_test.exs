@@ -22,10 +22,13 @@ defmodule ZacharySiteWeb.NowLiveTest do
     assert html =~ "Restaurant Journal (Working Title)"
 
     assert html =~
+             "Signing Up an App for Google Play and the Apple App Store: The Solo Dev Checklist"
+
+    assert html =~ ~s(href="/blog/signing-up-for-google-play-and-apple-app-store")
+
+    assert html =~
              "Effortless Time Clock Update: Import, Fill, and Save Documents in One Clean Swoop"
 
-    assert html =~ "Restaurant Journal Update: Nearby Locations Are Finally Importing"
-    assert html =~ ~s(href="/blog/restaurant-journal-nearby-locations-working")
     assert html =~ "Chilling out with my wife and our corgis watching Nosotros Los Guapos"
   end
 end

@@ -21,17 +21,20 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     refute html =~ "DNS &amp; Email Hygiene Checker"
 
     assert html =~
+             "Signing Up an App for Google Play and the Apple App Store: The Solo Dev Checklist"
+
+    assert html =~
              "Effortless Time Clock Update: Import, Fill, and Save Documents in One Clean Swoop"
 
     assert html =~ "Restaurant Journal Update: Nearby Locations Are Finally Importing"
     assert html =~ "Building a Restaurant Journal App for Android"
     assert html =~ "Corgi Time: An Interactive Dog Park Theme for the Site"
-    assert html =~ "Building Effortless Time Clock"
     refute html =~ "Auditing Roster Drift"
     assert html =~ "https://github.com/ZacharyDarland/"
     assert html =~ "https://x.com/ZacharyDarland"
     assert html =~ "https://www.linkedin.com/in/zdarland/"
-    assert has_element?(view, ~s(footer a[href="/sitemap.xml"]))
+    assert has_element?(view, ~s(footer a[href="/sitemap"]))
+    refute has_element?(view, ~s(footer a[href="/sitemap.xml"]))
     refute has_element?(view, ~s(footer a[href="/rss.xml"]))
     refute has_element?(view, ~s(footer a[href="/llms.txt"]))
     assert html =~ ~s(rel="icon" type="image/svg+xml" href="/favicon.svg")
@@ -79,6 +82,9 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
              "Writeups for interesting issues I&#39;ve come across and build logs from my projects"
 
     assert index_html =~
+             "Signing Up an App for Google Play and the Apple App Store: The Solo Dev Checklist"
+
+    assert index_html =~
              "Effortless Time Clock Update: Import, Fill, and Save Documents in One Clean Swoop"
 
     assert index_html =~ "Restaurant Journal Update: Nearby Locations Are Finally Importing"
@@ -88,6 +94,19 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     assert index_html =~ "Self-Hosting RustDesk With Docker Compose"
     assert index_html =~ "Setting up a Linux VM on a Google Pixel 8"
     refute index_html =~ "Auditing Roster Drift"
+
+    conn = get(conn, ~p"/blog/signing-up-for-google-play-and-apple-app-store")
+    stores_html = html_response(conn, 200)
+
+    assert stores_html =~
+             "Signing Up an App for Google Play and the Apple App Store: The Solo Dev Checklist"
+
+    assert stores_html =~ "Google Play"
+    assert stores_html =~ "Apple Developer Program"
+    assert stores_html =~ "12"
+
+    assert stores_html =~
+             ~s(rel="canonical" href="https://zacharydarland.com/blog/signing-up-for-google-play-and-apple-app-store")
 
     conn = get(conn, ~p"/blog/effortless-time-clock-document-form-filling")
     etc_doc_html = html_response(conn, 200)
@@ -164,12 +183,15 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     assert invalid_html =~ "Enter a valid domain name"
   end
 
-  test "machine-readable feeds (/rss.xml, /sitemap.xml, /llms.txt, /healthz) return 200", %{
+  test "machine-readable feeds (/rss.xml, /sitemap.xml, /healthz) return 200", %{
     conn: conn
   } do
     rss_conn = get(conn, ~p"/rss.xml")
     assert response_content_type(rss_conn, :xml) =~ "application/rss+xml"
     assert rss_conn.resp_body =~ "<rss version=\"2.0\""
+
+    assert rss_conn.resp_body =~
+             "https://zacharydarland.com/blog/signing-up-for-google-play-and-apple-app-store"
 
     assert rss_conn.resp_body =~
              "https://zacharydarland.com/blog/effortless-time-clock-document-form-filling"
@@ -193,6 +215,9 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     assert response_content_type(sitemap_conn, :xml) =~ "application/xml"
 
     assert sitemap_conn.resp_body =~
+             "https://zacharydarland.com/blog/signing-up-for-google-play-and-apple-app-store"
+
+    assert sitemap_conn.resp_body =~
              "https://zacharydarland.com/blog/effortless-time-clock-document-form-filling"
 
     assert sitemap_conn.resp_body =~
@@ -213,36 +238,12 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     assert sitemap_conn.resp_body =~
              "https://zacharydarland.com/blog/setting-up-a-linux-vm-on-a-google-pixel-8"
 
-    assert sitemap_conn.resp_body =~ "https://zacharydarland.com/llms.txt"
+    assert sitemap_conn.resp_body =~ "https://zacharydarland.com/sitemap"
+    refute sitemap_conn.resp_body =~ "llms.txt"
 
     refute sitemap_conn.resp_body =~ "auditing-gws-canvas-facts-roster-drift"
 
-    llms_conn = get(conn, ~p"/llms.txt")
-    assert response_content_type(llms_conn, :text) =~ "text/plain"
-    assert llms_conn.resp_body =~ "# Zachary Darland"
-
-    assert llms_conn.resp_body =~
-             "[Effortless Time Clock](https://zacharydarland.com/blog/effortless-time-clock-document-form-filling)"
-
-    assert llms_conn.resp_body =~
-             "https://zacharydarland.com/blog/effortless-time-clock-document-form-filling"
-
-    assert llms_conn.resp_body =~
-             "https://zacharydarland.com/blog/restaurant-journal-nearby-locations-working"
-
-    assert llms_conn.resp_body =~
-             "https://zacharydarland.com/blog/building-a-restaurant-journal-android-app"
-
-    assert llms_conn.resp_body =~
-             "https://zacharydarland.com/blog/introducing-corgi-time-theme"
-
-    assert llms_conn.resp_body =~
-             "https://zacharydarland.com/blog/building-effortless-time-clock"
-
-    assert llms_conn.resp_body =~ "Restaurant Journal (Working Title)"
-    assert llms_conn.resp_body =~ "https://zacharydarland.com/blog"
-    refute llms_conn.resp_body =~ "https://zacharydarland.com)"
-    refute llms_conn.resp_body =~ "https://zacharydarland.comhttps://"
+    assert get(conn, "/llms.txt").status == 404
 
     health_conn = get(conn, ~p"/healthz")
     assert health_conn.status == 200
@@ -334,7 +335,47 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     assert invalid_html =~ ~s(data-theme-pref="system")
   end
 
-  test "GET /privacy/restaurant-journal renders full policy and is linked only from /sitemap.xml",
+  test "GET /sitemap renders HTML sitemap with pages, posts, privacy policy, and feeds", %{
+    conn: conn
+  } do
+    {:ok, view, html} = live(conn, ~p"/sitemap")
+
+    assert has_element?(view, "#site-sitemap")
+    assert html =~ ~s(rel="canonical" href="https://zacharydarland.com/sitemap")
+
+    for path <- ["/", "/now", "/blog", "/projects", "/tools", "/tools/dns-check"] do
+      assert has_element?(view, ~s(#site-sitemap a[href="#{path}"]))
+    end
+
+    assert has_element?(
+             view,
+             ~s(#site-sitemap a[href="/blog/signing-up-for-google-play-and-apple-app-store"])
+           )
+
+    assert has_element?(
+             view,
+             ~s(#site-sitemap a[href="/blog/effortless-time-clock-document-form-filling"])
+           )
+
+    assert has_element?(
+             view,
+             ~s(#site-sitemap a[href="/blog/building-a-restaurant-journal-android-app"])
+           )
+
+    assert has_element?(
+             view,
+             ~s(#site-sitemap a[href="/privacy/restaurant-journal"]),
+             "Restaurant Journal Privacy Policy"
+           )
+
+    for href <- ["/rss.xml", "/sitemap.xml"] do
+      assert has_element?(view, ~s(#site-sitemap a[href="#{href}"]))
+    end
+
+    refute has_element?(view, ~s(#site-sitemap a[href="/llms.txt"]))
+  end
+
+  test "GET /privacy/restaurant-journal renders full policy and is linked only from sitemaps",
        %{conn: conn} do
     {:ok, view, html} = live(conn, ~p"/privacy/restaurant-journal")
 
@@ -362,12 +403,15 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     refute html =~ "[your-support-email"
     refute has_element?(view, "form[id^='newsletter-']")
 
+    {:ok, sitemap_view, _sitemap_html} = live(conn, ~p"/sitemap")
+    assert has_element?(sitemap_view, ~s(#site-sitemap a[href="/privacy/restaurant-journal"]))
+
     sitemap_conn = get(conn, ~p"/sitemap.xml")
 
     assert sitemap_conn.resp_body =~
              "https://zacharydarland.com/privacy/restaurant-journal"
 
-    for path <- ["/", "/projects", "/blog", "/tools", "/now", "/rss.xml", "/llms.txt"] do
+    for path <- ["/", "/projects", "/blog", "/tools", "/now", "/rss.xml"] do
       resp = get(conn, path)
       assert resp.status == 200
       refute resp.resp_body =~ "/privacy/restaurant-journal"

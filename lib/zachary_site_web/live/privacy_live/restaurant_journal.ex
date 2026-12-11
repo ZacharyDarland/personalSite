@@ -1,6 +1,6 @@
 defmodule ZacharySiteWeb.PrivacyLive.RestaurantJournal do
   @moduledoc """
-  Privacy policy page for Restaurant Journal, discoverable via /sitemap.xml.
+  Privacy policy page for Restaurant Journal, discoverable via /sitemap and /sitemap.xml.
   """
   use ZacharySiteWeb, :live_view
 

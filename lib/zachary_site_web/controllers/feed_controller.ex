@@ -1,11 +1,10 @@
 defmodule ZacharySiteWeb.FeedController do
   @moduledoc """
-  Machine-readable feeds and health check (/rss.xml, /sitemap.xml, /llms.txt, /healthz).
+  Machine-readable feeds and health check (/rss.xml, /sitemap.xml, /healthz).
   """
   use ZacharySiteWeb, :controller
 
   alias ZacharySite.Blog
-  alias ZacharySite.Projects
 
   @base_url "https://zacharydarland.com"
 
@@ -55,7 +54,7 @@ defmodule ZacharySiteWeb.FeedController do
       "/tools",
       "/tools/dns-check",
       "/now",
-      "/llms.txt",
+      "/sitemap",
       "/privacy/restaurant-journal"
     ]
 
@@ -76,51 +75,6 @@ defmodule ZacharySiteWeb.FeedController do
     conn
     |> put_resp_content_type("application/xml")
     |> send_resp(200, xml)
-  end
-
-  def llms(conn, _params) do
-    projects_md =
-      Enum.map_join(Projects.all_projects(), "\n", fn p ->
-        cond do
-          p.url && p.external? ->
-            "- [#{p.name}](#{p.url}) (#{p.status_label}): #{p.summary}"
-
-          p.url ->
-            "- [#{p.name}](#{@base_url}#{p.url}) (#{p.status_label}): #{p.summary}"
-
-          true ->
-            "- **#{p.name}** (#{p.status_label}): #{p.summary}"
-        end
-      end)
-
-    posts_md =
-      Enum.map_join(Blog.all_posts(), "\n", fn post ->
-        "- [#{post.title}](#{@base_url}/blog/#{post.id}) (#{Date.to_iso8601(post.date)}): #{post.description}"
-      end)
-
-    body = """
-    # Zachary Darland
-
-    > Systems engineer & solo software builder (Elixir, Phoenix LiveView, Linux, DevOps, Security, and K-12 IT systems).
-
-    ## Core Pages
-    - [Home](#{@base_url}/)
-    - [Projects Ledger](#{@base_url}/projects)
-    - [Field Notes (Blog)](#{@base_url}/blog)
-    - [Free Tools](#{@base_url}/tools)
-    - [Now](#{@base_url}/now)
-    - [RSS Feed](#{@base_url}/rss.xml)
-
-    ## Active Projects & Tools
-    #{projects_md}
-
-    ## Recent Field Notes
-    #{posts_md}
-    """
-
-    conn
-    |> put_resp_content_type("text/plain")
-    |> send_resp(200, body)
   end
 
   def healthz(conn, _params) do

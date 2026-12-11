@@ -90,9 +90,9 @@ defmodule ZacharySiteWeb.Layouts do
             >
               LinkedIn
             </a>
-            <a href="/sitemap.xml" class="hover:underline underline-offset-4">
+            <.link navigate={~p"/sitemap"} class="hover:underline underline-offset-4">
               Sitemap
-            </a>
+            </.link>
           </div>
           <p class="site-subtle">
             Systems &amp; IT consulting available for small teams.
