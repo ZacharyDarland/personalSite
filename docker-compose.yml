@@ -17,29 +17,32 @@ services:
       retries: 10
 
   web:
-    image: elixir:1.20.5-otp-28
-    working_dir: /app
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: dev
+    restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
     environment:
       PGHOST: db
       PORT: "4000"
-      HOME: /tmp/mix-home
-      MIX_HOME: /tmp/mix-home/mix
-      HEX_HOME: /tmp/mix-home/hex
+      HEX_HOME: /tmp/hex-home
     ports:
       - "127.0.0.1:4000:4000"
     volumes:
       - .:/app
-      - mix_cache:/tmp/mix-home
+      - hex_cache:/tmp/hex-home
     command: >
-      bash -lc "mix local.hex --force &&
-                mix local.rebar --force &&
-                mix deps.get &&
-                mix ecto.setup &&
-                mix phx.server"
+      bash -lc '
+        LOCK_HASH=$$(sha256sum mix.exs mix.lock | sha256sum | cut -d" " -f1)
+        if [ ! -d deps ] || [ "$$(cat /tmp/hex-home/.deps-hash 2>/dev/null)" != "$$LOCK_HASH" ]; then
+          mix deps.get && echo "$$LOCK_HASH" > /tmp/hex-home/.deps-hash
+        fi
+        mix ecto.create --quiet && mix ecto.migrate && exec mix phx.server
+      '
 
 volumes:
   postgres_data:
-  mix_cache:
+  hex_cache:

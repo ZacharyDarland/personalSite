@@ -1,108 +1,104 @@
-# This file is based on these images:
-#
-#   - https://hub.docker.com/r/hexpm/elixir/tags - for the builder image
-#     E.g.: docker.io/hexpm/elixir:1.20.5-erlang-28.5.0.9-debian-trixie-20261123-slim
-#   - https://hub.docker.com/_/debian/tags?name=trixie-20261123-slim - for the runner image
-#     E.g.: docker.io/debian:trixie-20261123-slim
-#
-# Find builder and runner images on Docker Hub or on Hex's Build Server (Bob).
-# We recommend using Bob's Web UI to find recent tags:
-#
-#   - https://bob.hex.pm/docker?repo=hexpm/elixir&os=debian&sort=elixir_version,erlang_version,os_version
-#
-# We suggest using the same Debian version for both the builder and runner images.
-#
-# We suggest Debian/Ubuntu instead of Alpine to avoid production compatibility issues
-# (such as DNS resolution failures, and dynamically linked NIFs/precompiled binaries).
-#
-# For finding packages in Debian, search on https://packages.debian.org/.
+# syntax=docker/dockerfile:1
 
 ARG ELIXIR_VERSION=1.20.5
 ARG OTP_VERSION=28.5.0.9
 ARG DEBIAN_VERSION=trixie-20261123-slim
 
-ARG BUILDER_IMAGE="docker.io/hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-debian-${DEBIAN_VERSION}"
-ARG RUNNER_IMAGE="docker.io/debian:${DEBIAN_VERSION}"
+ARG BUILDER_IMAGE="hexpm/elixir:${ELIXIR_VERSION}-erlang-${OTP_VERSION}-debian-${DEBIAN_VERSION}"
+ARG RUNNER_IMAGE="debian:${DEBIAN_VERSION}"
 
-FROM ${BUILDER_IMAGE} AS builder
+# Shared base image with build tools + Hex/Rebar pre-installed once (reused by both dev and prod builder)
+FROM ${BUILDER_IMAGE} AS base
 
-# install build dependencies
-RUN apt-get update \
-  && apt-get install -y --no-install-recommends build-essential git \
-  && rm -rf /var/lib/apt/lists/*
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,target=/var/lib/apt,sharing=locked \
+    rm -f /etc/apt/apt.conf.d/docker-clean \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends build-essential git
 
-# prepare build dir
 WORKDIR /app
 
-# install hex + rebar
-RUN mix local.hex --force \
-  && mix local.rebar --force
+# Keep Hex/Rebar archives in /opt/mix (baked into layer) while HEX_HOME holds
+# cached package tarballs & registry index via BuildKit cache mounts / dev volume
+ENV MIX_HOME="/opt/mix" \
+    HEX_HOME="/tmp/hex-home"
 
-# set build ENV
+RUN mix local.hex --force \
+    && mix local.rebar --force
+
+# Development target used by docker-compose.yml (adds inotify-tools for Phoenix live reload)
+FROM base AS dev
+
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,target=/var/lib/apt,sharing=locked \
+    apt-get update \
+    && apt-get install -y --no-install-recommends inotify-tools
+
+# Production builder stage
+FROM base AS builder
+
 ENV MIX_ENV="prod"
 
-# install mix dependencies
+# Install Mix dependencies with persistent Hex download cache
 COPY mix.exs mix.lock ./
-RUN mix deps.get --only $MIX_ENV
+RUN --mount=type=cache,id=zachary-hex,target=/tmp/hex-home \
+    mix deps.get --only $MIX_ENV
+
 RUN mkdir config
 
-# copy compile-time config files before we compile dependencies
-# to ensure any relevant config change will trigger the dependencies
-# to be re-compiled.
+# Copy compile-time config files before compiling dependencies
 COPY config/config.exs config/${MIX_ENV}.exs config/
 RUN mix deps.compile
 
-RUN mix assets.setup
+# Cache ~116 MB Tailwind + esbuild CLI binaries across rebuilds even if mix.lock/config changes
+RUN --mount=type=cache,id=zachary-asset-bins,target=/tmp/asset-bins \
+    cp -n /tmp/asset-bins/* _build/ 2>/dev/null || true \
+    && mix assets.setup \
+    && cp -u _build/tailwind-* _build/esbuild-* /tmp/asset-bins/ 2>/dev/null || true
 
-COPY priv priv
-
+# Copy only compile-time priv inputs (NimblePublisher markdown posts + gettext) before mix compile
+COPY priv/posts priv/posts
+COPY priv/gettext priv/gettext
 COPY lib lib
-
-# Compile the release
 RUN mix compile
 
+# Copy static assets & frontend sources only before asset bundling/digesting
+# (editing images, fonts, or robots.txt skips mix compile completely)
+COPY priv/static priv/static
 COPY assets assets
-
-# compile assets
 RUN mix assets.deploy
 
-# Changes to config/runtime.exs don't require recompiling the code
+# Copy runtime-only files last (editing migrations or runtime.exs skips compile + assets.deploy)
+COPY priv/repo priv/repo
 COPY config/runtime.exs config/
-
 COPY rel rel
 RUN mix release
 
-# start a new build stage so that the final image will only contain
-# the compiled release and other runtime necessities
+# Minimal production runner stage
 FROM ${RUNNER_IMAGE} AS final
 
-RUN apt-get update \
-  && apt-get install -y --no-install-recommends libstdc++6 openssl libncurses6 locales ca-certificates curl \
-  && rm -rf /var/lib/apt/lists/*
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,target=/var/lib/apt,sharing=locked \
+    rm -f /etc/apt/apt.conf.d/docker-clean \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends libstdc++6 openssl libncurses6 locales ca-certificates curl
 
 # Set the locale
 RUN sed -i '/en_US.UTF-8/s/^# //g' /etc/locale.gen \
-  && locale-gen
+    && locale-gen
 
-ENV LANG=en_US.UTF-8
-ENV LANGUAGE=en_US:en
-ENV LC_ALL=en_US.UTF-8
+ENV LANG=en_US.UTF-8 \
+    LANGUAGE=en_US:en \
+    LC_ALL=en_US.UTF-8 \
+    MIX_ENV="prod"
 
 WORKDIR "/app"
 RUN chown nobody /app
 
-# set runner ENV
-ENV MIX_ENV="prod"
-
-# Only copy the final release from the build stage
+# Only copy the final release from the builder stage
 COPY --from=builder --chown=nobody:root /app/_build/${MIX_ENV}/rel/zachary_site ./
 
 USER nobody
-
-# If using an environment that doesn't automatically reap zombie processes, it is
-# advised to add an init process such as tini via `apt-get install`
-# above and adding an entrypoint. See https://github.com/krallin/tini for details
-# ENTRYPOINT ["/tini", "--"]
 
 EXPOSE 4000
 
