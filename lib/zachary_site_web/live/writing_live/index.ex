@@ -2,20 +2,21 @@ defmodule ZacharySiteWeb.WritingLive.Index do
   use ZacharySiteWeb, :live_view
 
   alias ZacharySite.Blog
+  alias ZacharySiteWeb.SEO
 
   @impl true
   def mount(_params, _session, socket) do
     {:ok,
      socket
-     |> assign(:page_title, "Writing")
+     |> assign(:page_title, SEO.page_title("Blog"))
      |> assign(
        :meta_description,
-       "Writeups for interesting issues I've come across and build logs from my projects."
+       "Technical writeups, self-hosting checklists, and build logs from Zachary Darland."
      )
      |> assign(:canonical_url, "https://zacharydarland.com/blog")
-     |> assign(:all_tags, Blog.all_tags())
      |> assign(:active_tag, "all")
      |> assign(:query, "")
+     |> assign(:suggested_tags, [])
      |> assign(:posts, Blog.all_posts())}
   end
 
@@ -28,12 +29,18 @@ defmodule ZacharySiteWeb.WritingLive.Index do
      socket
      |> assign(:active_tag, tag)
      |> assign(:query, query)
+     |> assign(:suggested_tags, Blog.suggest_tags(query, tag))
      |> assign(:posts, Blog.search_posts(tag, query))}
   end
 
   @impl true
   def handle_event("filter_tag", %{"tag" => tag}, socket) do
-    {:noreply, push_patch(socket, to: build_path(tag, socket.assigns.query))}
+    next_query = if tag != "all", do: "", else: socket.assigns.query
+    {:noreply, push_patch(socket, to: build_path(tag, next_query))}
+  end
+
+  def handle_event("clear_tag", _params, socket) do
+    {:noreply, push_patch(socket, to: build_path("all", socket.assigns.query))}
   end
 
   def handle_event("search", %{"q" => query}, socket) do
@@ -51,52 +58,60 @@ defmodule ZacharySiteWeb.WritingLive.Index do
     <Layouts.app flash={@flash} current_path="/blog">
       <section class="space-y-4">
         <div class="space-y-2">
-          <h1 class="site-heading text-2xl sm:text-3xl font-bold tracking-tight">
-            Field Notes &amp; Tutorials
+          <h1 class="site-heading text-3xl sm:text-4xl font-semibold tracking-tight">
+            Blog
           </h1>
           <p class="site-muted text-sm sm:text-base max-w-2xl">
-            Writeups for interesting issues I've come across and build logs from my projects
+            Writeups for technical problems I have worked through and build notes from my projects.
           </p>
         </div>
 
-        <form id="blog-search-form" phx-change="search" phx-submit="search" class="max-w-md">
-          <input
-            type="search"
-            name="q"
-            value={@query}
-            phx-debounce="150"
-            placeholder="Search posts (e.g. RustDesk, Pixel 8, Linux)..."
-            aria-label="Search posts"
-            class="site-input w-full px-3 py-2 text-sm"
-          />
-        </form>
+        <div class="space-y-2.5 max-w-md">
+          <form id="blog-search-form" phx-change="search" phx-submit="search">
+            <input
+              type="search"
+              name="q"
+              value={@query}
+              phx-debounce="150"
+              placeholder="Search posts or tags (e.g. RustDesk, Pixel 8, #android)..."
+              aria-label="Search posts"
+              class="site-input w-full px-3.5 py-2 text-sm"
+            />
+          </form>
 
-        <div class="flex flex-wrap gap-2">
-          <button
-            type="button"
-            phx-click="filter_tag"
-            phx-value-tag="all"
-            class={[
-              "cursor-pointer px-2.5 py-1 font-mono text-xs transition-colors",
-              @active_tag == "all" && "site-pill-active",
-              @active_tag != "all" && "site-pill"
-            ]}
+          <div
+            :if={@active_tag != "all"}
+            class="flex flex-wrap items-center gap-2 text-xs font-mono"
           >
-            all
-          </button>
-          <button
-            :for={tag <- @all_tags}
-            type="button"
-            phx-click="filter_tag"
-            phx-value-tag={tag}
-            class={[
-              "cursor-pointer px-2.5 py-1 font-mono text-xs transition-colors",
-              @active_tag == tag && "site-pill-active",
-              @active_tag != tag && "site-pill"
-            ]}
+            <span class="site-subtle">Tag:</span>
+            <button
+              type="button"
+              phx-click="clear_tag"
+              aria-label={"Remove tag filter ##{@active_tag}"}
+              class="site-pill-active cursor-pointer inline-flex items-center gap-1.5 px-2.5 py-0.5"
+            >
+              <span>#{@active_tag}</span>
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+
+          <div
+            :if={@suggested_tags != []}
+            id="tag-suggestions"
+            aria-label="Matching tags"
+            class="flex flex-wrap items-center gap-1.5 text-xs font-mono"
           >
-            #{tag}
-          </button>
+            <span class="site-subtle">Matching tags:</span>
+            <button
+              :for={tag <- @suggested_tags}
+              type="button"
+              phx-click="filter_tag"
+              phx-value-tag={tag}
+              class="site-pill cursor-pointer px-2 py-0.5"
+            >
+              #{tag}
+            </button>
+          </div>
         </div>
       </section>
 
@@ -105,7 +120,7 @@ defmodule ZacharySiteWeb.WritingLive.Index do
           :if={@posts == []}
           class="site-card-dashed site-subtle p-8 text-center text-sm"
         >
-          No posts matched your filter.
+          No posts matched your search.
         </div>
 
         <ul class="site-divider divide-y">
@@ -114,11 +129,15 @@ defmodule ZacharySiteWeb.WritingLive.Index do
               <time datetime={Date.to_iso8601(post.date)}>{Date.to_iso8601(post.date)}</time>
               <span>·</span>
               <span>{post.reading_time_min} min read</span>
-              <span :for={tag <- post.tags} class="site-tag px-1.5 py-0.5">
+              <.link
+                :for={tag <- post.tags}
+                patch={~p"/blog?#{%{tag: tag}}"}
+                class="site-tag px-1.5 py-0.5 hover:opacity-85"
+              >
                 #{tag}
-              </span>
+              </.link>
             </div>
-            <h2 class="site-heading mt-1.5 text-lg font-semibold">
+            <h2 class="site-heading mt-1.5 text-xl font-semibold">
               <.link
                 navigate={~p"/blog/#{post.id}"}
                 class="hover:underline underline-offset-4"

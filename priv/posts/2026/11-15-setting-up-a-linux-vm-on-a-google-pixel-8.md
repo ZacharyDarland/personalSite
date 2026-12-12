@@ -6,7 +6,7 @@
 }
 ---
 
-This will be a short story followed by a guide on how on what actually ended up working.
+This will be a short story followed by a guide on what actually ended up working.
 
 ## The steps I Took
 
@@ -48,9 +48,6 @@ I looked around for another solution and eventually settled on an app called pod
 
 The podroid documentation specified that there were two backends supported, qemu and avf. It was currently using qemu, which is pure software emulation. There are two adb commands provided to give the particular permissions needed. Since the device is already rooted, I just ran the commands as root inside termux. Podroid was able to use the avf backend and was then reasonably quick. I was able to install docker, n8n and any other service I required.
 
-The podroid documentation specified that there were two backends supported, qemu and avf. It was currently using qemu, which is pure software emulation. There are two adb commands provided to give the particular permissions needed. Since the device is already rooted, I just ran the commands as root inside termux. Podroid was able to use the avf backend and was then reasonably quick.
-
-
 ## Finished setup
 
 I now have a pixel 8 running an alpine vm which serves jellyfin over tailscale to my networked devices. I have a cloudflare tunnel on the same vm, to access the service on non networked devices over a url. I can use Arcane to manage additional services as I need.
@@ -75,7 +72,7 @@ The commands to grant permissions to podroid from a computer with the android de
 
 Plug the phone in and activate usb debugging from the phone. From the terminal run these commands:
 
-```
+```bash
 adb shell pm grant com.excp.podroid android.permission.MANAGE_VIRTUAL_MACHINE
 adb shell pm grant com.excp.podroid android.permission.USE_CUSTOM_VIRTUAL_MACHINE
 ```

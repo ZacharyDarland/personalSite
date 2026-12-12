@@ -1,14 +1,14 @@
 %{
   title: "Signing Up an App for Google Play and the Apple App Store: The Solo Dev Checklist",
   tags: ~w(projects android ios mobile),
-  description: "The real hoops of registering personal developer accounts on Google Play and the Apple App Store while preparing Restaurant Journal for launch—plus a practical pre-submission checklist.",
+  description: "The real hoops of registering personal developer accounts on Google Play and the Apple App Store while preparing Restaurant Journal for launch, plus a practical pre-submission checklist.",
   canonical_url: "https://zacharydarland.com/blog/signing-up-for-google-play-and-apple-app-store"
 }
 ---
 
 Getting [Restaurant Journal](/blog/building-a-restaurant-journal-android-app) to work on a phone turned out to be only half the job. Once nearby restaurant imports and dish notes started feeling solid, getting both the **Google Play Console** and the **Apple Developer Program** lined up to actually ship the app became a second project made entirely of identity checks, web and email plumbing, privacy disclosures, and waiting clocks.
 
-Even for a private, local-first dining journal with zero ads and zero tracking SDKs, signing up as a solo developer using **Personal / Individual** accounts on both stores comes with real hoops you have to clear before anyone else can install your build. Here is what the setup actually demands—and the checklist I wish I had on day one.
+Even for a private, local-first dining journal with zero ads and zero tracking SDKs, signing up as a solo developer using **Personal / Individual** accounts on both stores comes with real hoops you have to clear before anyone else can install your build. Here is what the setup actually demands, and the checklist I wish I had on day one.
 
 ## At a Glance: Google Play vs. Apple App Store
 
@@ -20,12 +20,12 @@ Even for a private, local-first dining journal with zero ads and zero tracking S
 | **Pre-launch testing gate** | Mandatory closed test with **12+ testers for 14 consecutive days** (accounts created after Nov 13, 2023) | TestFlight optional; you can submit straight to App Review |
 | **Biggest time sink** | Waiting on ID verification + running the 14-day closed test | App Review compliance, permission copy, and privacy labels |
 
-If you register as an **Organization** instead of Personal/Individual, your business name appears on the store and Google waives the 12-tester closed testing gate—but both stores require official business registration documents plus a **D-U-N-S number** from Dun & Bradstreet, which adds its own multi-day or multi-week verification delay.
+If you register as an **Organization** instead of Personal/Individual, your business name appears on the store and Google waives the 12-tester closed testing gate. The tradeoff is that both stores require official business registration documents plus a **D-U-N-S number** from Dun & Bradstreet, which adds its own multi-day or multi-week verification delay.
 
 ## Phase 1: Developer Accounts & Verification
 
 - **Choose Personal vs. Organization early:** Decide up front whether you want your legal name on the store listings (faster to start, no LLC or D-U-N-S number needed) or a business entity (hides your personal name and bypasses Google's closed testing rule, at the cost of D-U-N-S lookup and corporate paperwork).
-- **Google Play Console ($25 one-time):** Turn on two-factor authentication on your Google account, pay the $25 fee, upload a valid government photo ID, and verify both your developer contact email and phone number. Do not wait until launch week—ID vetting can take several business days.
+- **Google Play Console ($25 one-time):** Turn on two-factor authentication on your Google account, pay the $25 fee, upload a valid government photo ID, and verify both your developer contact email and phone number. Do not wait until launch week, because ID vetting can take several business days.
 - **Apple Developer Program ($99/year):** Enable 2FA on your Apple Account on a trusted Apple device, enroll through the Apple Developer app, complete identity verification, and budget 24–48 hours (sometimes longer) for Apple to activate the account.
 
 ## Phase 2: Web & Email Plumbing
@@ -35,7 +35,7 @@ Both stores assume you already run basic web and email infrastructure before you
 - **Public Privacy Policy URL:** Required by both Google and Apple even when your journal data stays on-device in SQLite. Host a permanent, no-login page on your own domain (for example, `/privacy/your-app`) spelling out what stays local, which device permissions are requested, what hits external APIs (like Google Places lookups or optional OAuth sign-in), and how users delete their data.
 - **Dedicated Support Email:** Set up an address on your own domain (such as `support@yourdomain.com`) with proper SPF, DKIM, and DMARC records so your personal email does not end up scraped off public store listings.
 - **Live Support URL:** Apple requires a working Support URL on every App Store product page.
-- **Account & Data Deletion Path:** If your app offers optional login (like Sign in with Apple or Google Sign-In), Apple requires an in-app **Delete Account** action and Google Play asks for your deletion flow in Data Safety—even if users can use the app offline without signing in.
+- **Account & Data Deletion Path:** If your app offers optional login (like Sign in with Apple or Google Sign-In), Apple requires an in-app **Delete Account** action and Google Play asks for your deletion flow in Data Safety, even if users can use the app offline without signing in.
 
 ## Phase 3: Google Play's 12-Tester / 14-Day Closed Testing Gate
 

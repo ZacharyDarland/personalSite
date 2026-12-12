@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" data-theme-pref="system" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Server Error · Zachary Darland</title>
+    <link rel="icon" type="image/svg+xml" href={~p"/favicon.svg"} />
+    <script>
+      (() => {
+        const readCookie = (name) => {
+          const prefix = name + "=";
+          const match = document.cookie.split("; ").find((row) => row.startsWith(prefix));
+          return match ? decodeURIComponent(match.slice(prefix.length)) : null;
+        };
+        const raw = readCookie("zd_theme") || "system";
+        const pref = raw === "brutalist-metal" ? "heavy-metal" : raw === "packet-sniffer" ? "system" : raw;
+        const resolved = pref === "system" ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : pref;
+        document.documentElement.dataset.themePref = pref;
+        document.documentElement.dataset.theme = resolved;
+      })();
+    </script>
+    <link rel="stylesheet" href={~p"/assets/css/app.css"} />
+  </head>
+  <body class="min-h-screen antialiased flex items-center justify-center px-4 py-12">
+    <main class="site-card max-w-lg w-full p-8 space-y-5">
+      <p class="site-accent-text font-mono text-xs font-medium">500 · Server Error</p>
+      <h1 class="site-heading text-3xl font-semibold tracking-tight">
+        Something went wrong on this end.
+      </h1>
+      <p class="site-muted text-sm leading-relaxed">
+        An unexpected error interrupted this request. Try reloading in a moment, or jump back to the homepage.
+      </p>
+      <div class="flex flex-wrap items-center gap-3 pt-1">
+        <a href="/" class="site-btn-primary px-4 py-2 text-sm font-medium">
+          Back to Home &rarr;
+        </a>
+        <a href="/contact" class="site-btn-secondary px-4 py-2 text-sm font-medium">
+          Report an Issue
+        </a>
+      </div>
+    </main>
+  </body>
+</html>

@@ -3,6 +3,7 @@ defmodule ZacharySiteWeb.NowLive do
 
   alias ZacharySite.Blog
   alias ZacharySite.Projects
+  alias ZacharySiteWeb.SEO
 
   @impl true
   def mount(_params, _session, socket) do
@@ -16,7 +17,7 @@ defmodule ZacharySiteWeb.NowLive do
 
     {:ok,
      socket
-     |> assign(:page_title, "Now")
+     |> assign(:page_title, SEO.page_title("Now"))
      |> assign(
        :meta_description,
        "What Zachary Darland is currently building, studying, and running."
@@ -32,7 +33,7 @@ defmodule ZacharySiteWeb.NowLive do
     ~H"""
     <Layouts.app flash={@flash} current_path="/now">
       <section class="space-y-4">
-        <p id="now-last-updated" class="site-accent-text font-mono text-xs uppercase tracking-wider">
+        <p id="now-last-updated" class="site-accent-text font-mono text-xs">
           /now<%= if @last_updated do %>
             · Updated
             <time datetime={Date.to_iso8601(@last_updated)}>
@@ -40,7 +41,7 @@ defmodule ZacharySiteWeb.NowLive do
             </time>
           <% end %>
         </p>
-        <h1 class="site-heading text-2xl sm:text-3xl font-bold tracking-tight">
+        <h1 class="site-heading text-3xl sm:text-4xl font-semibold tracking-tight">
           What I am focused on right now
         </h1>
         <p class="site-text text-sm sm:text-base leading-relaxed max-w-2xl">
@@ -52,7 +53,7 @@ defmodule ZacharySiteWeb.NowLive do
       <section class="grid gap-4 sm:grid-cols-2">
         <div class="site-card p-5 space-y-3">
           <div class="flex items-baseline justify-between">
-            <h2 class="site-subtle font-mono text-xs uppercase tracking-wider">
+            <h2 class="site-heading text-base font-semibold">
               Software &amp; Apps
             </h2>
             <.link navigate={~p"/projects"} class="site-accent-text font-mono text-xs hover:underline">
@@ -64,22 +65,11 @@ defmodule ZacharySiteWeb.NowLive do
             <li :for={project <- @recent_projects} class="site-text text-sm leading-relaxed">
               <div class="flex flex-wrap items-baseline justify-between gap-2">
                 <.link
-                  :if={project.url && !project.external?}
-                  navigate={project.url}
+                  navigate={~p"/projects/#{project.slug}"}
                   class="site-heading font-semibold hover:underline underline-offset-4"
                 >
                   {project.name}
                 </.link>
-                <.link
-                  :if={project.url && project.external?}
-                  href={project.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="site-heading font-semibold hover:underline underline-offset-4"
-                >
-                  {project.name}
-                </.link>
-                <strong :if={!project.url} class="site-heading">{project.name}</strong>
                 <span class="site-subtle font-mono text-[11px]">{project.status_label}</span>
               </div>
               <p class="site-muted mt-0.5 text-xs">{project.summary}</p>
@@ -88,7 +78,7 @@ defmodule ZacharySiteWeb.NowLive do
         </div>
 
         <div class="site-card p-5 space-y-2">
-          <h2 class="site-subtle font-mono text-xs uppercase tracking-wider">
+          <h2 class="site-heading text-base font-semibold">
             Systems &amp; Study
           </h2>
           <p class="site-text text-sm leading-relaxed">
@@ -99,8 +89,8 @@ defmodule ZacharySiteWeb.NowLive do
 
         <div class="site-card p-5 space-y-3">
           <div class="flex items-baseline justify-between">
-            <h2 class="site-subtle font-mono text-xs uppercase tracking-wider">
-              Writing
+            <h2 class="site-heading text-base font-semibold">
+              Blog
             </h2>
             <.link navigate={~p"/blog"} class="site-accent-text font-mono text-xs hover:underline">
               All &rarr;
@@ -129,7 +119,7 @@ defmodule ZacharySiteWeb.NowLive do
         </div>
 
         <div class="site-card p-5 space-y-2">
-          <h2 class="site-subtle font-mono text-xs uppercase tracking-wider">
+          <h2 class="site-heading text-base font-semibold">
             Outside the Terminal
           </h2>
           <p class="site-text text-sm leading-relaxed">

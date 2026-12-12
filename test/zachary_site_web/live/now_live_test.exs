@@ -10,12 +10,13 @@ defmodule ZacharySiteWeb.NowLiveTest do
     conn: conn
   } do
     recent = Projects.recently_touched(2)
-    assert Enum.map(recent, & &1.slug) == ["effortless-time-clock", "restaurant-journal"]
+    assert Enum.map(recent, & &1.slug) == ["restaurant-journal", "effortless-time-clock"]
     latest_date = hd(Blog.all_posts()).date
 
     conn = get(conn, ~p"/now")
     body = html_response(conn, 200)
     assert body =~ ~s(rel="canonical" href="https://zacharydarland.com/now")
+    assert body =~ ">Now · Zachary Darland</title>"
 
     {:ok, view, html} = live(conn, ~p"/now")
 
@@ -28,8 +29,9 @@ defmodule ZacharySiteWeb.NowLiveTest do
     refute html =~ "Updated November 2026"
     assert html =~ "What I am focused on right now"
     assert html =~ "Effortless Time Clock"
-    assert html =~ ~s(href="/blog/effortless-time-clock-document-form-filling")
-    assert html =~ "Restaurant Journal (Working Title)"
+    assert html =~ ~s(href="/projects/effortless-time-clock")
+    assert html =~ "Restaurant Journal"
+    assert html =~ ~s(href="/projects/restaurant-journal")
 
     assert html =~
              "Signing Up an App for Google Play and the Apple App Store: The Solo Dev Checklist"

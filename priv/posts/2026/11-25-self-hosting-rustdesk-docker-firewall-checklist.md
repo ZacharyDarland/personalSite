@@ -2,12 +2,11 @@
   title: "Self-Hosting RustDesk With Docker Compose: The Port, Relay, and Key Checklist",
   tags: ~w(devops sysadmin self-hosting),
   description: "A short guide for running RustDesk on docker.",
-  canonical_url: "https://zacharydarland.com/blog/self-hosting-rustdesk-docker-firewall-checklist",
-  cross_post_target: "Company Blog"
+  canonical_url: "https://zacharydarland.com/blog/self-hosting-rustdesk-docker-firewall-checklist"
 }
 ---
 
-Self-hosting your own RustDesk server (`hbbs` + `hbbr`) takes ten minutes until one missing UDP port or a rotated key file makes half your endpoints silently fall back—or fail to connect altogether. I wrote this checklist down so future-me does not have to re-debug firewall rules and container mounts on the next VPS rebuild.
+Self-hosting your own RustDesk server (`hbbs` + `hbbr`) takes ten minutes until one missing UDP port or a rotated key file makes half your endpoints silently fall back, or fail to connect altogether. I wrote this checklist down so future-me does not have to re-debug firewall rules and container mounts on the next VPS rebuild.
 
 ## The Architecture in One Glance
 

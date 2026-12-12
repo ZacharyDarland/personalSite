@@ -2,12 +2,13 @@ defmodule ZacharySiteWeb.ToolsLive.DnsCheck do
   use ZacharySiteWeb, :live_view
 
   alias ZacharySite.Tools.DnsChecker
+  alias ZacharySiteWeb.SEO
 
   @impl true
   def mount(_params, _session, socket) do
     {:ok,
      socket
-     |> assign(:page_title, "DNS & Email Hygiene Checker")
+     |> assign(:page_title, SEO.page_title("DNS & Email Hygiene Checker"))
      |> assign(
        :meta_description,
        "Free zero-login MX, SPF, DMARC, and CAA checker built with Phoenix LiveView and Erlang :inet_res."
@@ -56,7 +57,7 @@ defmodule ZacharySiteWeb.ToolsLive.DnsCheck do
         >
           &larr; All Tools
         </.link>
-        <h1 class="site-heading text-2xl sm:text-3xl font-bold tracking-tight">
+        <h1 class="site-heading text-3xl sm:text-4xl font-semibold tracking-tight">
           DNS &amp; Email Hygiene Checker
         </h1>
         <p class="site-muted text-sm sm:text-base max-w-2xl">
@@ -95,10 +96,10 @@ defmodule ZacharySiteWeb.ToolsLive.DnsCheck do
           </button>
         </div>
 
-        <p :if={@error} class="text-sm font-medium text-red-500">{@error}</p>
+        <p :if={@error} role="alert" class="text-sm font-medium text-red-500">{@error}</p>
       </section>
 
-      <section :if={@report} class="space-y-4">
+      <section :if={@report} aria-live="polite" class="space-y-4">
         <div class="site-card flex flex-wrap items-center justify-between gap-2 p-4">
           <div>
             <p class="site-subtle font-mono text-xs">Inspected Domain</p>
@@ -117,7 +118,9 @@ defmodule ZacharySiteWeb.ToolsLive.DnsCheck do
               <.status_badge status={check.status} />
             </div>
 
-            <p class="site-text text-sm">{check.summary}</p>
+            <p class="site-text text-sm">
+              <.inline_code_text text={check.summary} />
+            </p>
 
             <div
               :if={check.records != []}
@@ -128,13 +131,43 @@ defmodule ZacharySiteWeb.ToolsLive.DnsCheck do
 
             <p class="site-muted text-xs leading-relaxed">
               <span class="site-heading font-semibold">Note:</span>
-              {check.hint}
+              <.inline_code_text text={check.hint} />
             </p>
           </article>
         </div>
       </section>
     </Layouts.app>
     """
+  end
+
+  attr :text, :string, required: true
+
+  defp inline_code_text(assigns) do
+    segments = parse_inline_code(assigns.text)
+    assigns = assign(assigns, :segments, segments)
+
+    ~H"""
+    <%= for segment <- @segments do %>
+      <%= case segment do %>
+        <% {:code, code} -> %>
+          <code class="site-tag px-1.5 py-0.5 font-mono text-[0.88em]">{code}</code>
+        <% {:text, text} -> %>
+          {text}
+      <% end %>
+    <% end %>
+    """
+  end
+
+  defp parse_inline_code(text) when is_binary(text) do
+    ~r/`([^`]+)`/
+    |> Regex.split(text, include_captures: true, trim: true)
+    |> Enum.map(fn part ->
+      if String.starts_with?(part, "`") and String.ends_with?(part, "`") and byte_size(part) >= 2 do
+        {:code, String.slice(part, 1..-2//1)}
+      else
+        {:text, part}
+      end
+    end)
   end
 
   attr :status, :atom, required: true

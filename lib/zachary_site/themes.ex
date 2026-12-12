@@ -43,7 +43,7 @@ defmodule ZacharySite.Themes do
       id: "corgi",
       name: "Corgi Time",
       group: "Themes",
-      swatches: ["#FFF7EB", "#D97706", "#3B2314"]
+      swatches: ["#FFF7EB", "#B45309", "#3B2314"]
     },
     %{
       id: "crt-amber",
@@ -82,12 +82,6 @@ defmodule ZacharySite.Themes do
       swatches: ["#130926", "#F43F5E", "#22D3EE"]
     },
     %{
-      id: "packet-sniffer",
-      name: "Packet Sniffer",
-      group: "Themes",
-      swatches: ["#070D0B", "#10B981", "#064E3B"]
-    },
-    %{
       id: "red-rock",
       name: "Red-Rock Dusk",
       group: "Themes",
@@ -114,6 +108,15 @@ defmodule ZacharySite.Themes do
   ]
 
   @valid_ids MapSet.new(@themes, & &1.id)
+
+  @scene_themes MapSet.new(~w(
+    crt-amber corgi heavy-metal forest monsoon volcano aquarium aurora orbital outrun red-rock
+  ))
+
+  def scene_themes, do: MapSet.to_list(@scene_themes)
+
+  def has_scene?(theme) when is_binary(theme), do: MapSet.member?(@scene_themes, theme)
+  def has_scene?(_), do: false
 
   def all, do: @themes
 

@@ -12,7 +12,7 @@ defmodule ZacharySite.Blog do
     build: Post,
     from: Application.app_dir(:zachary_site, "priv/posts/**/*.md"),
     as: :posts,
-    highlighters: [:makeup_elixir, :makeup_html]
+    highlighters: [:makeup_elixir, :makeup_html, :makeup_json, :makeup_ts]
 
   @posts Enum.sort_by(@posts, & &1.date, {:desc, Date})
   @tags @posts |> Enum.flat_map(& &1.tags) |> Enum.uniq() |> Enum.sort()
@@ -34,8 +34,51 @@ defmodule ZacharySite.Blog do
     Enum.filter(@posts, &(tag in &1.tags))
   end
 
+  def posts_by_ids(ids) when is_list(ids) do
+    id_set = MapSet.new(ids)
+    Enum.filter(@posts, &MapSet.member?(id_set, &1.id))
+  end
+
+  def adjacent_posts(id) when is_binary(id) do
+    case Enum.find_index(@posts, &(&1.id == id)) do
+      nil ->
+        %{newer: nil, older: nil}
+
+      idx ->
+        newer = if idx > 0, do: Enum.at(@posts, idx - 1), else: nil
+        older = Enum.at(@posts, idx + 1)
+        %{newer: newer, older: older}
+    end
+  end
+
+  def suggest_tags(query, active_tag \\ "all", limit \\ 6) do
+    normalized =
+      query
+      |> to_string()
+      |> String.trim()
+      |> String.trim_leading("#")
+      |> String.downcase()
+
+    if normalized == "" do
+      []
+    else
+      @tags
+      |> Enum.reject(&(&1 == active_tag))
+      |> Enum.filter(&String.contains?(String.downcase(&1), normalized))
+      |> Enum.sort_by(fn tag ->
+        {not String.starts_with?(String.downcase(tag), normalized), tag}
+      end)
+      |> Enum.take(limit)
+    end
+  end
+
   def search_posts(tag \\ nil, query \\ "") do
-    normalized_query = query |> to_string() |> String.trim() |> String.downcase()
+    normalized_query =
+      query
+      |> to_string()
+      |> String.trim()
+      |> String.trim_leading("#")
+      |> String.downcase()
 
     @posts
     |> filter_by_tag(tag)

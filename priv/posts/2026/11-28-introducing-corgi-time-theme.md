@@ -1,7 +1,7 @@
 %{
   title: "Corgi Time: An Interactive Dog Park Theme for the Site",
   tags: ~w(site design javascript),
-  description: "Try out the new Corgi Time theme in the header—complete with Princess, Willow, and Pepita roaming the page, playing keep-away, chasing a sneaky rabbit, and running for treats.",
+  description: "Try out the Corgi Time theme in the header, featuring Princess, Willow, and Pepita roaming the page, playing keep-away, chasing a sneaky rabbit, and running for treats.",
   canonical_url: "https://zacharydarland.com/blog/introducing-corgi-time-theme"
 }
 ---
@@ -18,12 +18,12 @@ If you open the **Theme** menu in the top-right header, you'll find a new option
 
 - **Click-anywhere treats:** Click any open spot in the background to toss a treat and watch them race over for it.
 - **Games & toys:** They play tag, chase your cursor, pop up speech bubbles, and play keep-away with a bouncing tennis ball and a gliding frisbee.
-- **The uncatchable rabbit:** Every so often a sneaky rabbit darts across the yard and sets off a full pack chase—while staying just fast enough to escape.
+- **The uncatchable rabbit:** Every so often a sneaky rabbit darts across the yard and sets off a full pack chase, staying just fast enough to escape.
 - **Yard routine:** There's a cozy dog bed with per-dog nap rules, a shared water dish with turn-taking, and three-bowl mealtime feasts (steak, chicken, fish, or ham).
 
 ## How It's Built
 
-The whole thing runs client-side using SVG artwork, CSS, and a lightweight `requestAnimationFrame` simulation (`corgi_park.js`). It only activates when **Corgi Time** is selected, so the rest of the site stays minimal and fast.
+The whole thing runs client-side using SVG artwork, CSS, and a lightweight `requestAnimationFrame` simulation (`corgi_park.js`). Both the SVG scene and the JS module are loaded on demand only when **Corgi Time** is selected, so the rest of the site pays zero HTML or JavaScript overhead.
 
 Open the **Theme** picker in the header, switch to **Corgi Time**, and click anywhere in the background to toss them a treat.
 

@@ -1,10 +1,12 @@
 defmodule ZacharySiteWeb.NewsletterBox do
   @moduledoc """
-  Shared Field Notes newsletter signup LiveComponent backed by Postgres.
+  Shared email newsletter signup LiveComponent backed by Postgres with honeypot protection.
   """
   use ZacharySiteWeb, :live_component
 
   alias ZacharySite.Newsletter
+
+  @confirm_message "You're subscribed. Look out for updates about once per month or when there's something big worth sharing."
 
   @impl true
   def update(assigns, socket) do
@@ -23,18 +25,16 @@ defmodule ZacharySiteWeb.NewsletterBox do
     <section
       id={@id}
       class="site-card p-6"
-      aria-label="Field Notes Newsletter"
+      aria-label="Email Newsletter"
     >
       <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div class="space-y-1">
-          <p class="site-accent-text font-mono text-xs uppercase tracking-wider">
-            Newsletter · Field Notes
-          </p>
-          <h2 class="site-heading text-base font-semibold">
-            Hear more from me
+        <div class="space-y-1 max-w-md">
+          <h2 class="site-heading text-lg font-semibold">
+            Follow along by email
           </h2>
-          <p class="site-muted text-sm">
-            Thoughts, status updates and tech tutorials
+          <p class="site-muted text-sm leading-relaxed">
+            Build logs, self-hosting notes, and lessons from shipping small software. No fluff,
+            unsubscribe anytime.
           </p>
         </div>
 
@@ -45,6 +45,15 @@ defmodule ZacharySiteWeb.NewsletterBox do
           phx-submit="subscribe"
           class="flex w-full sm:w-auto flex-col sm:flex-row gap-2"
         >
+          <div class="hidden" aria-hidden="true">
+            <input
+              type="text"
+              name="subscriber[website]"
+              value=""
+              tabindex="-1"
+              autocomplete="off"
+            />
+          </div>
           <input
             type="email"
             name={@form[:email].name}
@@ -65,6 +74,8 @@ defmodule ZacharySiteWeb.NewsletterBox do
 
       <p
         :if={@message}
+        role={if @status == :error, do: "alert", else: "status"}
+        aria-live="polite"
         class={[
           "mt-3 text-xs font-medium",
           @status == :ok && "site-accent-text",
@@ -78,28 +89,39 @@ defmodule ZacharySiteWeb.NewsletterBox do
   end
 
   @impl true
-  def handle_event("subscribe", %{"subscriber" => %{"email" => email}}, socket) do
-    case Newsletter.subscribe(email, socket.assigns.source) do
-      {:ok, :already_subscribed} ->
-        {:noreply,
-         socket
-         |> assign(:status, :ok)
-         |> assign(:message, "You are already on the Field Notes list.")
-         |> assign(:form, to_form(Newsletter.change_subscriber(), as: :subscriber))}
+  def handle_event("subscribe", %{"subscriber" => params}, socket) do
+    honeypot = params |> Map.get("website", "") |> to_string() |> String.trim()
+    email = Map.get(params, "email", "")
 
-      {:ok, _subscriber} ->
-        {:noreply,
-         socket
-         |> assign(:status, :ok)
-         |> assign(:message, "Subscribed. Talk to you in next month's Field Notes.")
-         |> assign(:form, to_form(Newsletter.change_subscriber(), as: :subscriber))}
+    if honeypot != "" do
+      {:noreply,
+       socket
+       |> assign(:status, :ok)
+       |> assign(:message, @confirm_message)
+       |> assign(:form, to_form(Newsletter.change_subscriber(), as: :subscriber))}
+    else
+      case Newsletter.subscribe(email, socket.assigns.source) do
+        {:ok, :already_subscribed} ->
+          {:noreply,
+           socket
+           |> assign(:status, :ok)
+           |> assign(:message, "You are already on the list.")
+           |> assign(:form, to_form(Newsletter.change_subscriber(), as: :subscriber))}
 
-      {:error, changeset} ->
-        {:noreply,
-         socket
-         |> assign(:status, :error)
-         |> assign(:message, "Please enter a valid email address.")
-         |> assign(:form, to_form(changeset, as: :subscriber))}
+        {:ok, _subscriber} ->
+          {:noreply,
+           socket
+           |> assign(:status, :ok)
+           |> assign(:message, @confirm_message)
+           |> assign(:form, to_form(Newsletter.change_subscriber(), as: :subscriber))}
+
+        {:error, changeset} ->
+          {:noreply,
+           socket
+           |> assign(:status, :error)
+           |> assign(:message, "Please enter a valid email address.")
+           |> assign(:form, to_form(changeset, as: :subscriber))}
+      end
     end
   end
 end

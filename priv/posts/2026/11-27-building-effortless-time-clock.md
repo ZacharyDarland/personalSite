@@ -1,27 +1,31 @@
 %{
   title: "Building Effortless Time Clock: Simple Time Tracking and Onboarding",
-  tags: ~w(projects product saas),
-  description: "Early notes on effortlesstimeclock.com, an in-progress online tool for managing employees, tracking their time, and handling onboarding paperwork.",
+  tags: ~w(projects product saas elixir phoenix),
+  description: "Architecture notes on effortlesstimeclock.com, a flat-rate Phoenix LiveView tool for employee time tracking, timesheets, and onboarding paperwork.",
   canonical_url: "https://zacharydarland.com/blog/building-effortless-time-clock"
 }
 ---
 
-I'm setting my sights on a new project: [Effortless Time Clock](https://effortlesstimeclock.com). It's a simple SAAS tool that businesses can use for managing employees, tracking their time, and handling onboarding paperwork without the cost or complication of bloated and expensive HR software. The cost is fixed at the business level. $25 per month per organization. 
+I'm building [Effortless Time Clock](https://effortlesstimeclock.com), a small-business time tracking and onboarding app priced at a flat **$25 per month per organization** with unlimited employees.
 
-## Why I'm Building It
+A lot of small teams end up bouncing between spreadsheets, paper packets, and bloated HR platforms that charge per seat and take days to configure. I've seen too many organizations either avoid software completely or pay for an entire suite that goes unused. The goal here is straightforward: punch tracking, payroll-ready timesheets, and new-hire paperwork in one fast workspace without per-employee upsells.
 
-Small teams often end up bouncing between spreadsheets, paper forms, and oversized HR platforms that take too long to configure when all they really need are the day-to-day essentials done cleanly. I've seen too many organizations either avoid the complication completely or have some entire software suite go unused. I'm building Effortless Time Clock to keep those core workflows straightforward and easy to use.
+![Effortless Time Clock landing page and weekly hours overview](/images/etc-home.webp)
 
-## What It's Focusing On
+## Why Phoenix LiveView + PostgreSQL
 
-- **Employee Management:** Keeping an organized employee roster and core details in one place.
-- **Time Tracking:** Simple, reliable clock-ins, clock-outs, and hour tracking without cluttered menus.
-- **Onboarding Paperwork:** Collecting and organizing new-hire paperwork online from day one instead of chasing paper packets and email attachments.
+Like this site, Effortless Time Clock runs on **Elixir, Phoenix LiveView 1.2, PostgreSQL 17, and Tailwind CSS v4** with no Node.js or npm toolchain in the build. That keeps deployments simple (one Docker image built from `debian:bookworm-slim`) while giving the manager dashboard real-time updates out of the box.
 
-## Keeping It Simple
+When someone clocks in on a shop-floor tablet, the kiosk broadcasts over Phoenix PubSub and the manager's "Who's Working Right Now" board updates immediately without polling.
 
-The goal is to keep the interface focused and easy to pick up for both managers and employees, without unnecessary bloat getting in the way of getting work done.
+![Effortless Time Clock interactive shop floor kiosk and live manager dashboard](/images/etc-demo.webp)
 
-## What's Next
+## What's Working So Far
 
-[effortlesstimeclock.com](https://effortlesstimeclock.com) is actively in development and not live yet. I will share progress updates and build notes here on the blog as it gets closer to launch.
+- **Shop-floor kiosk (`/o/:slug/clock`):** Dedicated per-organization kiosk URL supporting multi-location selection, break tracking, shift notes, and optional or required Bcrypt-hashed employee PINs (plus forced PIN changes on first punch and per-IP/per-code rate limiting).
+- **Bulk roster imports without external binaries:** Managers can upload either CSV (RFC-4180) or XLSX spreadsheets to populate a roster. The parser is written in pure Elixir using Erlang's `:zip` module rather than calling out to external tools or `:xmerl`.
+- **Timesheets, locking, and payroll export:** Open-shift warnings, approaching-overtime flags, audited manual edits (with required edit reasons), pay-period locking, and summary/detail CSV exports with spreadsheet formula-injection escaping.
+- **Passkeys alongside passwords:** Account login supports WebAuthn passkeys via a small in-repo CBOR/WebAuthn implementation rather than pulling in heavy auth frameworks.
+- **Interactive sandbox (`/demo`):** Anyone can punch sample employees in and out on the live demo kiosk and watch timesheets and overtime math update without creating an account.
+
+Next up is finishing the end-to-end onboarding document pipeline so managers can upload existing PDFs and have new hires fill and sign them straight in the browser.

@@ -16,17 +16,20 @@ defmodule ZacharySiteWeb.Router do
 
     live "/", HomeLive, :index
     live "/projects", ProjectsLive, :index
+    live "/projects/:slug", ProjectsLive.Show, :show
     live "/blog", WritingLive.Index, :index
     live "/blog/:id", WritingLive.Show, :show
     live "/tools", ToolsLive.Index, :index
     live "/tools/dns-check", ToolsLive.DnsCheck, :index
     live "/now", NowLive, :index
+    live "/contact", ContactLive, :index
+    live "/unsubscribe/:token", UnsubscribeLive, :show
     live "/sitemap", SitemapLive, :index
     live "/privacy/restaurant-journal", PrivacyLive.RestaurantJournal, :index
   end
 
   scope "/", ZacharySiteWeb do
-    get "/rss.xml", FeedController, :rss
+    get "/theme-scene/:id", ThemeSceneController, :show
     get "/sitemap.xml", FeedController, :sitemap
     get "/healthz", FeedController, :healthz
   end

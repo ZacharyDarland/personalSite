@@ -1,6 +1,7 @@
 defmodule ZacharySiteWeb.Layouts do
   @moduledoc """
-  Theme-aware application layouts with the header Theme picker.
+  Theme-aware application layouts with accessible navigation, skip link,
+  and the header Theme picker.
   """
   use ZacharySiteWeb, :html
 
@@ -19,6 +20,13 @@ defmodule ZacharySiteWeb.Layouts do
 
     ~H"""
     <div class="min-h-screen flex flex-col">
+      <a
+        href="#main-content"
+        class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 site-btn-primary px-3.5 py-2 text-xs font-medium shadow-md"
+      >
+        Skip to content
+      </a>
+
       <header class="site-header sticky top-0 z-30 backdrop-blur-sm">
         <div class="mx-auto flex max-w-3xl items-center justify-between gap-x-5 gap-y-1.5 px-4 py-4 max-sm:flex-wrap max-sm:py-2.5 sm:px-6">
           <.link
@@ -36,13 +44,13 @@ defmodule ZacharySiteWeb.Layouts do
             <.nav_link navigate={~p"/now"} label="Now" active={@current_path == "/now"} />
             <.nav_link
               navigate={~p"/blog"}
-              label="Writing"
+              label="Blog"
               active={String.starts_with?(@current_path, "/blog")}
             />
             <.nav_link
               navigate={~p"/projects"}
               label="Projects"
-              active={@current_path == "/projects"}
+              active={String.starts_with?(@current_path, "/projects")}
             />
             <.nav_link
               navigate={~p"/tools"}
@@ -57,8 +65,8 @@ defmodule ZacharySiteWeb.Layouts do
         </div>
       </header>
 
-      <main class="flex-1 min-w-0 px-4 py-10 sm:px-6 sm:py-12">
-        <div class="mx-auto max-w-3xl space-y-12">
+      <main id="main-content" class="flex-1 min-w-0 px-4 py-10 sm:px-6 sm:py-12">
+        <div class="site-main-shell mx-auto max-w-3xl space-y-12">
           {render_slot(@inner_block)}
         </div>
       </main>
@@ -90,13 +98,19 @@ defmodule ZacharySiteWeb.Layouts do
             >
               LinkedIn
             </a>
+            <.link navigate={~p"/contact"} class="hover:underline underline-offset-4">
+              Contact
+            </.link>
             <.link navigate={~p"/sitemap"} class="hover:underline underline-offset-4">
               Sitemap
             </.link>
           </div>
-          <p class="site-subtle">
-            Systems &amp; IT consulting available for small teams.
-          </p>
+          <.link
+            navigate={~p"/contact"}
+            class="site-subtle hover:underline underline-offset-4 transition-colors"
+          >
+            Systems &amp; IT consulting for small teams &rarr;
+          </.link>
         </div>
       </footer>
 
@@ -116,7 +130,6 @@ defmodule ZacharySiteWeb.Layouts do
       </summary>
 
       <div
-        role="menu"
         aria-label="Choose theme"
         class="theme-menu-panel absolute right-0 mt-2 w-60 max-w-[calc(100vw-2rem)] max-h-[75vh] overflow-y-auto p-2 z-50 space-y-2.5"
       >
@@ -136,7 +149,7 @@ defmodule ZacharySiteWeb.Layouts do
           <button
             :for={theme <- themes}
             type="button"
-            role="menuitem"
+            aria-pressed="false"
             data-theme-option={theme.id}
             onclick={"window.ZDTheme && window.ZDTheme.set('#{theme.id}')"}
             class="theme-option-btn w-full cursor-pointer rounded px-2 py-1.5 text-left flex items-center justify-between gap-2 transition-colors"
@@ -171,6 +184,7 @@ defmodule ZacharySiteWeb.Layouts do
     ~H"""
     <.link
       navigate={@navigate}
+      aria-current={@active && "page"}
       class={[
         "transition-colors",
         @active && "font-semibold site-accent-text",

@@ -2,6 +2,10 @@ defmodule ZacharySite.Newsletter do
   @moduledoc """
   Handles Field Notes newsletter signups persisted in Postgres.
   """
+  require Logger
+
+  alias ZacharySite.Mailer
+  alias ZacharySite.Newsletter.Emails
   alias ZacharySite.Newsletter.Subscriber
   alias ZacharySite.Repo
   import Ecto.Query
@@ -15,6 +19,7 @@ defmodule ZacharySite.Newsletter do
 
     case Repo.insert(changeset) do
       {:ok, subscriber} ->
+        deliver_welcome_email(subscriber)
         {:ok, subscriber}
 
       {:error, %Ecto.Changeset{errors: errors} = failed_changeset} ->
@@ -23,6 +28,48 @@ defmodule ZacharySite.Newsletter do
         else
           {:error, failed_changeset}
         end
+    end
+  end
+
+  @doc """
+  Looks up a subscriber by their one-click unsubscribe token without deleting.
+  """
+  def get_subscriber_by_token(token) when is_binary(token) do
+    trimmed = String.trim(token)
+    if trimmed == "", do: nil, else: Repo.get_by(Subscriber, unsubscribe_token: trimmed)
+  end
+
+  def get_subscriber_by_token(_), do: nil
+
+  @doc """
+  Unsubscribes a reader using their one-click unsubscribe token.
+  """
+  def unsubscribe_by_token(token) when is_binary(token) do
+    trimmed = String.trim(token)
+
+    if trimmed == "" do
+      {:error, :not_found}
+    else
+      case Repo.get_by(Subscriber, unsubscribe_token: trimmed) do
+        nil -> {:error, :not_found}
+        subscriber -> Repo.delete(subscriber)
+      end
+    end
+  end
+
+  def unsubscribe_by_token(_), do: {:error, :not_found}
+
+  defp deliver_welcome_email(subscriber) do
+    case subscriber |> Emails.welcome_email() |> Mailer.deliver() do
+      {:ok, _meta} ->
+        :ok
+
+      {:error, reason} ->
+        Logger.warning(
+          "Newsletter welcome email failed for #{subscriber.email}: #{inspect(reason)}"
+        )
+
+        :ok
     end
   end
 

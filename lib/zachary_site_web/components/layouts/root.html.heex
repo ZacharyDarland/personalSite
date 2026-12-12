@@ -1,30 +1,52 @@
 <!DOCTYPE html> <% theme_pref = assigns[:theme] || "system" %>
 <% initial_theme = if theme_pref in [nil, "system"], do: "light", else: theme_pref %>
+<% meta_title = assigns[:page_title] || "Zachary Darland" %>
+<% meta_desc =
+  assigns[:meta_description] ||
+    "Systems engineer and solo software builder. Practical Linux infrastructure, self-hosting notes, and small software projects." %>
+<% og_url = assigns[:canonical_url] || "https://zacharydarland.com/" %>
+<% og_type = assigns[:og_type] || "website" %>
+<% og_image = assigns[:og_image] || "https://zacharydarland.com/images/og-default.png" %>
 <html lang="en" data-theme-pref={theme_pref} data-theme={initial_theme}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="csrf-token" content={get_csrf_token()} />
-    <.live_title default="Zachary Darland" suffix=" · Zachary Darland" phx-no-format>
-      {assigns[:page_title]}
-    </.live_title>
+    <.live_title default="Zachary Darland">{assigns[:page_title]}</.live_title>
+    <meta name="description" content={meta_desc} />
+    <link :if={assigns[:canonical_url]} rel="canonical" href={assigns[:canonical_url]} />
+    <meta property="og:site_name" content="Zachary Darland" />
+    <meta property="og:type" content={og_type} />
+    <meta property="og:title" content={meta_title} />
+    <meta property="og:description" content={meta_desc} />
+    <meta property="og:url" content={og_url} />
+    <meta property="og:image" content={og_image} />
     <meta
-      name="description"
-      content={
-        assigns[:meta_description] ||
-          "Systems engineer & solo software builder. Practical DevOps, security, K-12 IT notes, and small software projects."
-      }
+      :if={assigns[:published_at]}
+      property="article:published_time"
+      content={assigns[:published_at]}
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:creator" content="@ZacharyDarland" />
+    <meta name="twitter:title" content={meta_title} />
+    <meta name="twitter:description" content={meta_desc} />
+    <meta name="twitter:image" content={og_image} />
+    <script :if={assigns[:json_ld]} type="application/ld+json">
+      <%= raw(@json_ld) %>
+    </script>
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href={~p"/fonts/newsreader-var.woff2"}
     />
     <link
-      :if={assigns[:canonical_url]}
-      rel="canonical"
-      href={assigns[:canonical_url]}
-    />
-    <link
-      rel="alternate"
-      type="application/rss+xml"
-      title="Zachary Darland — Field Notes"
-      href="/rss.xml"
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href={~p"/fonts/ibm-plex-sans-var.woff2"}
     />
     <link rel="icon" type="image/svg+xml" href={~p"/favicon.svg"} />
     <link rel="icon" href={~p"/favicon.ico"} sizes="any" />
@@ -37,7 +59,12 @@
         };
 
         const rawPref = readCookie("zd_theme") || document.documentElement.dataset.themePref || "system";
-        const pref = rawPref === "brutalist-metal" ? "heavy-metal" : rawPref;
+        const pref =
+          rawPref === "brutalist-metal"
+            ? "heavy-metal"
+            : rawPref === "packet-sniffer"
+              ? "system"
+              : rawPref;
         const resolved =
           pref === "system"
             ? window.matchMedia("(prefers-color-scheme: dark)").matches
@@ -50,11 +77,11 @@
       })();
     </script>
     <link phx-track-static rel="stylesheet" href={~p"/assets/css/app.css"} />
-    <script defer phx-track-static type="text/javascript" src={~p"/assets/js/app.js"}>
+    <script defer phx-track-static type="module" src={~p"/assets/js/app.js"}>
     </script>
   </head>
   <body class="min-h-screen antialiased relative overflow-x-clip">
-    <ZacharySiteWeb.ThemeScene.backdrop />
+    <ZacharySiteWeb.ThemeScene.backdrop theme={initial_theme} />
     <div class="relative z-10 min-h-screen flex flex-col min-w-0">
       {@inner_content}
     </div>

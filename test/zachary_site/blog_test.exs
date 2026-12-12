@@ -29,11 +29,12 @@ defmodule ZacharySite.BlogTest do
     assert sixth.date == ~D[2026-11-27]
     assert seventh.id == "self-hosting-rustdesk-docker-firewall-checklist"
     assert seventh.description == "A short guide for running RustDesk on docker."
+    assert seventh.cross_post_target == nil
     assert eighth.id == "setting-up-a-linux-vm-on-a-google-pixel-8"
     assert eighth.date == ~D[2026-11-15]
   end
 
-  test "returns expected tags and filters posts by tag and query" do
+  test "returns expected tags, suggests tags from queries, and filters posts" do
     tags = Blog.all_tags()
     assert "devops" in tags
     assert "sysadmin" in tags
@@ -42,20 +43,57 @@ defmodule ZacharySite.BlogTest do
     assert "ios" in tags
     assert "mobile" in tags
     assert "projects" in tags
-    assert "product" in tags
-    assert "saas" in tags
-    assert "site" in tags
-    assert "design" in tags
-    assert "javascript" in tags
+    assert "elixir" in tags
+    assert "typescript" in tags
+
+    assert Blog.suggest_tags("") == []
+    assert "android" in Blog.suggest_tags("and")
+    assert "android" in Blog.suggest_tags("#and")
+    refute "android" in Blog.suggest_tags("and", "android")
 
     assert length(Blog.get_posts_by_tag("devops")) == 1
     assert length(Blog.get_posts_by_tag("linux")) == 1
     assert length(Blog.get_posts_by_tag("projects")) == 5
     assert length(Blog.search_posts("all", "Pixel 8")) == 1
+    assert length(Blog.search_posts("all", "#linux")) == 1
     assert length(Blog.search_posts("all", "Effortless Time Clock")) == 2
     assert length(Blog.search_posts("all", "Corgi Time")) == 1
     assert length(Blog.search_posts("all", "Restaurant Journal")) == 3
     assert Blog.search_posts("devops", "Pixel 8") == []
+  end
+
+  test "computes adjacent newer and older posts" do
+    posts = Blog.all_posts()
+    first = hd(posts)
+    second = Enum.at(posts, 1)
+    last = List.last(posts)
+
+    assert %{newer: nil, older: ^second} = Blog.adjacent_posts(first.id)
+    assert %{newer: ^first, older: older} = Blog.adjacent_posts(second.id)
+    assert older.id == Enum.at(posts, 2).id
+    assert %{newer: newer, older: nil} = Blog.adjacent_posts(last.id)
+    assert newer.id == Enum.at(posts, length(posts) - 2).id
+  end
+
+  test "compiles heading anchors, language badges, syntax highlighting, and fixes editorial bugs" do
+    rustdesk = Blog.get_post_by_id!("self-hosting-rustdesk-docker-firewall-checklist")
+    assert rustdesk.body =~ ~s(class="heading-anchor")
+    assert rustdesk.body =~ ~s(data-lang="yaml")
+    assert rustdesk.body =~ ~s(data-lang="bash")
+    assert rustdesk.body =~ ~s(<span class="nt">services</span>)
+    assert rustdesk.body =~ ~s(<span class="nb">sudo</span>)
+
+    etc = Blog.get_post_by_id!("effortless-time-clock-document-form-filling")
+    assert etc.body =~ ~s(data-lang="elixir")
+    assert etc.body =~ "HKDF-SHA-256"
+
+    rj = Blog.get_post_by_id!("restaurant-journal-nearby-locations-working")
+    assert rj.body =~ ~s(data-lang="typescript")
+    assert rj.body =~ "detectRequestIdRef"
+
+    pixel = Blog.get_post_by_id!("setting-up-a-linux-vm-on-a-google-pixel-8")
+    matches = Regex.scan(~r/The podroid documentation specified/, pixel.body)
+    assert length(matches) == 1
   end
 
   test "raises NotFoundError with 404 status for unknown post id" do

@@ -1,17 +1,40 @@
 defmodule ZacharySite.NewsletterTest do
   use ZacharySite.DataCase, async: true
 
+  import Swoosh.TestAssertions
+
   alias ZacharySite.Newsletter
   alias ZacharySite.Newsletter.Subscriber
 
-  test "subscribes valid normalized email and handles duplicates gracefully" do
+  test "subscribes valid normalized email, generates token, sends welcome email, and handles duplicates" do
     assert {:ok, subscriber} = Newsletter.subscribe("  Zack@Example.COM ", "home")
     assert subscriber.email == "zack@example.com"
     assert subscriber.source == "home"
+
+    assert is_binary(subscriber.unsubscribe_token) and
+             byte_size(subscriber.unsubscribe_token) >= 16
+
     assert Newsletter.subscriber_count() == 1
+
+    assert_email_sent(
+      to: [{"", "zack@example.com"}],
+      subject: "You're on the list — Zachary Darland"
+    )
 
     assert {:ok, :already_subscribed} = Newsletter.subscribe("zack@example.com", "post:test")
     assert Newsletter.subscriber_count() == 1
+  end
+
+  test "unsubscribes subscriber cleanly via one-click token" do
+    assert {:ok, subscriber} = Newsletter.subscribe("reader@example.com", "home")
+    assert %Subscriber{} = Newsletter.get_subscriber_by_token(subscriber.unsubscribe_token)
+
+    assert {:ok, deleted} = Newsletter.unsubscribe_by_token(subscriber.unsubscribe_token)
+    assert deleted.id == subscriber.id
+    assert Newsletter.subscriber_count() == 0
+    assert Newsletter.get_subscriber_by_token(subscriber.unsubscribe_token) == nil
+    assert {:error, :not_found} = Newsletter.unsubscribe_by_token(subscriber.unsubscribe_token)
+    assert {:error, :not_found} = Newsletter.unsubscribe_by_token("")
   end
 
   test "rejects invalid email addresses" do
@@ -26,6 +49,7 @@ defmodule ZacharySite.NewsletterTest do
     Repo.insert!(%Subscriber{
       email: "later@example.com",
       source: "home",
+      unsubscribe_token: Subscriber.generate_token(),
       inserted_at: t2,
       updated_at: t2
     })
@@ -33,6 +57,7 @@ defmodule ZacharySite.NewsletterTest do
     Repo.insert!(%Subscriber{
       email: "earlier-a@example.com",
       source: "post:a",
+      unsubscribe_token: Subscriber.generate_token(),
       inserted_at: t1,
       updated_at: t1
     })
@@ -40,6 +65,7 @@ defmodule ZacharySite.NewsletterTest do
     Repo.insert!(%Subscriber{
       email: "earlier-b@example.com",
       source: "post:b",
+      unsubscribe_token: Subscriber.generate_token(),
       inserted_at: t1,
       updated_at: t1
     })

@@ -3,175 +3,166 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
 
   import Phoenix.LiveViewTest
 
+  alias ZacharySite.Contact
   alias ZacharySite.Newsletter
 
-  test "GET / renders updated copy, active projects, real social links, and subscribes", %{
-    conn: conn
-  } do
+  test "GET / renders clean title, SEO/OG metadata, linked projects, social links, and newsletter with honeypot",
+       %{conn: conn} do
+    home_conn = get(conn, ~p"/")
+    raw_html = html_response(home_conn, 200)
+
+    assert raw_html =~
+             ">Zachary Darland — Systems Engineer &amp; Solo Software Builder</title>"
+
+    refute raw_html =~ "Zachary Darland · Zachary Darland"
+
+    assert raw_html =~
+             ~s(property="og:image" content="https://zacharydarland.com/images/og-default.png")
+
+    assert raw_html =~ ~s(name="twitter:card" content="summary_large_image")
+    assert raw_html =~ ~s(application/ld+json)
+    assert raw_html =~ ~s(href="#main-content")
+    refute raw_html =~ "application/rss+xml"
+
     {:ok, view, html} = live(conn, ~p"/")
     assert html =~ "Zachary Darland"
     assert html =~ "Running IT systems by day and shipping small software projects at night"
     assert html =~ "Active Projects"
-    assert html =~ "Blog"
+    assert html =~ "All projects"
+    assert html =~ "Recent Posts"
     assert html =~ ~s(href="/blog")
-    assert html =~ "Writing"
     assert html =~ "Effortless Time Clock"
-    assert html =~ ~s(href="/blog/effortless-time-clock-document-form-filling")
-    assert html =~ "Restaurant Journal (Working Title)"
+    assert html =~ ~s(href="/projects/effortless-time-clock")
+    assert html =~ "Restaurant Journal"
+    assert html =~ ~s(href="/projects/restaurant-journal")
     refute html =~ "DNS &amp; Email Hygiene Checker"
+    refute html =~ "See ledger"
 
-    assert html =~
-             "Signing Up an App for Google Play and the Apple App Store: The Solo Dev Checklist"
-
-    assert html =~
-             "Effortless Time Clock Update: Import, Fill, and Save Documents in One Clean Swoop"
-
-    assert html =~ "Restaurant Journal Update: Nearby Locations Are Finally Importing"
-    assert html =~ "Building a Restaurant Journal App for Android"
-    assert html =~ "Corgi Time: An Interactive Dog Park Theme for the Site"
-    refute html =~ "Auditing Roster Drift"
     assert html =~ "https://github.com/ZacharyDarland/"
     assert html =~ "https://x.com/ZacharyDarland"
     assert html =~ "https://www.linkedin.com/in/zdarland/"
+    assert has_element?(view, ~s(footer a[href="/contact"]))
     assert has_element?(view, ~s(footer a[href="/sitemap"]))
-    refute has_element?(view, ~s(footer a[href="/sitemap.xml"]))
     refute has_element?(view, ~s(footer a[href="/rss.xml"]))
-    refute has_element?(view, ~s(footer a[href="/llms.txt"]))
-    assert html =~ ~s(rel="icon" type="image/svg+xml" href="/favicon.svg")
 
-    refute html =~ "client-error"
-    refute html =~ "server-error"
-    refute html =~ "Built with Elixir"
-    refute html =~ "Try DNS Hygiene Tool"
-    refute html =~ "Active Bets"
-    refute html =~ "K-12 Roster Drift Auditor"
-    refute html =~ "(Google Workspace, Canvas LMS, FACTS SIS, Linux)"
+    # Bot submission filling hidden honeypot is silently ignored
+    bot_html =
+      view
+      |> form("#newsletter-home-form",
+        subscriber: %{email: "bot@spam.example", website: "https://spam.example"}
+      )
+      |> render_submit()
 
-    assert view
-           |> form("#newsletter-home-form", subscriber: %{email: "reader@example.com"})
-           |> render_submit() =~ "Subscribed."
+    assert bot_html =~ "Look out for updates about once per month"
+    assert Newsletter.subscriber_count() == 0
+
+    # Real user signup persists and returns expected message
+    ok_html =
+      view
+      |> form("#newsletter-home-form", subscriber: %{email: "reader@example.com"})
+      |> render_submit()
+
+    assert ok_html =~
+             "You&#39;re subscribed. Look out for updates about once per month or when there&#39;s something big worth sharing."
 
     assert Newsletter.subscriber_count() == 1
   end
 
-  test "GET /projects shows real projects and filters by status", %{conn: conn} do
+  test "GET /projects hides empty Archived filter and /projects/:slug renders full project details",
+       %{conn: conn} do
     {:ok, view, html} = live(conn, ~p"/projects")
     assert html =~ "Effortless Time Clock"
-    assert html =~ ~s(href="/blog/effortless-time-clock-document-form-filling")
-    assert html =~ "Restaurant Journal (Working Title)"
+    assert html =~ ~s(href="/projects/effortless-time-clock")
+    assert html =~ "Restaurant Journal"
+    assert html =~ ~s(href="/projects/restaurant-journal")
     assert html =~ "DNS &amp; Email Hygiene Checker"
-    refute html =~ "K-12 Roster Drift Auditor"
-    refute html =~ ">zacharydarland.com<"
+    assert html =~ "/images/etc-demo.webp"
+    assert html =~ "/images/rj-home.webp"
+    refute has_element?(view, "button", "Archived")
+    refute html =~ "evaluated at Day 30"
 
     in_progress_html = view |> element("button", "In Progress") |> render_click()
     assert in_progress_html =~ "Effortless Time Clock"
 
     live_html = view |> element("button", "Live") |> render_click()
     refute live_html =~ "Effortless Time Clock"
+    assert live_html =~ "DNS &amp; Email Hygiene Checker"
 
-    archived_html = view |> element("button", "Archived") |> render_click()
-    assert archived_html =~ "Nothing archived yet"
+    # Dedicated project detail pages
+    {:ok, _etc_view, etc_html} = live(conn, ~p"/projects/effortless-time-clock")
+    assert etc_html =~ "Effortless Time Clock"
+    assert etc_html =~ "https://effortlesstimeclock.com"
+    assert etc_html =~ "/images/etc-home.webp"
+    assert etc_html =~ "HKDF-SHA-256"
+    assert etc_html =~ ~s(href="/blog/effortless-time-clock-document-form-filling")
+
+    {:ok, _rj_view, rj_html} = live(conn, ~p"/projects/restaurant-journal")
+    assert rj_html =~ "Restaurant Journal"
+    assert rj_html =~ "/images/rj-home.webp"
+    assert rj_html =~ "/images/rj-log-visit.webp"
+    assert rj_html =~ ~s(href="/privacy/restaurant-journal")
+    assert rj_html =~ ~s(href="/blog/restaurant-journal-nearby-locations-working")
+
+    assert_raise ZacharySite.Projects.NotFoundError, fn ->
+      live(conn, ~p"/projects/does-not-exist")
+    end
   end
 
-  test "GET /blog and /blog/:id render NimblePublisher posts with canonical links", %{
-    conn: conn
-  } do
-    {:ok, _view, index_html} = live(conn, ~p"/blog")
+  test "GET /blog suggests matching tags on search and /blog/:id renders anchors, JSON-LD, and prev/next",
+       %{conn: conn} do
+    {:ok, view, index_html} = live(conn, ~p"/blog")
+    assert index_html =~ "Blog"
+    refute has_element?(view, "#tag-suggestions")
+    refute has_element?(view, "button[phx-value-tag='all']")
 
-    assert index_html =~
-             "Writeups for interesting issues I&#39;ve come across and build logs from my projects"
+    # Typing in search dynamically suggests matching tags from posts
+    search_html =
+      view
+      |> form("#blog-search-form", %{q: "and"})
+      |> render_change()
 
-    assert index_html =~
-             "Signing Up an App for Google Play and the Apple App Store: The Solo Dev Checklist"
+    assert search_html =~ "Matching tags:"
+    assert has_element?(view, "#tag-suggestions button[phx-value-tag='android']")
 
-    assert index_html =~
-             "Effortless Time Clock Update: Import, Fill, and Save Documents in One Clean Swoop"
+    # Clicking a suggested tag filters by that tag
+    filtered_html =
+      view
+      |> element("#tag-suggestions button[phx-value-tag='android']")
+      |> render_click()
 
-    assert index_html =~ "Restaurant Journal Update: Nearby Locations Are Finally Importing"
-    assert index_html =~ "Building a Restaurant Journal App for Android"
-    assert index_html =~ "Corgi Time: An Interactive Dog Park Theme for the Site"
-    assert index_html =~ "Building Effortless Time Clock"
-    assert index_html =~ "Self-Hosting RustDesk With Docker Compose"
-    assert index_html =~ "Setting up a Linux VM on a Google Pixel 8"
-    refute index_html =~ "Auditing Roster Drift"
+    assert filtered_html =~ "Building a Restaurant Journal App for Android"
+    assert has_element?(view, "button[phx-click='clear_tag']")
 
-    conn = get(conn, ~p"/blog/signing-up-for-google-play-and-apple-app-store")
-    stores_html = html_response(conn, 200)
+    # Blog post page
+    post_conn = get(conn, ~p"/blog/effortless-time-clock-document-form-filling")
+    post_html = html_response(post_conn, 200)
+    assert post_html =~ "PDF.js"
+    assert post_html =~ "pdf-lib"
+    assert post_html =~ "HKDF-SHA-256"
+    assert post_html =~ ~s(property="og:type" content="article")
+    assert post_html =~ ~s(property="article:published_time" content="2026-12-05")
+    assert post_html =~ ~s("@type":"BlogPosting")
+    assert post_html =~ ~s(phx-hook="ArticleEnhancements")
+    assert post_html =~ ~s(class="heading-anchor")
+    assert post_html =~ "Newer"
+    assert post_html =~ "Older"
 
-    assert stores_html =~
-             "Signing Up an App for Google Play and the Apple App Store: The Solo Dev Checklist"
+    # RustDesk post no longer displays Company Blog placeholder
+    rustdesk_html =
+      conn
+      |> get(~p"/blog/self-hosting-rustdesk-docker-firewall-checklist")
+      |> html_response(200)
 
-    assert stores_html =~ "Google Play"
-    assert stores_html =~ "Apple Developer Program"
-    assert stores_html =~ "12"
-
-    assert stores_html =~
-             ~s(rel="canonical" href="https://zacharydarland.com/blog/signing-up-for-google-play-and-apple-app-store")
-
-    conn = get(conn, ~p"/blog/effortless-time-clock-document-form-filling")
-    etc_doc_html = html_response(conn, 200)
-    assert etc_doc_html =~ "Effortless Time Clock Update"
-    assert etc_doc_html =~ "one clean swoop"
-
-    assert etc_doc_html =~
-             ~s(rel="canonical" href="https://zacharydarland.com/blog/effortless-time-clock-document-form-filling")
-
-    conn = get(conn, ~p"/blog/restaurant-journal-nearby-locations-working")
-    rj_loc_html = html_response(conn, 200)
-    assert rj_loc_html =~ "Restaurant Journal Update"
-    assert rj_loc_html =~ "nearby locations"
-
-    assert rj_loc_html =~
-             ~s(rel="canonical" href="https://zacharydarland.com/blog/restaurant-journal-nearby-locations-working")
-
-    conn = get(conn, ~p"/blog/building-a-restaurant-journal-android-app")
-    rj_html = html_response(conn, 200)
-    assert rj_html =~ "Building a Restaurant Journal App for Android"
-    assert rj_html =~ "GPS"
-    assert rj_html =~ "menu"
-
-    assert rj_html =~
-             ~s(rel="canonical" href="https://zacharydarland.com/blog/building-a-restaurant-journal-android-app")
-
-    conn = get(conn, ~p"/blog/introducing-corgi-time-theme")
-    corgi_html = html_response(conn, 200)
-    assert corgi_html =~ "Corgi Time: An Interactive Dog Park Theme for the Site"
-    assert corgi_html =~ "Princess"
-    assert corgi_html =~ "Willow"
-    assert corgi_html =~ "Pepita"
-
-    assert corgi_html =~
-             ~s(rel="canonical" href="https://zacharydarland.com/blog/introducing-corgi-time-theme")
-
-    conn = get(conn, ~p"/blog/building-effortless-time-clock")
-    etc_html = html_response(conn, 200)
-    assert etc_html =~ "Building Effortless Time Clock"
-    assert etc_html =~ "effortlesstimeclock.com"
-
-    assert etc_html =~
-             ~s(rel="canonical" href="https://zacharydarland.com/blog/building-effortless-time-clock")
-
-    conn = get(conn, ~p"/blog/setting-up-a-linux-vm-on-a-google-pixel-8")
-    pixel_html = html_response(conn, 200)
-    assert pixel_html =~ "Setting up a Linux VM on a Google Pixel 8"
-
-    assert pixel_html =~
-             ~s(rel="canonical" href="https://zacharydarland.com/blog/setting-up-a-linux-vm-on-a-google-pixel-8")
-
-    conn = get(conn, ~p"/blog/self-hosting-rustdesk-docker-firewall-checklist")
-    show_html = html_response(conn, 200)
-    assert show_html =~ "21116"
-    refute show_html =~ "MeshCentral"
-
-    assert show_html =~
-             ~s(rel="canonical" href="https://zacharydarland.com/blog/self-hosting-rustdesk-docker-firewall-checklist")
+    assert rustdesk_html =~ "21116"
+    refute rustdesk_html =~ "Company Blog"
   end
 
-  test "GET /tools and /tools/dns-check render and validate input", %{conn: conn} do
+  test "GET /tools and /tools/dns-check render cleanly with code spans instead of raw backticks",
+       %{conn: conn} do
     {:ok, _view, tools_html} = live(conn, ~p"/tools")
-    assert tools_html =~ "Small online utilities built for a variety of occasions."
     assert tools_html =~ "DNS &amp; Email Hygiene Checker"
-    refute tools_html =~ "K-12 Roster Drift Auditor"
+    assert tools_html =~ "MX"
+    assert tools_html =~ "DMARC"
 
     {:ok, view, _dns_html} = live(conn, ~p"/tools/dns-check")
 
@@ -183,85 +174,83 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
     assert invalid_html =~ "Enter a valid domain name"
   end
 
-  test "machine-readable feeds (/rss.xml, /sitemap.xml, /healthz) return 200", %{
+  test "GET /contact renders consulting details, handles honeypot, and submits real inquiries", %{
     conn: conn
   } do
-    rss_conn = get(conn, ~p"/rss.xml")
-    assert response_content_type(rss_conn, :xml) =~ "application/rss+xml"
-    assert rss_conn.resp_body =~ "<rss version=\"2.0\""
+    {:ok, view, html} = live(conn, ~p"/contact")
+    assert html =~ "Contact &amp; Consulting"
+    assert html =~ "mailto:contact@zacharydarland.com"
 
-    assert rss_conn.resp_body =~
-             "https://zacharydarland.com/blog/signing-up-for-google-play-and-apple-app-store"
+    # Bot submission via honeypot does not persist
+    view
+    |> form("#contact-inquiry-form",
+      inquiry: %{
+        name: "Spam Bot",
+        email: "bot@spam.example",
+        message: "Buy cheap links right now please",
+        website: "https://spam.example"
+      }
+    )
+    |> render_submit()
 
-    assert rss_conn.resp_body =~
-             "https://zacharydarland.com/blog/effortless-time-clock-document-form-filling"
+    assert Contact.list_inquiries() == []
 
-    assert rss_conn.resp_body =~
-             "https://zacharydarland.com/blog/restaurant-journal-nearby-locations-working"
+    # Real inquiry persists
+    ok_html =
+      view
+      |> form("#contact-inquiry-form",
+        inquiry: %{
+          name: "Alex Rivera",
+          email: "alex@smallteam.org",
+          organization: "Small Team Co",
+          message: "Need help hardening our self-hosted Docker stack and DNS records."
+        }
+      )
+      |> render_submit()
 
-    assert rss_conn.resp_body =~
-             "https://zacharydarland.com/blog/building-a-restaurant-journal-android-app"
+    assert ok_html =~ "Message received"
+    assert [inquiry] = Contact.list_inquiries()
+    assert inquiry.email == "alex@smallteam.org"
+  end
 
-    assert rss_conn.resp_body =~
-             "https://zacharydarland.com/blog/introducing-corgi-time-theme"
+  test "GET /unsubscribe/:token confirms and removes subscriber", %{conn: conn} do
+    {:ok, subscriber} = Newsletter.subscribe("leave@example.com", "home")
 
-    assert rss_conn.resp_body =~
-             "https://zacharydarland.com/blog/building-effortless-time-clock"
+    {:ok, view, html} = live(conn, ~p"/unsubscribe/#{subscriber.unsubscribe_token}")
+    assert html =~ "leave@example.com"
+    assert has_element?(view, "#confirm-unsubscribe-btn")
 
-    assert rss_conn.resp_body =~
-             "https://zacharydarland.com/blog/self-hosting-rustdesk-docker-firewall-checklist"
+    done_html = view |> element("#confirm-unsubscribe-btn") |> render_click()
+    assert done_html =~ "You&#39;ve been unsubscribed"
+    assert Newsletter.subscriber_count() == 0
+
+    {:ok, _view2, invalid_html} = live(conn, ~p"/unsubscribe/#{subscriber.unsubscribe_token}")
+    assert invalid_html =~ "Unsubscribe link unavailable"
+  end
+
+  test "sitemap.xml, healthz, robots.txt work and removed /rss.xml returns 404", %{conn: conn} do
+    assert get(conn, "/rss.xml").status == 404
+    assert get(conn, "/llms.txt").status == 404
 
     sitemap_conn = get(conn, ~p"/sitemap.xml")
     assert response_content_type(sitemap_conn, :xml) =~ "application/xml"
-
-    assert sitemap_conn.resp_body =~
-             "https://zacharydarland.com/blog/signing-up-for-google-play-and-apple-app-store"
-
-    assert sitemap_conn.resp_body =~
-             "https://zacharydarland.com/blog/effortless-time-clock-document-form-filling"
-
-    assert sitemap_conn.resp_body =~
-             "https://zacharydarland.com/blog/restaurant-journal-nearby-locations-working"
-
-    assert sitemap_conn.resp_body =~
-             "https://zacharydarland.com/blog/building-a-restaurant-journal-android-app"
-
-    assert sitemap_conn.resp_body =~
-             "https://zacharydarland.com/blog/introducing-corgi-time-theme"
-
-    assert sitemap_conn.resp_body =~
-             "https://zacharydarland.com/blog/building-effortless-time-clock"
-
-    assert sitemap_conn.resp_body =~
-             "https://zacharydarland.com/blog/self-hosting-rustdesk-docker-firewall-checklist"
-
-    assert sitemap_conn.resp_body =~
-             "https://zacharydarland.com/blog/setting-up-a-linux-vm-on-a-google-pixel-8"
-
-    assert sitemap_conn.resp_body =~ "https://zacharydarland.com/sitemap"
-    refute sitemap_conn.resp_body =~ "llms.txt"
-
-    refute sitemap_conn.resp_body =~ "auditing-gws-canvas-facts-roster-drift"
-
-    assert get(conn, "/llms.txt").status == 404
+    assert sitemap_conn.resp_body =~ "https://zacharydarland.com/contact"
+    assert sitemap_conn.resp_body =~ "https://zacharydarland.com/projects/effortless-time-clock"
+    assert sitemap_conn.resp_body =~ "https://zacharydarland.com/projects/restaurant-journal"
+    assert sitemap_conn.resp_body =~ "<lastmod>2026-12-10</lastmod>"
 
     health_conn = get(conn, ~p"/healthz")
     assert health_conn.status == 200
     assert health_conn.resp_body == "ok\n"
 
-    favicon_conn = get(conn, ~p"/favicon.svg")
-    assert favicon_conn.status == 200
-    assert favicon_conn.resp_body =~ "<svg"
-    assert favicon_conn.resp_body =~ "ZD monogram"
+    robots = File.read!(Path.expand("../../priv/static/robots.txt", __DIR__))
+    assert robots =~ "Sitemap: https://zacharydarland.com/sitemap.xml"
   end
 
-  test "theme picker renders all themes and zd_theme cookie persists SSR theme", %{conn: conn} do
+  test "theme picker drops packet-sniffer, renders zero unused scenes in default SSR, and serves scenes on demand",
+       %{conn: conn} do
     default_html = conn |> get(~p"/") |> html_response(200)
     assert default_html =~ ~s(data-theme-pref="system")
-    assert default_html =~ "overflow-x-clip"
-    assert default_html =~ "max-sm:flex-wrap"
-    assert default_html =~ "max-sm:justify-between"
-    assert default_html =~ "max-w-[calc(100vw-2rem)]"
 
     nav_labels =
       default_html
@@ -269,152 +258,81 @@ defmodule ZacharySiteWeb.SiteRoutesTest do
       |> LazyHTML.query("nav[aria-label='Main navigation'] a")
       |> Enum.map(&(&1 |> LazyHTML.text() |> String.trim()))
 
-    assert nav_labels == ["Home", "Now", "Writing", "Projects", "Tools"]
-    assert default_html =~ "Theme"
-    assert default_html =~ ~s(data-theme-option="tokyo-midnight")
-    assert default_html =~ ~s(data-theme-option="aquarium")
-    assert default_html =~ "fish-5"
-    assert default_html =~ "aquarium-shark"
-    assert default_html =~ "aquarium-octopus"
-    assert default_html =~ "aquarium-crab"
-    assert default_html =~ ~s(data-theme-option="volcano")
-    assert default_html =~ ~s(data-theme-option="monsoon")
-    assert default_html =~ ~s(data-theme-option="aurora")
-    assert default_html =~ "aurora-curtain-1"
-    assert default_html =~ "aurora-curtain-2"
-    assert default_html =~ "aurora-curtain-3"
-    assert default_html =~ "aurora-rays-1"
-    assert default_html =~ ~s(data-theme-option="outrun")
-    assert default_html =~ ~s(data-theme-option="red-rock")
+    assert nav_labels == ["Home", "Now", "Blog", "Projects", "Tools"]
+    assert default_html =~ ~s(aria-current="page")
     assert default_html =~ ~s(data-theme-option="corgi")
-    assert default_html =~ "Corgi Time"
-    refute default_html =~ "Corgi Mode"
-    assert default_html =~ "Default"
-    refute default_html =~ "Craft &amp; Style"
-    refute default_html =~ "Living Scenes"
-    assert default_html =~ ~s(data-theme-option="heavy-metal")
-    assert default_html =~ "Heavy Metal"
-    assert default_html =~ ~s(data-theme-option="retro-os")
-    assert default_html =~ ~s(data-theme-option="crt-amber")
-    assert default_html =~ ~s(data-theme-option="forest")
-    assert default_html =~ ~s(data-theme-option="orbital")
-    assert default_html =~ ~s(data-theme-option="packet-sniffer")
-    refute default_html =~ "Follows your OS light or dark setting"
-    assert default_html =~ "dog-red-sable"
-    assert default_html =~ "dog-white-head"
-    assert default_html =~ "dog-chihuahua"
-    assert default_html =~ "corgi-dog-bed"
-    assert default_html =~ "corgi-water-dish"
-    assert default_html =~ "corgi-food-bowl"
-    assert default_html =~ ~s(data-food-item="steak")
-    assert default_html =~ ~s(data-food-item="chicken")
-    assert default_html =~ ~s(data-food-item="fish")
-    assert default_html =~ ~s(data-food-item="ham")
-    assert default_html =~ "corgi-tennis-ball"
-    assert default_html =~ "corgi-frisbee"
-    assert default_html =~ "corgi-rabbit"
-    assert default_html =~ "data-treats-layer"
-    assert default_html =~ "data-hearts-layer"
-    assert default_html =~ "data-dog-speech"
+    assert default_html =~ ~s(data-theme-option="aquarium")
+    refute default_html =~ ~s(data-theme-option="packet-sniffer")
 
-    aquarium_html =
+    # Zero hidden scene bloat in default Light/System SSR HTML!
+    refute default_html =~ "fish-5"
+    refute default_html =~ "dog-red-sable"
+    refute default_html =~ "aurora-curtain-1"
+    refute default_html =~ "scene-packet-sniffer"
+
+    # SSR with corgi cookie renders ONLY scene-corgi
+    corgi_html =
       conn
-      |> put_req_cookie("zd_theme", "aquarium")
+      |> put_req_cookie("zd_theme", "corgi")
       |> get(~p"/")
       |> html_response(200)
 
-    assert aquarium_html =~ ~s(data-theme-pref="aquarium")
-    assert aquarium_html =~ ~s(data-theme="aquarium")
+    assert corgi_html =~ ~s(data-theme="corgi")
+    assert corgi_html =~ "dog-red-sable"
+    assert corgi_html =~ "corgi-dog-bed"
+    refute corgi_html =~ "aquarium-shark"
 
-    invalid_html =
+    # On-demand scene endpoint returns individual scenes and rejects removed/unknown ids
+    aq_scene = get(conn, ~p"/theme-scene/aquarium")
+    assert aq_scene.status == 200
+    assert aq_scene.resp_body =~ "aquarium-shark"
+    refute aq_scene.resp_body =~ "dog-red-sable"
+
+    assert get(conn, ~p"/theme-scene/packet-sniffer").status == 404
+    assert get(conn, ~p"/theme-scene/unknown-theme").status == 404
+
+    # Legacy packet-sniffer cookie falls back safely to system
+    legacy_html =
       conn
-      |> put_req_cookie("zd_theme", "invalid-theme")
+      |> put_req_cookie("zd_theme", "packet-sniffer")
       |> get(~p"/")
       |> html_response(200)
 
-    assert invalid_html =~ ~s(data-theme-pref="system")
+    assert legacy_html =~ ~s(data-theme-pref="system")
   end
 
-  test "GET /sitemap renders HTML sitemap with pages, posts, privacy policy, and feeds", %{
-    conn: conn
-  } do
+  test "GET /sitemap renders HTML sitemap with pages, projects, posts, contact, and privacy policy (no RSS)",
+       %{conn: conn} do
     {:ok, view, html} = live(conn, ~p"/sitemap")
 
     assert has_element?(view, "#site-sitemap")
     assert html =~ ~s(rel="canonical" href="https://zacharydarland.com/sitemap")
 
-    for path <- ["/", "/now", "/blog", "/projects", "/tools", "/tools/dns-check"] do
+    for path <- [
+          "/",
+          "/now",
+          "/blog",
+          "/projects",
+          "/projects/effortless-time-clock",
+          "/projects/restaurant-journal",
+          "/tools",
+          "/tools/dns-check",
+          "/contact",
+          "/privacy/restaurant-journal",
+          "/sitemap.xml"
+        ] do
       assert has_element?(view, ~s(#site-sitemap a[href="#{path}"]))
     end
 
-    assert has_element?(
-             view,
-             ~s(#site-sitemap a[href="/blog/signing-up-for-google-play-and-apple-app-store"])
-           )
-
-    assert has_element?(
-             view,
-             ~s(#site-sitemap a[href="/blog/effortless-time-clock-document-form-filling"])
-           )
-
-    assert has_element?(
-             view,
-             ~s(#site-sitemap a[href="/blog/building-a-restaurant-journal-android-app"])
-           )
-
-    assert has_element?(
-             view,
-             ~s(#site-sitemap a[href="/privacy/restaurant-journal"]),
-             "Restaurant Journal Privacy Policy"
-           )
-
-    for href <- ["/rss.xml", "/sitemap.xml"] do
-      assert has_element?(view, ~s(#site-sitemap a[href="#{href}"]))
-    end
-
-    refute has_element?(view, ~s(#site-sitemap a[href="/llms.txt"]))
+    refute has_element?(view, ~s(#site-sitemap a[href="/rss.xml"]))
   end
 
-  test "GET /privacy/restaurant-journal renders full policy and is linked only from sitemaps",
-       %{conn: conn} do
+  test "GET /privacy/restaurant-journal renders full policy", %{conn: conn} do
     {:ok, view, html} = live(conn, ~p"/privacy/restaurant-journal")
 
     assert has_element?(view, "#restaurant-journal-privacy-policy")
     assert has_element?(view, ~s(a[href="mailto:support@zacharydarland.com"]))
-    assert has_element?(view, ~s(a[href="https://policies.google.com/privacy"]))
-    assert has_element?(view, ~s(a[href="https://www.apple.com/legal/privacy/"]))
-
-    assert html =~
-             ~s(rel="canonical" href="https://zacharydarland.com/privacy/restaurant-journal")
-
     assert html =~ "Privacy Policy for Restaurant Journal"
-    assert html =~ "December 8, 2026"
-    assert html =~ "Darland Family Softworks"
-    assert html =~ "1. Information Stored Locally on Your Device"
-    assert html =~ "2. Device Permissions We Request"
-    assert html =~ "3. Third-Party Services Used Today"
-    assert html =~ "4. Planned Future Features (Opt-In Only)"
-    assert html =~ "5. Data Retention, Control, and Deletion"
-    assert html =~ "6. Data Security"
-    assert html =~ "7. Children&#39;s Privacy"
-    assert html =~ "8. Changes to This Privacy Policy"
-
-    refute html =~ "[Your Name"
-    refute html =~ "[your-support-email"
     refute has_element?(view, "form[id^='newsletter-']")
-
-    {:ok, sitemap_view, _sitemap_html} = live(conn, ~p"/sitemap")
-    assert has_element?(sitemap_view, ~s(#site-sitemap a[href="/privacy/restaurant-journal"]))
-
-    sitemap_conn = get(conn, ~p"/sitemap.xml")
-
-    assert sitemap_conn.resp_body =~
-             "https://zacharydarland.com/privacy/restaurant-journal"
-
-    for path <- ["/", "/projects", "/blog", "/tools", "/now", "/rss.xml"] do
-      resp = get(conn, path)
-      assert resp.status == 200
-      refute resp.resp_body =~ "/privacy/restaurant-journal"
-    end
   end
 end

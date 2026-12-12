@@ -3,17 +3,19 @@ defmodule ZacharySiteWeb.HomeLive do
 
   alias ZacharySite.Blog
   alias ZacharySite.Projects
+  alias ZacharySiteWeb.SEO
 
   @impl true
   def mount(_params, _session, socket) do
     {:ok,
      socket
-     |> assign(:page_title, nil)
+     |> assign(:page_title, SEO.page_title(:home))
      |> assign(
        :meta_description,
-       "Zachary Darland — systems engineer and solo software builder. Practical DevOps, security, K-12 IT notes, and small software projects."
+       "Zachary Darland is a systems engineer and solo software builder writing about Linux infrastructure, self-hosting, and small software projects."
      )
      |> assign(:canonical_url, "https://zacharydarland.com/")
+     |> assign(:json_ld, SEO.person_json_ld())
      |> assign(:featured_projects, Projects.featured_projects())
      |> assign(:recent_posts, Blog.recent_posts(5))}
   end
@@ -23,10 +25,10 @@ defmodule ZacharySiteWeb.HomeLive do
     ~H"""
     <Layouts.app flash={@flash} current_path="/">
       <section class="space-y-4">
-        <p class="site-accent-text font-mono text-xs uppercase tracking-wider">
+        <p class="site-accent-text text-sm font-medium">
           Systems Engineer &amp; Solo Software Builder
         </p>
-        <h1 class="site-heading text-3xl sm:text-4xl font-bold tracking-tight">
+        <h1 class="site-heading text-4xl sm:text-5xl font-semibold tracking-tight leading-[1.08]">
           Zachary Darland
         </h1>
         <p class="site-text max-w-2xl text-base leading-relaxed">
@@ -51,11 +53,11 @@ defmodule ZacharySiteWeb.HomeLive do
 
       <section class="space-y-4">
         <div class="site-divider flex items-baseline justify-between border-b pb-2">
-          <h2 class="site-subtle font-mono text-xs font-semibold uppercase tracking-wider">
+          <h2 class="site-heading text-xl font-semibold tracking-tight">
             Active Projects
           </h2>
           <.link navigate={~p"/projects"} class="site-accent-text text-xs font-medium hover:underline">
-            See ledger &rarr;
+            All projects &rarr;
           </.link>
         </div>
 
@@ -66,8 +68,8 @@ defmodule ZacharySiteWeb.HomeLive do
 
       <section class="space-y-4">
         <div class="site-divider flex items-baseline justify-between border-b pb-2">
-          <h2 class="site-subtle font-mono text-xs font-semibold uppercase tracking-wider">
-            Recent Field Notes
+          <h2 class="site-heading text-xl font-semibold tracking-tight">
+            Recent Posts
           </h2>
           <.link navigate={~p"/blog"} class="site-accent-text text-xs font-medium hover:underline">
             All posts &rarr;
@@ -101,60 +103,35 @@ defmodule ZacharySiteWeb.HomeLive do
 
   attr :project, :map, required: true
 
-  defp project_card(%{project: %{url: nil}} = assigns) do
-    ~H"""
-    <div class="site-card p-5">
-      <.project_card_inner project={@project} linked={false} />
-    </div>
-    """
-  end
-
-  defp project_card(%{project: %{external?: true}} = assigns) do
-    ~H"""
-    <.link
-      href={@project.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      class="site-card-interactive group block p-5"
-    >
-      <.project_card_inner project={@project} linked={true} />
-    </.link>
-    """
-  end
-
   defp project_card(assigns) do
     ~H"""
-    <.link navigate={@project.url} class="site-card-interactive group block p-5">
-      <.project_card_inner project={@project} linked={true} />
+    <.link
+      navigate={~p"/projects/#{@project.slug}"}
+      class="site-card-interactive group flex flex-col justify-between p-5"
+    >
+      <div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="site-subtle font-mono text-xs">{@project.kind}</span>
+          <span class={[
+            "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 font-mono text-[11px] font-medium",
+            @project.status == :live && "site-badge-live",
+            @project.status == :in_progress && "site-badge-progress"
+          ]}>
+            <span class="size-1.5 rounded-full bg-current" />
+            {@project.status_label}
+          </span>
+        </div>
+        <h3 class="site-heading mt-2.5 text-lg font-semibold group-hover:underline underline-offset-4">
+          {@project.name}
+        </h3>
+        <p class="site-muted mt-1.5 text-sm leading-relaxed">
+          {@project.summary}
+        </p>
+      </div>
+      <p class="site-accent-text mt-4 font-mono text-xs font-medium">
+        View project &rarr;
+      </p>
     </.link>
-    """
-  end
-
-  attr :project, :map, required: true
-  attr :linked, :boolean, required: true
-
-  defp project_card_inner(assigns) do
-    ~H"""
-    <div class="flex items-center justify-between gap-2">
-      <span class="site-subtle font-mono text-xs">{@project.kind}</span>
-      <span class={[
-        "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 font-mono text-[11px] font-medium",
-        @project.status == :live && "site-badge-live",
-        @project.status == :in_progress && "site-badge-progress"
-      ]}>
-        <span class="size-1.5 rounded-full bg-current" />
-        {@project.status_label}
-      </span>
-    </div>
-    <h3 class={[
-      "site-heading mt-2 text-base font-semibold",
-      @linked && "group-hover:underline underline-offset-4"
-    ]}>
-      {@project.name}
-    </h3>
-    <p class="site-muted mt-1.5 text-sm leading-relaxed">
-      {@project.summary}
-    </p>
     """
   end
 end

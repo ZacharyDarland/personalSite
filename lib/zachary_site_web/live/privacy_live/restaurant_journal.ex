@@ -4,11 +4,13 @@ defmodule ZacharySiteWeb.PrivacyLive.RestaurantJournal do
   """
   use ZacharySiteWeb, :live_view
 
+  alias ZacharySiteWeb.SEO
+
   @impl true
   def mount(_params, _session, socket) do
     {:ok,
      socket
-     |> assign(:page_title, "Privacy Policy — Restaurant Journal")
+     |> assign(:page_title, SEO.page_title("Privacy Policy — Restaurant Journal"))
      |> assign(
        :meta_description,
        "Privacy Policy for Restaurant Journal by Darland Family Softworks."

@@ -2,6 +2,7 @@ defmodule ZacharySite.Blog.Post do
   @moduledoc """
   Compiled blog post struct parsed by NimblePublisher from priv/posts/**/*.md.
   """
+  alias ZacharySite.Blog.CodeHighlighter
 
   @enforce_keys [
     :id,
@@ -38,14 +39,15 @@ defmodule ZacharySite.Blog.Post do
     canonical_url =
       Map.get(attrs, :canonical_url) || "https://zacharydarland.com/blog/#{id}"
 
-    reading_time_min = estimate_reading_time(body)
+    enhanced_body = CodeHighlighter.enhance_html(body)
+    reading_time_min = estimate_reading_time(enhanced_body)
 
     struct!(
       __MODULE__,
       attrs
       |> Map.put(:id, id)
       |> Map.put(:date, date)
-      |> Map.put(:body, body)
+      |> Map.put(:body, enhanced_body)
       |> Map.put(:canonical_url, canonical_url)
       |> Map.put(:reading_time_min, reading_time_min)
       |> Map.put_new(:cross_post_target, nil)
