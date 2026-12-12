@@ -6,6 +6,14 @@ defmodule ZacharySiteWeb.NowLive do
 
   @impl true
   def mount(_params, _session, socket) do
+    recent_posts = Blog.recent_posts(2)
+
+    last_updated =
+      case recent_posts do
+        [latest | _] -> latest.date
+        [] -> nil
+      end
+
     {:ok,
      socket
      |> assign(:page_title, "Now")
@@ -15,7 +23,8 @@ defmodule ZacharySiteWeb.NowLive do
      )
      |> assign(:canonical_url, "https://zacharydarland.com/now")
      |> assign(:recent_projects, Projects.recently_touched(2))
-     |> assign(:recent_posts, Blog.recent_posts(2))}
+     |> assign(:recent_posts, recent_posts)
+     |> assign(:last_updated, last_updated)}
   end
 
   @impl true
@@ -23,8 +32,13 @@ defmodule ZacharySiteWeb.NowLive do
     ~H"""
     <Layouts.app flash={@flash} current_path="/now">
       <section class="space-y-4">
-        <p class="site-accent-text font-mono text-xs uppercase tracking-wider">
-          /now · Updated November 2026
+        <p id="now-last-updated" class="site-accent-text font-mono text-xs uppercase tracking-wider">
+          /now<%= if @last_updated do %>
+            · Updated
+            <time datetime={Date.to_iso8601(@last_updated)}>
+              {format_updated_date(@last_updated)}
+            </time>
+          <% end %>
         </p>
         <h1 class="site-heading text-2xl sm:text-3xl font-bold tracking-tight">
           What I am focused on right now
@@ -125,5 +139,9 @@ defmodule ZacharySiteWeb.NowLive do
       </section>
     </Layouts.app>
     """
+  end
+
+  defp format_updated_date(%Date{} = date) do
+    Calendar.strftime(date, "%B %-d, %Y")
   end
 end

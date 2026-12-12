@@ -3,6 +3,7 @@ defmodule ZacharySiteWeb.NowLiveTest do
 
   import Phoenix.LiveViewTest
 
+  alias ZacharySite.Blog
   alias ZacharySite.Projects
 
   test "GET /now mounts LiveView and renders recent projects, blog posts, and personal card", %{
@@ -10,12 +11,21 @@ defmodule ZacharySiteWeb.NowLiveTest do
   } do
     recent = Projects.recently_touched(2)
     assert Enum.map(recent, & &1.slug) == ["effortless-time-clock", "restaurant-journal"]
+    latest_date = hd(Blog.all_posts()).date
 
     conn = get(conn, ~p"/now")
     body = html_response(conn, 200)
     assert body =~ ~s(rel="canonical" href="https://zacharydarland.com/now")
 
-    {:ok, _view, html} = live(conn, ~p"/now")
+    {:ok, view, html} = live(conn, ~p"/now")
+
+    assert has_element?(
+             view,
+             ~s(#now-last-updated time[datetime="#{Date.to_iso8601(latest_date)}"]),
+             Calendar.strftime(latest_date, "%B %-d, %Y")
+           )
+
+    refute html =~ "Updated November 2026"
     assert html =~ "What I am focused on right now"
     assert html =~ "Effortless Time Clock"
     assert html =~ ~s(href="/blog/effortless-time-clock-document-form-filling")
