@@ -162,6 +162,12 @@ defmodule ZacharySite.Projects do
     Enum.filter(@projects, & &1.featured)
   end
 
+  def in_progress_projects do
+    @projects
+    |> Enum.filter(&(&1.status == :in_progress))
+    |> Enum.sort_by(& &1.updated_at, {:desc, Date})
+  end
+
   def recently_touched(limit \\ 2) do
     @projects
     |> Enum.sort_by(& &1.updated_at, {:desc, Date})

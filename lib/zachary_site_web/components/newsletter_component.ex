@@ -24,12 +24,20 @@ defmodule ZacharySiteWeb.NewsletterBox do
     ~H"""
     <section
       id={@id}
-      class="site-card p-6"
+      class="bento-card bento-card-accent p-6 sm:p-8"
       aria-label="Email Newsletter"
     >
-      <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div class="space-y-1 max-w-md">
-          <h2 class="site-heading text-lg font-semibold">
+      <div
+        class="bento-dot-pattern bento-mask-radial pointer-events-none absolute inset-0 opacity-60"
+        aria-hidden="true"
+      />
+      <div class="relative z-10 flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+        <div class="space-y-2 max-w-xl">
+          <p class="site-accent-text inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider font-medium">
+            <span class="live-pulse-dot" aria-hidden="true" />
+            <span>Field Notes</span>
+          </p>
+          <h2 class="site-heading text-2xl font-semibold tracking-tight">
             Follow along by email
           </h2>
           <p class="site-muted text-sm leading-relaxed">
@@ -43,7 +51,7 @@ defmodule ZacharySiteWeb.NewsletterBox do
           id={"#{@id}-form"}
           phx-target={@myself}
           phx-submit="subscribe"
-          class="flex w-full sm:w-auto flex-col sm:flex-row gap-2"
+          class="flex w-full lg:w-auto flex-col sm:flex-row gap-2.5"
         >
           <div class="hidden" aria-hidden="true">
             <input
@@ -61,11 +69,11 @@ defmodule ZacharySiteWeb.NewsletterBox do
             required
             placeholder="you@domain.com"
             aria-label="Email address"
-            class="site-input w-full sm:w-64 px-3 py-2 text-sm"
+            class="site-input w-full sm:w-72 lg:w-80 px-3.5 py-2.5 text-sm"
           />
           <button
             type="submit"
-            class="site-btn-primary cursor-pointer px-4 py-2 text-sm font-medium whitespace-nowrap"
+            class="site-btn-primary cursor-pointer px-5 py-2.5 text-sm font-medium whitespace-nowrap"
           >
             Subscribe
           </button>
@@ -77,7 +85,7 @@ defmodule ZacharySiteWeb.NewsletterBox do
         role={if @status == :error, do: "alert", else: "status"}
         aria-live="polite"
         class={[
-          "mt-3 text-xs font-medium",
+          "relative z-10 mt-4 text-xs font-medium",
           @status == :ok && "site-accent-text",
           @status == :error && "text-red-500"
         ]}

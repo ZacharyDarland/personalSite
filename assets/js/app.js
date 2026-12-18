@@ -5,8 +5,27 @@ import {Socket} from "phoenix"
 import {LiveSocket} from "phoenix_live_view"
 import {hooks as colocatedHooks} from "phoenix-colocated/zachary_site"
 import topbar from "../vendor/topbar"
+import {buildArticleToc, initSiteMotion, refreshSiteMotion} from "./site_motion"
 
 const THEME_COOKIE = "zd_theme"
+const THEME_IDS = [
+  "system",
+  "light",
+  "dark",
+  "aquarium",
+  "aurora",
+  "corgi",
+  "crt-amber",
+  "forest",
+  "heavy-metal",
+  "monsoon",
+  "orbital",
+  "outrun",
+  "red-rock",
+  "retro-os",
+  "tokyo-midnight",
+  "volcano",
+]
 const SCENE_THEMES = new Set([
   "crt-amber",
   "corgi",
@@ -42,9 +61,25 @@ const resolveTheme = (pref) => {
 }
 
 const syncThemeOptionState = (pref) => {
+  const resolved = resolveTheme(pref)
   for (const btn of document.querySelectorAll("[data-theme-option]")) {
     const selected = btn.dataset.themeOption === pref
     btn.setAttribute("aria-pressed", selected ? "true" : "false")
+  }
+  for (const btn of document.querySelectorAll("[data-theme-quick]")) {
+    const selected = btn.dataset.themeQuick === pref || btn.dataset.themeQuick === resolved
+    btn.setAttribute("aria-pressed", selected ? "true" : "false")
+  }
+  const activeName = document.querySelector(`[data-theme-option="${pref}"]`)?.dataset.themeName
+  for (const label of document.querySelectorAll("[data-active-theme-name]")) {
+    if (activeName) label.textContent = activeName
+  }
+}
+
+const syncTopbarColor = () => {
+  const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim()
+  if (accent) {
+    topbar.config({barColors: {0: accent}, shadowColor: "rgba(0, 0, 0, .28)"})
   }
 }
 
@@ -105,6 +140,7 @@ const applyTheme = (pref) => {
   document.documentElement.dataset.themePref = safePref
   document.documentElement.dataset.theme = resolved
   syncThemeOptionState(safePref)
+  syncTopbarColor()
   void ensureThemeScene(resolved)
 }
 
@@ -119,6 +155,20 @@ window.ZDTheme = {
     applyTheme(safePref)
     const menu = document.getElementById("theme-picker-menu")
     if (menu) menu.open = false
+  },
+  next() {
+    const current = this.getPref()
+    const idx = THEME_IDS.indexOf(current)
+    const nextId = THEME_IDS[(idx + 1) % THEME_IDS.length]
+    this.set(nextId)
+    return nextId
+  },
+  random() {
+    const current = this.getPref()
+    const pool = THEME_IDS.filter((id) => id !== current && id !== "system")
+    const choice = pool[Math.floor(Math.random() * pool.length)] || "corgi"
+    this.set(choice)
+    return choice
   },
 }
 
@@ -136,7 +186,9 @@ const bootTheme = () => {
   const pref = window.ZDTheme.getPref()
   const resolved = document.documentElement.dataset.theme || resolveTheme(pref)
   syncThemeOptionState(pref)
+  syncTopbarColor()
   void ensureThemeScene(resolved)
+  initSiteMotion()
 }
 
 document.addEventListener("DOMContentLoaded", bootTheme)
@@ -146,6 +198,22 @@ document.addEventListener("click", (event) => {
   const menu = document.getElementById("theme-picker-menu")
   if (menu && menu.open && !menu.contains(event.target)) {
     menu.open = false
+  }
+
+  if (!(event.target instanceof Element)) return
+
+  const quickBtn = event.target.closest("[data-theme-quick]")
+  if (quickBtn) {
+    const targetTheme = quickBtn.dataset.themeQuick
+    if (targetTheme) window.ZDTheme.set(targetTheme)
+    return
+  }
+
+  const actionBtn = event.target.closest("[data-theme-action]")
+  if (actionBtn) {
+    const action = actionBtn.dataset.themeAction
+    if (action === "next") window.ZDTheme.next()
+    if (action === "random") window.ZDTheme.random()
   }
 })
 
@@ -201,9 +269,19 @@ const Hooks = {
   ArticleEnhancements: {
     mounted() {
       enhanceCodeBlocks(this.el)
+      buildArticleToc(this.el)
     },
     updated() {
       enhanceCodeBlocks(this.el)
+      buildArticleToc(this.el)
+    },
+  },
+  ThemeQuickSync: {
+    mounted() {
+      syncThemeOptionState(window.ZDTheme.getPref())
+    },
+    updated() {
+      syncThemeOptionState(window.ZDTheme.getPref())
     },
   },
 }
@@ -213,16 +291,31 @@ const liveSocket = new LiveSocket("/live", Socket, {
   longPollFallbackMs: 2500,
   params: {_csrf_token: csrfToken},
   hooks: Hooks,
+  dom: {
+    onBeforeElUpdated(from, to) {
+      if (from.hasAttribute("data-reveal") && from.classList.contains("is-visible")) {
+        to.classList.add("is-visible")
+      }
+      if (from.dataset.counted === "true") {
+        to.dataset.counted = "true"
+      }
+      if (from.hasAttribute("data-theme-quick") || from.hasAttribute("data-theme-option")) {
+        to.setAttribute("aria-pressed", from.getAttribute("aria-pressed") || "false")
+      }
+    },
+  },
 })
 
 // Show progress bar on live navigation and form submits
-topbar.config({barColors: {0: "#15803D"}, shadowColor: "rgba(0, 0, 0, .3)"})
+syncTopbarColor()
 window.addEventListener("phx:page-loading-start", _info => topbar.show(300))
 window.addEventListener("phx:page-loading-stop", _info => topbar.hide())
 
-// Sync theme button aria-pressed across LiveView page navigations
+// Sync theme button aria-pressed and reactive motion across LiveView page navigations
 window.addEventListener("phx:page-loading-stop", () => {
   syncThemeOptionState(window.ZDTheme.getPref())
+  syncTopbarColor()
+  refreshSiteMotion()
 })
 
 // connect if there are any LiveViews on the page

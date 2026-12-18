@@ -96,6 +96,17 @@ defmodule ZacharySite.BlogTest do
     assert length(matches) == 1
   end
 
+  test "filters posts published within a rolling day window" do
+    posts = Blog.posts_within_days(7, ~D[2026-12-17])
+    assert Enum.map(posts, & &1.id) == ["signing-up-for-google-play-and-apple-app-store"]
+
+    wider = Blog.posts_within_days(12, ~D[2026-12-17])
+    assert "effortless-time-clock-document-form-filling" in Enum.map(wider, & &1.id)
+    assert "restaurant-journal-nearby-locations-working" in Enum.map(wider, & &1.id)
+
+    assert Blog.posts_within_days(7, ~D[2026-12-25]) == []
+  end
+
   test "raises NotFoundError with 404 status for unknown post id" do
     assert_raise ZacharySite.Blog.NotFoundError, fn ->
       Blog.get_post_by_id!("does-not-exist")

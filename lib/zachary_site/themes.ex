@@ -11,19 +11,19 @@ defmodule ZacharySite.Themes do
       id: "system",
       name: "System (Auto)",
       group: "Default",
-      swatches: ["#FAF9F6", "#0F1419", "#15803D"]
+      swatches: ["#FAF9F6", "#0F1419", "#1A45C4"]
     },
     %{
       id: "light",
       name: "Paper & Pine",
       group: "Default",
-      swatches: ["#FAF9F6", "#0F172A", "#15803D"]
+      swatches: ["#FAF9F6", "#0F172A", "#1A45C4"]
     },
     %{
       id: "dark",
       name: "Paper & Pine (Dark)",
       group: "Default",
-      swatches: ["#0F1419", "#F1F5F9", "#22C55E"]
+      swatches: ["#0F1419", "#F1F5F9", "#4586FF"]
     },
 
     # Themes

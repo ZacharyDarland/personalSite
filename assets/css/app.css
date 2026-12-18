@@ -58,6 +58,10 @@
 @custom-variant phx-submit-loading (.phx-submit-loading&, .phx-submit-loading &);
 @custom-variant phx-change-loading (.phx-change-loading&, .phx-change-loading &);
 
+html {
+  scroll-padding-block-start: 5rem;
+}
+
 [data-phx-session], [data-phx-teleported-src] {
   display: contents;
 }
@@ -108,8 +112,15 @@ kbd,
   color: var(--text-body);
   font-size: 1.03rem;
   line-height: 1.75;
-  max-width: min(70ch, 100%);
+  width: 100%;
   overflow-wrap: break-word;
+}
+
+.article-prose p,
+.article-prose ul,
+.article-prose ol,
+.article-prose blockquote {
+  max-width: min(76ch, 100%);
 }
 
 .article-prose > * + * {

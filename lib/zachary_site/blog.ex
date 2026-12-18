@@ -23,6 +23,15 @@ defmodule ZacharySite.Blog do
     Enum.take(@posts, limit)
   end
 
+  def posts_within_days(days \\ 7, today \\ Date.utc_today())
+      when is_integer(days) and days >= 0 do
+    cutoff = Date.add(today, -days)
+
+    Enum.filter(@posts, fn post ->
+      Date.compare(post.date, cutoff) != :lt and Date.compare(post.date, today) != :gt
+    end)
+  end
+
   def all_tags, do: @tags
 
   def get_post_by_id!(id) do

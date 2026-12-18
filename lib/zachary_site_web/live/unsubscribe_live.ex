@@ -38,7 +38,7 @@ defmodule ZacharySiteWeb.UnsubscribeLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} current_path="/unsubscribe">
+    <Layouts.app flash={@flash} current_path="/unsubscribe" container={:narrow}>
       <section class="site-card max-w-xl p-6 sm:p-8 space-y-4">
         <%= case @state do %>
           <% :ready -> %>

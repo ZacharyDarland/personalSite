@@ -21,7 +21,7 @@ defmodule ZacharySiteWeb.PrivacyLive.RestaurantJournal do
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} current_path="/privacy/restaurant-journal">
+    <Layouts.app flash={@flash} current_path="/privacy/restaurant-journal" container={:narrow}>
       <article id="restaurant-journal-privacy-policy" class="space-y-6">
         <div class="site-divider space-y-4 border-b pb-6">
           <p class="site-accent-text font-mono text-xs uppercase tracking-wider">
