@@ -52,7 +52,7 @@ defmodule ZacharySiteWeb.ThemeScene do
       <div class="corgi-playground">
         <%!-- Cozy Dog Bed (pops in occasionally for naps) --%>
         <div class="park-prop corgi-dog-bed" data-park-prop="bed">
-          <svg viewBox="0 0 112 76" class="w-[112px] h-[76px] drop-shadow-sm">
+          <svg viewBox="0 0 112 76" class="w-[112px] h-[76px]">
             <%!-- Soft ground shadow --%>
             <ellipse cx="56" cy="59" rx="50" ry="12" fill="#451a03" opacity="0.16" />
             <%!-- Outer bolstered bolster rim --%>
@@ -86,7 +86,7 @@ defmodule ZacharySiteWeb.ThemeScene do
 
         <%!-- Shared Water Dish (girls take turns drinking) --%>
         <div class="park-prop corgi-water-dish" data-park-prop="water-dish">
-          <svg viewBox="0 0 68 44" class="w-[68px] h-[44px] drop-shadow-sm">
+          <svg viewBox="0 0 68 44" class="w-[68px] h-[44px]">
             <ellipse cx="34" cy="36" rx="29" ry="7" fill="#1e293b" opacity="0.16" />
             <path
               d="M10,20 L14,33 Q34,39 54,33 L58,20 Z"
@@ -125,7 +125,7 @@ defmodule ZacharySiteWeb.ThemeScene do
                 {2, "#fbbf24", "#d97706", "#78350f"}
               ] do %>
           <div class="park-prop corgi-food-bowl" data-park-prop={"food-bowl-#{idx}"}>
-            <svg viewBox="0 0 74 48" class="w-[74px] h-[48px] drop-shadow-sm">
+            <svg viewBox="0 0 74 48" class="w-[74px] h-[48px]">
               <ellipse cx="37" cy="39" rx="31" ry="7.5" fill="#1e1b18" opacity="0.18" />
               <path
                 d="M9,22 L14,36 Q37,42 60,36 L65,22 Z"
@@ -258,7 +258,8 @@ defmodule ZacharySiteWeb.ThemeScene do
           <div class="dog-speech" data-dog-speech></div>
           <div class="wander-dog-flip">
             <div class="wander-dog-bob">
-              <svg viewBox="0 0 96 64" class="w-[104px] h-[73px] drop-shadow-sm">
+              <svg viewBox="0 0 96 64" class="w-[104px] h-[73px]">
+                <ellipse cx="44" cy="58.5" rx="28" ry="4" fill="#451a03" opacity="0.14" />
                 <%!-- Back legs --%>
                 <g class="dog-leg dog-leg-b">
                   <rect x="23" y="42" width="7" height="14" rx="3.5" fill="#9a4419" />
@@ -319,7 +320,8 @@ defmodule ZacharySiteWeb.ThemeScene do
           <div class="dog-speech" data-dog-speech></div>
           <div class="wander-dog-flip">
             <div class="wander-dog-bob">
-              <svg viewBox="0 0 96 64" class="w-[104px] h-[73px] drop-shadow-sm">
+              <svg viewBox="0 0 96 64" class="w-[104px] h-[73px]">
+                <ellipse cx="44" cy="58.5" rx="28" ry="4" fill="#451a03" opacity="0.14" />
                 <%!-- Back legs --%>
                 <g class="dog-leg dog-leg-b">
                   <rect x="23" y="42" width="7" height="14" rx="3.5" fill="#9a4419" />
@@ -375,7 +377,8 @@ defmodule ZacharySiteWeb.ThemeScene do
           <div class="dog-speech" data-dog-speech></div>
           <div class="wander-dog-flip">
             <div class="wander-dog-bob">
-              <svg viewBox="0 0 80 60" class="w-[73px] h-[57px] drop-shadow-sm">
+              <svg viewBox="0 0 80 60" class="w-[73px] h-[57px]">
+                <ellipse cx="37" cy="54.5" rx="20" ry="3.2" fill="#451a03" opacity="0.13" />
                 <%!-- Back dainty legs --%>
                 <g class="dog-leg dog-leg-b">
                   <rect
@@ -475,7 +478,7 @@ defmodule ZacharySiteWeb.ThemeScene do
 
         <%!-- Park Prop 1: Bouncing Tennis Ball --%>
         <div class="park-prop corgi-tennis-ball" data-park-prop="ball">
-          <svg viewBox="0 0 28 28" class="w-7 h-7 drop-shadow-sm ball-spin">
+          <svg viewBox="0 0 28 28" class="w-7 h-7 ball-spin">
             <circle cx="14" cy="14" r="12" fill="#d9f941" stroke="#65a30d" stroke-width="1.5" />
             <path
               d="M5,7 Q13,14 5,21 M23,7 Q15,14 23,21"
@@ -489,7 +492,7 @@ defmodule ZacharySiteWeb.ThemeScene do
 
         <%!-- Park Prop 2: Smooth Gliding Frisbee (no bounce) --%>
         <div class="park-prop corgi-frisbee" data-park-prop="frisbee">
-          <svg viewBox="0 0 48 20" class="w-12 h-5 drop-shadow-sm frisbee-spin">
+          <svg viewBox="0 0 48 20" class="w-12 h-5 frisbee-spin">
             <ellipse
               cx="24"
               cy="11"
@@ -507,7 +510,8 @@ defmodule ZacharySiteWeb.ThemeScene do
         <%!-- Park Prop 3: Uncatchable Cottontail Rabbit --%>
         <div class="park-prop corgi-rabbit" data-park-prop="rabbit">
           <div class="prop-flip">
-            <svg viewBox="0 0 64 48" class="w-16 h-12 drop-shadow-sm rabbit-hop">
+            <svg viewBox="0 0 64 48" class="w-16 h-12 rabbit-hop">
+              <ellipse cx="33" cy="43" rx="19" ry="3.2" fill="#451a03" opacity="0.13" />
               <%!-- Fluffy white cottontail --%>
               <circle cx="13" cy="28" r="5" fill="#ffffff" stroke="#a8a29e" stroke-width="1" />
               <%!-- Hind & front hopping legs --%>
@@ -569,8 +573,38 @@ defmodule ZacharySiteWeb.ThemeScene do
     ~H"""
     <div class="theme-scene scene-heavy-metal">
       <div class="metal-storm-glow" />
-      <div class="metal-searchlight metal-searchlight-left" />
-      <div class="metal-searchlight metal-searchlight-right" />
+      <svg
+        class="metal-searchlight metal-searchlight-left"
+        viewBox="0 0 240 800"
+        preserveAspectRatio="none"
+      >
+        <defs>
+          <linearGradient id="metalBeamFadeL" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#f4f4ee" stop-opacity="0" />
+            <stop offset="68%" stop-color="#dc2626" stop-opacity="0.14" />
+            <stop offset="100%" stop-color="#f4f4ee" stop-opacity="0.24" />
+          </linearGradient>
+        </defs>
+        <polygon points="104,800 136,800 240,0 0,0" fill="url(#metalBeamFadeL)" opacity="0.42" />
+        <polygon points="109,800 131,800 212,0 28,0" fill="url(#metalBeamFadeL)" opacity="0.58" />
+        <polygon points="114,800 126,800 176,0 64,0" fill="url(#metalBeamFadeL)" opacity="0.72" />
+      </svg>
+      <svg
+        class="metal-searchlight metal-searchlight-right"
+        viewBox="0 0 240 800"
+        preserveAspectRatio="none"
+      >
+        <defs>
+          <linearGradient id="metalBeamFadeR" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#f4f4ee" stop-opacity="0" />
+            <stop offset="68%" stop-color="#dc2626" stop-opacity="0.14" />
+            <stop offset="100%" stop-color="#f4f4ee" stop-opacity="0.24" />
+          </linearGradient>
+        </defs>
+        <polygon points="104,800 136,800 240,0 0,0" fill="url(#metalBeamFadeR)" opacity="0.42" />
+        <polygon points="109,800 131,800 212,0 28,0" fill="url(#metalBeamFadeR)" opacity="0.58" />
+        <polygon points="114,800 126,800 176,0 64,0" fill="url(#metalBeamFadeR)" opacity="0.72" />
+      </svg>
       <div class="metal-pyro metal-pyro-left" />
       <div class="metal-pyro metal-pyro-right" />
       <svg class="metal-lightning" viewBox="0 0 1440 500" preserveAspectRatio="none">
@@ -591,6 +625,7 @@ defmodule ZacharySiteWeb.ThemeScene do
           stroke-linejoin="round"
         />
       </svg>
+      <%!-- Static fortress backdrop (never repaints) --%>
       <svg class="metal-fortress" viewBox="0 0 1440 640" preserveAspectRatio="xMidYMax slice">
         <defs>
           <radialGradient id="metalInferno" cx="50%" cy="50%" r="50%">
@@ -626,15 +661,6 @@ defmodule ZacharySiteWeb.ThemeScene do
           <polygon points="280,355 294,322 308,355 322,322 336,355 350,322 364,355 378,322 385,355" />
           <rect x="0" y="425" width="140" height="215" />
         </g>
-        <%!-- Blood-red lancet windows on West Wing --%>
-        <g class="metal-windows" fill="#dc2626">
-          <path d="M148,285 Q156,265 164,285 V338 H148 Z" />
-          <path d="M188,285 Q196,265 204,285 V338 H188 Z" />
-          <path d="M228,285 Q236,265 244,285 V338 H228 Z" />
-          <rect x="306" y="390" width="14" height="36" />
-          <rect x="338" y="390" width="14" height="36" />
-          <rect x="46" y="465" width="44" height="16" />
-        </g>
 
         <%!-- RIGHT: Towering Mordhaus Citadel Spire, Iron Gantry & Skull-Peak Silos --%>
         <g fill="#050507">
@@ -652,8 +678,28 @@ defmodule ZacharySiteWeb.ThemeScene do
           <rect x="990" y="458" width="120" height="14" />
           <rect x="1005" y="472" width="10" height="168" />
         </g>
-        <%!-- Glowing crimson cathedral slits & furnace vents --%>
-        <g class="metal-windows" fill="#dc2626">
+        <%!-- Static industrial smoke plumes --%>
+        <g fill="#18181b" opacity="0.55">
+          <circle cx="59" cy="160" r="22" />
+          <circle cx="78" cy="126" r="28" />
+          <circle cx="1390" cy="132" r="24" />
+          <circle cx="1412" cy="95" r="32" />
+        </g>
+        <rect x="0" y="600" width="1440" height="40" fill="#030304" />
+      </svg>
+      <%!-- Separated glowing windows overlay (compositor-only opacity flicker) --%>
+      <svg
+        class="metal-fortress metal-windows"
+        viewBox="0 0 1440 640"
+        preserveAspectRatio="xMidYMax slice"
+      >
+        <g fill="#dc2626">
+          <path d="M148,285 Q156,265 164,285 V338 H148 Z" />
+          <path d="M188,285 Q196,265 204,285 V338 H188 Z" />
+          <path d="M228,285 Q236,265 244,285 V338 H228 Z" />
+          <rect x="306" y="390" width="14" height="36" />
+          <rect x="338" y="390" width="14" height="36" />
+          <rect x="46" y="465" width="44" height="16" />
           <path d="M1210,238 Q1222,208 1234,238 V310 H1210 Z" />
           <path d="M1258,238 Q1270,208 1282,238 V310 H1258 Z" />
           <path d="M1314,250 Q1324,225 1334,250 V310 H1314 Z" />
@@ -662,14 +708,6 @@ defmodule ZacharySiteWeb.ThemeScene do
           <rect x="1206" y="368" width="84" height="10" />
           <rect x="1206" y="392" width="84" height="10" />
         </g>
-        <%!-- Rising industrial smoke plumes --%>
-        <g fill="#18181b" opacity="0.55" class="metal-smoke">
-          <circle cx="59" cy="160" r="22" />
-          <circle cx="78" cy="126" r="28" />
-          <circle cx="1390" cy="132" r="24" />
-          <circle cx="1412" cy="95" r="32" />
-        </g>
-        <rect x="0" y="600" width="1440" height="40" fill="#030304" />
       </svg>
     </div>
     """
@@ -749,16 +787,6 @@ defmodule ZacharySiteWeb.ThemeScene do
 
           <%!-- Upper story wall drawn first & extending up under the roof ridge (zero gap) --%>
           <rect x="32" y="272" width="268" height="145" fill="#060a14" />
-          <g class="monsoon-lanterns" fill="#fbbf24" opacity="0.8">
-            <rect x="64" y="326" width="46" height="54" rx="1" />
-            <rect x="142" y="326" width="46" height="54" rx="1" />
-            <rect x="220" y="326" width="46" height="54" rx="1" />
-          </g>
-          <g stroke="#060a14" stroke-width="2.5">
-            <path d="M87,326 V380 M64,344 H110 M64,362 H110" />
-            <path d="M165,326 V380 M142,344 H188 M142,362 H188" />
-            <path d="M243,326 V380 M220,344 H266 M220,362 H266" />
-          </g>
 
           <%!-- Upper irimoya hip-and-gable roof overlapping upper wall --%>
           <path
@@ -777,16 +805,6 @@ defmodule ZacharySiteWeb.ThemeScene do
 
           <%!-- Ground-floor wall drawn before lower roof & extending up under eaves (zero gap) --%>
           <rect x="18" y="394" width="320" height="216" fill="#050811" />
-          <g class="monsoon-lanterns" fill="#f59e0b" opacity="0.86">
-            <rect x="52" y="458" width="68" height="118" rx="1" />
-            <rect x="146" y="458" width="68" height="118" rx="1" />
-            <rect x="240" y="458" width="60" height="118" rx="1" />
-          </g>
-          <g stroke="#050811" stroke-width="3">
-            <path d="M75,458 V576 M97,458 V576 M52,488 H120 M52,518 H120 M52,548 H120" />
-            <path d="M169,458 V576 M191,458 V576 M146,488 H214 M146,518 H214 M146,548 H214" />
-            <path d="M260,458 V576 M280,458 V576 M240,488 H300 M240,518 H300 M240,548 H300" />
-          </g>
           <rect x="10" y="576" width="342" height="12" fill="#03050a" />
           <rect x="18" y="394" width="12" height="216" fill="#03050a" />
           <rect x="128" y="394" width="12" height="216" fill="#03050a" />
@@ -805,19 +823,6 @@ defmodule ZacharySiteWeb.ThemeScene do
             stroke-width="3"
             stroke-linecap="round"
           />
-
-          <%!-- Hanging glowing paper chochin lanterns under eaves --%>
-          <g class="monsoon-lantern-sway">
-            <line x1="42" y1="428" x2="42" y2="444" stroke="#1e293b" stroke-width="1.5" />
-            <ellipse cx="42" cy="456" rx="9" ry="13" fill="#fb7185" opacity="0.92" />
-            <line x1="34" y1="452" x2="50" y2="452" stroke="#881337" stroke-width="1.2" />
-            <line x1="34" y1="460" x2="50" y2="460" stroke="#881337" stroke-width="1.2" />
-
-            <line x1="336" y1="428" x2="336" y2="446" stroke="#1e293b" stroke-width="1.5" />
-            <ellipse cx="336" cy="458" rx="9" ry="13" fill="#fbbf24" opacity="0.92" />
-            <line x1="328" y1="454" x2="344" y2="454" stroke="#78350f" stroke-width="1.2" />
-            <line x1="328" y1="462" x2="344" y2="462" stroke="#78350f" stroke-width="1.2" />
-          </g>
 
           <%!-- Flanking Torii gate silhouette --%>
           <g fill="#050810">
@@ -884,35 +889,6 @@ defmodule ZacharySiteWeb.ThemeScene do
             d="M1035,532 Q1225,492 1415,532 L1338,476 Q1225,462 1112,476 Z"
           />
           <path d="M1033,531 Q1225,491 1417,531" fill="none" stroke="#1e293b" stroke-width="3" />
-
-          <%!-- Glowing shoji windows across pagoda tiers --%>
-          <g class="monsoon-lanterns" fill="#fbbf24" opacity="0.82">
-            <rect x="1196" y="196" width="20" height="24" rx="1" />
-            <rect x="1234" y="196" width="20" height="24" rx="1" />
-            <rect x="1186" y="272" width="24" height="28" rx="1" />
-            <rect x="1240" y="272" width="24" height="28" rx="1" />
-            <rect x="1174" y="356" width="28" height="32" rx="1" />
-            <rect x="1248" y="356" width="28" height="32" rx="1" />
-            <rect x="1162" y="446" width="32" height="32" rx="1" />
-            <rect x="1256" y="446" width="32" height="32" rx="1" />
-            <rect x="1152" y="542" width="44" height="58" rx="1" />
-            <rect x="1254" y="542" width="44" height="58" rx="1" />
-          </g>
-          <g stroke="#050811" stroke-width="2">
-            <path d="M1206,196 V220 M1244,196 V220" />
-            <path d="M1198,272 V300 M1252,272 V300 M1186,286 H1210 M1240,286 H1264" />
-            <path d="M1188,356 V388 M1262,356 V388 M1174,372 H1202 M1248,372 H1276" />
-            <path d="M1178,446 V478 M1272,446 V478 M1162,462 H1194 M1256,462 H1288" />
-            <path d="M1174,542 V600 M1276,542 V600 M1152,562 H1196 M1152,580 H1196 M1254,562 H1298 M1254,580 H1298" />
-          </g>
-
-          <%!-- Pagoda eaves hanging lanterns --%>
-          <g class="monsoon-lantern-sway">
-            <line x1="1062" y1="530" x2="1062" y2="546" stroke="#1e293b" stroke-width="1.5" />
-            <ellipse cx="1062" cy="558" rx="8" ry="12" fill="#fbbf24" opacity="0.9" />
-            <line x1="1388" y1="530" x2="1388" y2="546" stroke="#1e293b" stroke-width="1.5" />
-            <ellipse cx="1388" cy="558" rx="8" ry="12" fill="#fb7185" opacity="0.9" />
-          </g>
         </g>
 
         <%!-- Rain-wet street & subtle warm lantern reflections along bottom --%>
@@ -924,21 +900,76 @@ defmodule ZacharySiteWeb.ThemeScene do
         </g>
       </svg>
 
-      <%!-- Rainfall rendered IN FRONT of the skyline so drops visibly streak past lanterns & eaves --%>
+      <%!-- Separated glowing shoji windows overlay (compositor-only opacity flicker) --%>
+      <svg
+        class="monsoon-skyline monsoon-lanterns"
+        viewBox="0 0 1440 640"
+        preserveAspectRatio="xMidYMax slice"
+      >
+        <g fill="#fbbf24" opacity="0.82">
+          <rect x="64" y="326" width="46" height="54" rx="1" />
+          <rect x="142" y="326" width="46" height="54" rx="1" />
+          <rect x="220" y="326" width="46" height="54" rx="1" />
+          <rect x="1196" y="196" width="20" height="24" rx="1" />
+          <rect x="1234" y="196" width="20" height="24" rx="1" />
+          <rect x="1186" y="272" width="24" height="28" rx="1" />
+          <rect x="1240" y="272" width="24" height="28" rx="1" />
+          <rect x="1174" y="356" width="28" height="32" rx="1" />
+          <rect x="1248" y="356" width="28" height="32" rx="1" />
+          <rect x="1162" y="446" width="32" height="32" rx="1" />
+          <rect x="1256" y="446" width="32" height="32" rx="1" />
+          <rect x="1152" y="542" width="44" height="58" rx="1" />
+          <rect x="1254" y="542" width="44" height="58" rx="1" />
+        </g>
+        <g fill="#f59e0b" opacity="0.86">
+          <rect x="52" y="458" width="68" height="118" rx="1" />
+          <rect x="146" y="458" width="68" height="118" rx="1" />
+          <rect x="240" y="458" width="60" height="118" rx="1" />
+        </g>
+        <g stroke="#060a14" stroke-width="2.5">
+          <path d="M87,326 V380 M64,344 H110 M64,362 H110" />
+          <path d="M165,326 V380 M142,344 H188 M142,362 H188" />
+          <path d="M243,326 V380 M220,344 H266 M220,362 H266" />
+        </g>
+        <g stroke="#050811" stroke-width="3">
+          <path d="M75,458 V576 M97,458 V576 M52,488 H120 M52,518 H120 M52,548 H120" />
+          <path d="M169,458 V576 M191,458 V576 M146,488 H214 M146,518 H214 M146,548 H214" />
+          <path d="M260,458 V576 M280,458 V576 M240,488 H300 M240,518 H300 M240,548 H300" />
+        </g>
+        <g stroke="#050811" stroke-width="2">
+          <path d="M1206,196 V220 M1244,196 V220" />
+          <path d="M1198,272 V300 M1252,272 V300 M1186,286 H1210 M1240,286 H1264" />
+          <path d="M1188,356 V388 M1262,356 V388 M1174,372 H1202 M1248,372 H1276" />
+          <path d="M1178,446 V478 M1272,446 V478 M1162,462 H1194 M1256,462 H1288" />
+          <path d="M1174,542 V600 M1276,542 V600 M1152,562 H1196 M1152,580 H1196 M1254,562 H1298 M1254,580 H1298" />
+        </g>
+      </svg>
+
+      <%!-- Separated hanging paper chochin lanterns (tiny sway overlay) --%>
+      <svg
+        class="monsoon-skyline monsoon-lantern-sway"
+        viewBox="0 0 1440 640"
+        preserveAspectRatio="xMidYMax slice"
+      >
+        <line x1="42" y1="428" x2="42" y2="444" stroke="#1e293b" stroke-width="1.5" />
+        <ellipse cx="42" cy="456" rx="9" ry="13" fill="#fb7185" opacity="0.92" />
+        <line x1="34" y1="452" x2="50" y2="452" stroke="#881337" stroke-width="1.2" />
+        <line x1="34" y1="460" x2="50" y2="460" stroke="#881337" stroke-width="1.2" />
+
+        <line x1="336" y1="428" x2="336" y2="446" stroke="#1e293b" stroke-width="1.5" />
+        <ellipse cx="336" cy="458" rx="9" ry="13" fill="#fbbf24" opacity="0.92" />
+        <line x1="328" y1="454" x2="344" y2="454" stroke="#78350f" stroke-width="1.2" />
+        <line x1="328" y1="462" x2="344" y2="462" stroke="#78350f" stroke-width="1.2" />
+
+        <line x1="1062" y1="530" x2="1062" y2="546" stroke="#1e293b" stroke-width="1.5" />
+        <ellipse cx="1062" cy="558" rx="8" ry="12" fill="#fbbf24" opacity="0.9" />
+        <line x1="1388" y1="530" x2="1388" y2="546" stroke="#1e293b" stroke-width="1.5" />
+        <ellipse cx="1388" cy="558" rx="8" ry="12" fill="#fb7185" opacity="0.9" />
+      </svg>
+
+      <%!-- Two-layer parallax rainfall (foreground streaks folded into rain-2) --%>
       <div class="monsoon-rain monsoon-rain-1" />
       <div class="monsoon-rain monsoon-rain-2" />
-      <div class="monsoon-streaks">
-        <span class="rain-streak rs1" />
-        <span class="rain-streak rs2" />
-        <span class="rain-streak rs3" />
-        <span class="rain-streak rs4" />
-        <span class="rain-streak rs5" />
-        <span class="rain-streak rs6" />
-        <span class="rain-streak rs7" />
-        <span class="rain-streak rs8" />
-        <span class="rain-streak rs9" />
-        <span class="rain-streak rs10" />
-      </div>
     </div>
     """
   end
@@ -954,18 +985,15 @@ defmodule ZacharySiteWeb.ThemeScene do
         <span class="ember e4" />
         <span class="ember e5" />
         <span class="ember e6" />
-        <span class="ember e7" />
-        <span class="ember e8" />
       </div>
       <div class="volcano-debris">
         <span class="debris d1" />
         <span class="debris d2" />
         <span class="debris d3" />
         <span class="debris d4" />
-        <span class="debris d5" />
-        <span class="debris d6" />
       </div>
-      <svg class="volcano-peaks" viewBox="0 0 1440 300" preserveAspectRatio="none">
+      <%!-- Separated crater glow overlay (compositor-only opacity pulse) --%>
+      <svg class="volcano-peaks volcano-craters" viewBox="0 0 1440 300" preserveAspectRatio="none">
         <defs>
           <radialGradient id="craterGlow" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stop-color="#fde047" stop-opacity="0.95" />
@@ -973,8 +1001,11 @@ defmodule ZacharySiteWeb.ThemeScene do
             <stop offset="100%" stop-color="#dc2626" stop-opacity="0" />
           </radialGradient>
         </defs>
-        <ellipse class="crater-pulse" cx="310" cy="145" rx="95" ry="48" fill="url(#craterGlow)" />
-        <ellipse class="crater-pulse" cx="1140" cy="128" rx="115" ry="56" fill="url(#craterGlow)" />
+        <ellipse cx="310" cy="145" rx="98" ry="50" fill="url(#craterGlow)" />
+        <ellipse cx="1140" cy="128" rx="118" ry="58" fill="url(#craterGlow)" />
+      </svg>
+      <%!-- Static mountain silhouette (never repaints) --%>
+      <svg class="volcano-peaks" viewBox="0 0 1440 300" preserveAspectRatio="none">
         <path
           fill="#120706"
           d="M0,300 L0,255 L195,165 L275,148 L345,148 L430,170 L610,250 L850,238 L1065,130 L1115,126 L1165,126 L1225,138 L1440,248 L1440,300 Z"
@@ -995,7 +1026,20 @@ defmodule ZacharySiteWeb.ThemeScene do
   def scene(%{theme: "aquarium"} = assigns) do
     ~H"""
     <div class="theme-scene scene-aquarium">
-      <div class="aquarium-rays" />
+      <svg class="aquarium-rays" viewBox="0 0 1440 500" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="aquariumRayGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#99f6e4" stop-opacity="0.09" />
+            <stop offset="55%" stop-color="#99f6e4" stop-opacity="0.035" />
+            <stop offset="100%" stop-color="#99f6e4" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <polygon points="90,0 185,0 320,500 180,500" fill="url(#aquariumRayGrad)" />
+        <polygon points="340,0 440,0 590,500 445,500" fill="url(#aquariumRayGrad)" />
+        <polygon points="620,0 735,0 895,500 735,500" fill="url(#aquariumRayGrad)" />
+        <polygon points="920,0 1020,0 1175,500 1030,500" fill="url(#aquariumRayGrad)" />
+        <polygon points="1180,0 1280,0 1430,500 1290,500" fill="url(#aquariumRayGrad)" />
+      </svg>
       <div class="aquarium-bubbles">
         <span class="bubble b1" />
         <span class="bubble b2" />
@@ -1083,7 +1127,7 @@ defmodule ZacharySiteWeb.ThemeScene do
 
       <%!-- Occasional sleek reef shark cruising right-to-left --%>
       <div class="aquarium-shark">
-        <svg viewBox="0 0 180 76" class="w-44 h-[74px] drop-shadow-sm">
+        <svg viewBox="0 0 180 76" class="w-44 h-[74px]">
           <%!-- Crescent tail fin with gentle swish --%>
           <g class="shark-tail">
             <path d="M142,38 L174,14 L162,38 L172,58 L142,43 Z" fill="#475569" />
@@ -1126,7 +1170,7 @@ defmodule ZacharySiteWeb.ThemeScene do
 
       <%!-- Occasional octopus gliding left-to-right --%>
       <div class="aquarium-octopus">
-        <svg viewBox="0 0 96 72" class="w-24 h-[72px] drop-shadow-sm octopus-body">
+        <svg viewBox="0 0 96 72" class="w-24 h-[72px] octopus-body">
           <%!-- Trailing undulating tentacles --%>
           <g fill="none" stroke="#a855f7" stroke-width="4.2" stroke-linecap="round">
             <path d="M46,32 Q28,22 10,28" />
@@ -1159,13 +1203,16 @@ defmodule ZacharySiteWeb.ThemeScene do
         </svg>
       </div>
 
-      <svg class="aquarium-reef" viewBox="0 0 1440 240" preserveAspectRatio="none">
-        <g class="kelp-sway" fill="#0d9488" opacity="0.5">
+      <%!-- Separated animated kelp overlay so the static reef never repaints --%>
+      <svg class="aquarium-reef aquarium-kelp" viewBox="0 0 1440 240" preserveAspectRatio="none">
+        <g fill="#0d9488" opacity="0.5">
           <path d="M90,240 Q72,175 95,120 Q114,175 104,240 Z" />
           <path d="M125,240 Q145,180 120,105 Q102,168 112,240 Z" />
           <path d="M1315,240 Q1295,170 1320,105 Q1340,170 1328,240 Z" />
           <path d="M1355,240 Q1375,185 1350,125 Q1332,182 1342,240 Z" />
         </g>
+      </svg>
+      <svg class="aquarium-reef" viewBox="0 0 1440 240" preserveAspectRatio="none">
         <g fill="#fb7185" opacity="0.45">
           <path d="M220,240 L220,185 Q205,165 215,155 Q228,165 230,185 L238,162 Q250,152 252,168 L244,240 Z" />
           <path d="M1185,240 L1185,180 Q1172,158 1184,150 Q1196,162 1198,180 L1210,155 Q1222,148 1222,165 L1210,240 Z" />
@@ -1178,7 +1225,7 @@ defmodule ZacharySiteWeb.ThemeScene do
 
       <%!-- Occasional reef crab crawling along the sandy seabed --%>
       <div class="aquarium-crab">
-        <svg viewBox="0 0 76 52" class="w-[62px] h-[42px] drop-shadow-sm crab-scuttle">
+        <svg viewBox="0 0 76 52" class="w-[62px] h-[42px] crab-scuttle">
           <%!-- Scurrying side legs --%>
           <g fill="none" stroke="#dc2626" stroke-width="2.4" stroke-linecap="round">
             <path d="M22,34 L12,38 L7,46" />
@@ -1235,41 +1282,29 @@ defmodule ZacharySiteWeb.ThemeScene do
       <div class="starfield" />
       <div class="aurora-sky-glow" />
 
-      <%!-- Curtain 1: Primary sweeping emerald → cyan → violet northern lights ribbon --%>
+      <%!-- Curtain 1: Primary sweeping emerald → cyan → violet northern lights ribbon (soft radial-gradient bands, zero CSS blur) --%>
       <svg
         class="aurora-curtain aurora-curtain-1"
         viewBox="0 0 1800 520"
         preserveAspectRatio="none"
       >
         <defs>
-          <linearGradient id="auroraGrad1" x1="0%" y1="100%" x2="0%" y2="0%">
-            <stop offset="0%" stop-color="#34d399" stop-opacity="0" />
-            <stop offset="14%" stop-color="#34d399" stop-opacity="0.88" />
-            <stop offset="36%" stop-color="#2dd4bf" stop-opacity="0.62" />
-            <stop offset="64%" stop-color="#38bdf8" stop-opacity="0.34" />
-            <stop offset="86%" stop-color="#a78bfa" stop-opacity="0.16" />
+          <radialGradient id="auroraBand1a" cx="50%" cy="58%" r="50%">
+            <stop offset="0%" stop-color="#34d399" stop-opacity="0.56" />
+            <stop offset="35%" stop-color="#2dd4bf" stop-opacity="0.34" />
+            <stop offset="68%" stop-color="#38bdf8" stop-opacity="0.12" />
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+          </radialGradient>
+          <radialGradient id="auroraBand1b" cx="50%" cy="54%" r="50%">
+            <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.52" />
+            <stop offset="38%" stop-color="#34d399" stop-opacity="0.3" />
+            <stop offset="72%" stop-color="#a78bfa" stop-opacity="0.11" />
             <stop offset="100%" stop-color="#a78bfa" stop-opacity="0" />
-          </linearGradient>
-          <linearGradient id="auroraEdge1" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#10b981" stop-opacity="0" />
-            <stop offset="22%" stop-color="#34d399" stop-opacity="0.9" />
-            <stop offset="52%" stop-color="#22d3ee" stop-opacity="0.85" />
-            <stop offset="78%" stop-color="#6ee7b7" stop-opacity="0.9" />
-            <stop offset="100%" stop-color="#a78bfa" stop-opacity="0" />
-          </linearGradient>
+          </radialGradient>
         </defs>
-        <path
-          d="M-60,360 C180,290 360,410 620,330 C880,250 1080,380 1340,300 C1540,240 1690,320 1860,270 L1860,45 C1660,95 1480,25 1260,85 C1010,150 820,40 560,115 C320,185 150,70 -60,130 Z"
-          fill="url(#auroraGrad1)"
-        />
-        <path
-          d="M-60,352 C180,282 360,402 620,322 C880,242 1080,372 1340,292 C1540,232 1690,312 1860,262"
-          fill="none"
-          stroke="url(#auroraEdge1)"
-          stroke-width="14"
-          stroke-linecap="round"
-          opacity="0.72"
-        />
+        <ellipse cx="320" cy="250" rx="520" ry="175" fill="url(#auroraBand1a)" />
+        <ellipse cx="920" cy="215" rx="580" ry="195" fill="url(#auroraBand1b)" />
+        <ellipse cx="1480" cy="245" rx="520" ry="175" fill="url(#auroraBand1a)" />
       </svg>
 
       <%!-- Curtain 2: High-altitude violet → magenta/rose → teal secondary ribbon --%>
@@ -1279,34 +1314,22 @@ defmodule ZacharySiteWeb.ThemeScene do
         preserveAspectRatio="none"
       >
         <defs>
-          <linearGradient id="auroraGrad2" x1="0%" y1="100%" x2="0%" y2="0%">
-            <stop offset="0%" stop-color="#22d3ee" stop-opacity="0" />
-            <stop offset="18%" stop-color="#22d3ee" stop-opacity="0.65" />
-            <stop offset="45%" stop-color="#8b5cf6" stop-opacity="0.58" />
-            <stop offset="72%" stop-color="#ec4899" stop-opacity="0.38" />
-            <stop offset="90%" stop-color="#f43f5e" stop-opacity="0.16" />
+          <radialGradient id="auroraBand2a" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.44" />
+            <stop offset="40%" stop-color="#ec4899" stop-opacity="0.22" />
+            <stop offset="72%" stop-color="#f43f5e" stop-opacity="0.07" />
             <stop offset="100%" stop-color="#f43f5e" stop-opacity="0" />
-          </linearGradient>
-          <linearGradient id="auroraEdge2" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0" />
-            <stop offset="28%" stop-color="#a78bfa" stop-opacity="0.8" />
-            <stop offset="58%" stop-color="#f472b6" stop-opacity="0.75" />
-            <stop offset="82%" stop-color="#22d3ee" stop-opacity="0.75" />
-            <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0" />
-          </linearGradient>
+          </radialGradient>
+          <radialGradient id="auroraBand2b" cx="50%" cy="52%" r="50%">
+            <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.38" />
+            <stop offset="42%" stop-color="#8b5cf6" stop-opacity="0.26" />
+            <stop offset="74%" stop-color="#ec4899" stop-opacity="0.09" />
+            <stop offset="100%" stop-color="#ec4899" stop-opacity="0" />
+          </radialGradient>
         </defs>
-        <path
-          d="M-60,300 C210,375 430,245 710,320 C990,395 1210,255 1490,330 C1660,370 1750,310 1860,295 L1860,30 C1690,75 1510,120 1320,65 C1060,-5 860,130 610,60 C350,-10 170,115 -60,65 Z"
-          fill="url(#auroraGrad2)"
-        />
-        <path
-          d="M-60,294 C210,369 430,239 710,314 C990,389 1210,249 1490,324 C1660,364 1750,304 1860,289"
-          fill="none"
-          stroke="url(#auroraEdge2)"
-          stroke-width="11"
-          stroke-linecap="round"
-          opacity="0.65"
-        />
+        <ellipse cx="420" cy="195" rx="540" ry="185" fill="url(#auroraBand2a)" />
+        <ellipse cx="1060" cy="220" rx="560" ry="190" fill="url(#auroraBand2b)" />
+        <ellipse cx="1560" cy="180" rx="480" ry="170" fill="url(#auroraBand2a)" />
       </svg>
 
       <%!-- Curtain 3: Tighter lower dancing mint → electric green → rose-violet fold --%>
@@ -1316,24 +1339,25 @@ defmodule ZacharySiteWeb.ThemeScene do
         preserveAspectRatio="none"
       >
         <defs>
-          <linearGradient id="auroraGrad3" x1="0%" y1="100%" x2="0%" y2="0%">
-            <stop offset="0%" stop-color="#6ee7b7" stop-opacity="0" />
-            <stop offset="15%" stop-color="#34d399" stop-opacity="0.82" />
-            <stop offset="42%" stop-color="#10b981" stop-opacity="0.48" />
-            <stop offset="70%" stop-color="#c084fc" stop-opacity="0.28" />
-            <stop offset="88%" stop-color="#f472b6" stop-opacity="0.14" />
+          <radialGradient id="auroraBand3a" cx="50%" cy="60%" r="50%">
+            <stop offset="0%" stop-color="#34d399" stop-opacity="0.52" />
+            <stop offset="36%" stop-color="#10b981" stop-opacity="0.28" />
+            <stop offset="68%" stop-color="#c084fc" stop-opacity="0.1" />
+            <stop offset="100%" stop-color="#c084fc" stop-opacity="0" />
+          </radialGradient>
+          <radialGradient id="auroraBand3b" cx="50%" cy="56%" r="50%">
+            <stop offset="0%" stop-color="#6ee7b7" stop-opacity="0.46" />
+            <stop offset="38%" stop-color="#34d399" stop-opacity="0.24" />
+            <stop offset="70%" stop-color="#f472b6" stop-opacity="0.08" />
             <stop offset="100%" stop-color="#f472b6" stop-opacity="0" />
-          </linearGradient>
+          </radialGradient>
         </defs>
-        <path
-          d="M-40,335 C220,260 440,365 760,290 C1040,225 1290,345 1570,275 C1700,242 1780,275 1860,255 L1860,60 C1680,105 1470,40 1210,105 C960,168 740,55 460,125 C250,178 110,95 -40,145 Z"
-          fill="url(#auroraGrad3)"
-        />
+        <ellipse cx="520" cy="215" rx="490" ry="150" fill="url(#auroraBand3a)" />
+        <ellipse cx="1220" cy="195" rx="540" ry="155" fill="url(#auroraBand3b)" />
       </svg>
 
-      <%!-- Shimmering vertical auroral light rays drifting across the curtains --%>
+      <%!-- Unified soft vertical auroral light rays drifting across the curtains --%>
       <div class="aurora-rays aurora-rays-1" />
-      <div class="aurora-rays aurora-rays-2" />
 
       <svg class="horizon-mountains" viewBox="0 0 1440 220" preserveAspectRatio="none">
         <path
@@ -1394,8 +1418,6 @@ defmodule ZacharySiteWeb.ThemeScene do
         <span class="outrun-hline hl4" />
         <span class="outrun-hline hl5" />
         <span class="outrun-hline hl6" />
-        <span class="outrun-hline hl7" />
-        <span class="outrun-hline hl8" />
       </div>
     </div>
     """

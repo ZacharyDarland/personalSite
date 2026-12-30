@@ -132,10 +132,14 @@ const BG_CLICK_IGNORE_SELECTOR = [
   "code",
 ].join(", ");
 
+const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
 const state = {
   active: false,
   rafId: null,
   lastTime: 0,
+  vw: 1280,
+  vh: 800,
   dogs: [],
   ball: {
     el: null,
@@ -184,6 +188,9 @@ const state = {
     w: 64,
     h: 48,
     facing: 1,
+    lastX: null,
+    lastY: null,
+    lastFacing: null,
     maxSneakNoticeAt: 0,
     maxSpottedWaitAt: 0,
   },
@@ -195,6 +202,7 @@ const state = {
     y: 0,
     w: 68,
     h: 44,
+    lastBeingDrunk: false,
     slots: {
       left: { dog: null, drinking: false, drinkUntil: 0 },
       right: { dog: null, drinking: false, drinkUntil: 0 },
@@ -226,7 +234,63 @@ const state = {
   pointerBound: false,
   windowLeaveBound: false,
   clickBound: false,
+  resizeBound: false,
+  visibilityBound: false,
 };
+
+function syncViewportSize() {
+  state.vw = window.innerWidth || 1280;
+  state.vh = window.innerHeight || 800;
+}
+
+function syncDogDom(dog, isDrinking, isEating, isPetted) {
+  if (dog.lastWalking !== dog.walking) {
+    dog.el.classList.toggle("is-walking", dog.walking);
+    dog.lastWalking = dog.walking;
+  }
+  if (dog.lastRunning !== dog.running) {
+    dog.el.classList.toggle("is-running", dog.running);
+    dog.lastRunning = dog.running;
+  }
+  if (dog.lastDrinking !== isDrinking) {
+    dog.el.classList.toggle("is-drinking", isDrinking);
+    dog.lastDrinking = isDrinking;
+  }
+  if (dog.lastEating !== isEating) {
+    dog.el.classList.toggle("is-eating", isEating);
+    dog.lastEating = isEating;
+  }
+  if (dog.lastPetted !== isPetted) {
+    dog.el.classList.toggle("is-petted", isPetted);
+    dog.lastPetted = isPetted;
+  }
+
+  const rx = dog.x.toFixed(1);
+  const ry = dog.y.toFixed(1);
+  if (dog.lastX !== rx || dog.lastY !== ry) {
+    dog.el.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
+    dog.lastX = rx;
+    dog.lastY = ry;
+  }
+  if (dog.flipEl && dog.lastFacing !== dog.facing) {
+    dog.flipEl.style.transform = `scaleX(${dog.facing})`;
+    dog.lastFacing = dog.facing;
+  }
+}
+
+function syncRabbitDom(r) {
+  const rx = r.x.toFixed(1);
+  const ry = r.y.toFixed(1);
+  if (r.lastX !== rx || r.lastY !== ry) {
+    r.el.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
+    r.lastX = rx;
+    r.lastY = ry;
+  }
+  if (r.flipEl && r.lastFacing !== r.facing) {
+    r.flipEl.style.transform = `scaleX(${r.facing})`;
+    r.lastFacing = r.facing;
+  }
+}
 
 function rand(min, max) {
   return min + Math.random() * (max - min);
@@ -301,8 +365,8 @@ function sayRandomLine(dog, now) {
 }
 
 function randomRoamTarget(dog) {
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
+  const vw = state.vw;
+  const vh = state.vh;
   const padX = 24;
   const topBound = 88;
   const bottomPad = 24;
@@ -317,8 +381,8 @@ function randomRoamTarget(dog) {
 }
 
 function pickSpreadTarget(dog, avoidDogs = []) {
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
+  const vw = state.vw;
+  const vh = state.vh;
   let best = randomRoamTarget(dog);
   let bestScore = -Infinity;
   for (let i = 0; i < 12; i += 1) {
@@ -489,8 +553,8 @@ function onBackgroundClick(e) {
   if (!(target instanceof Element)) return;
   if (target.closest(BG_CLICK_IGNORE_SELECTOR)) return;
 
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
+  const vw = state.vw;
+  const vh = state.vh;
   const x = clamp(e.clientX, 34, Math.max(34, vw - 34));
   const y = clamp(e.clientY, 76, Math.max(76, vh - 34));
   const rotDeg = rand(-28, 28);
@@ -505,9 +569,10 @@ function onBackgroundClick(e) {
 }
 
 function setupEntities() {
+  syncViewportSize();
   const dogEls = document.querySelectorAll("[data-wander-dog]");
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
+  const vw = state.vw;
+  const vh = state.vh;
 
   state.dogs = Array.from(dogEls).map((el, idx) => {
     const id = el.getAttribute("data-dog-id") || `dog-${idx}`;
@@ -530,6 +595,14 @@ function setupEntities() {
       tx: x,
       ty: y,
       facing: 1,
+      lastX: null,
+      lastY: null,
+      lastFacing: null,
+      lastWalking: false,
+      lastRunning: false,
+      lastDrinking: false,
+      lastEating: false,
+      lastPetted: false,
       pauseUntil: 0,
       bubbleHideAt: 0,
       walking: false,
@@ -577,6 +650,9 @@ function setupEntities() {
   state.rabbit.flipEl = state.rabbit.el ? state.rabbit.el.querySelector(".prop-flip") : null;
   state.rabbit.active = false;
   state.rabbit.phase = "sneaking";
+  state.rabbit.lastX = null;
+  state.rabbit.lastY = null;
+  state.rabbit.lastFacing = null;
   if (state.rabbit.el) state.rabbit.el.classList.remove("prop-visible", "is-sneaking");
 
   state.bed.el = document.querySelector("[data-park-prop='bed']");
@@ -634,12 +710,14 @@ function isWaterDrinker(dog) {
 function clearWaterDish() {
   const w = state.water;
   w.active = false;
+  w.lastBeingDrunk = false;
   w.queue = [];
   w.slots.left = { dog: null, drinking: false, drinkUntil: 0 };
   w.slots.right = { dog: null, drinking: false, drinkUntil: 0 };
   w.expiresAt = 0;
   if (w.el) w.el.classList.remove("prop-visible", "is-being-drunk");
   for (const dog of state.dogs) {
+    dog.lastDrinking = false;
     dog.el.classList.remove("is-drinking");
   }
 }
@@ -660,6 +738,7 @@ function clearMealtime() {
     }
   }
   for (const dog of state.dogs) {
+    dog.lastEating = false;
     dog.el.classList.remove("is-eating");
   }
   if (state.mode === "mealtime") state.mode = "idle";
@@ -676,8 +755,8 @@ function clearTreats() {
 
 function spawnBed(now) {
   if (!state.bed.el || state.bed.active || state.meal.active || state.dogs.length === 0) return false;
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
+  const vw = state.vw;
+  const vh = state.vh;
   const candidates = state.dogs.filter((d) => !isBedCommitted(d));
   const sleeper = candidates.length > 0 ? pick(candidates) : pick(state.dogs);
 
@@ -706,8 +785,8 @@ function spawnWaterDish(now) {
   const awake = shuffle(state.dogs.filter((d) => !isBedCommitted(d)));
   if (awake.length === 0) return false;
 
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
+  const vw = state.vw;
+  const vh = state.vh;
   const minX = 110;
   const maxX = Math.max(minX, vw - w.w - 110);
   w.x = clamp(rand(130, Math.max(150, vw - w.w - 130)), minX, maxX);
@@ -759,8 +838,8 @@ function spawnMealtime(now) {
     return false;
   }
 
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
+  const vw = state.vw;
+  const vh = state.vh;
   const spacing = clamp(vw * 0.17, 130, 210);
   const centerX = vw * 0.5;
   const bowlY = clamp(rand(vh * 0.42, vh * 0.68), 160, Math.max(180, vh - 110));
@@ -799,8 +878,8 @@ function spawnBall(now) {
   if (state.water.active) clearWaterDish();
   if (state.meal.active) clearMealtime();
 
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
+  const vw = state.vw;
+  const vh = state.vh;
   const fromLeft = Math.random() < 0.5;
   state.ball.x = fromLeft ? -36 : vw + 10;
   state.ball.y = rand(110, Math.max(150, vh * 0.42));
@@ -823,8 +902,8 @@ function spawnFrisbee(now) {
   if (state.water.active) clearWaterDish();
   if (state.meal.active) clearMealtime();
 
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
+  const vw = state.vw;
+  const vh = state.vh;
   const fromLeft = Math.random() < 0.5;
   state.frisbee.x = fromLeft ? -52 : vw + 10;
   state.frisbee.y = rand(120, Math.max(160, vh - 140));
@@ -844,8 +923,8 @@ function spawnFrisbee(now) {
 
 function spawnRabbit(now) {
   if (!state.rabbit.el || state.rabbit.active) return false;
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
+  const vw = state.vw;
+  const vh = state.vh;
   const fromLeft = Math.random() < 0.5;
   const r = state.rabbit;
   r.x = fromLeft ? -r.w + 8 : vw - 8;
@@ -898,7 +977,7 @@ function startRabbitFlee(closestDog, now) {
   const rcx = r.x + r.w / 2;
   const fleeRight = closestDog
     ? rcx >= closestDog.x + closestDog.w / 2
-    : r.x < window.innerWidth * 0.5;
+    : r.x < state.vw * 0.5;
   r.vx = (fleeRight ? 1 : -1) * rand(385, 455);
   r.vy = rand(-85, 85);
   r.facing = r.vx >= 0 ? 1 : -1;
@@ -997,7 +1076,6 @@ function triggerNextEvent(now) {
 function updateBed(now) {
   const b = state.bed;
   if (!b.active || !b.el) return;
-  b.el.style.transform = `translate3d(${b.x.toFixed(1)}px, ${b.y.toFixed(1)}px, 0)`;
 
   if (!b.occupant) {
     if ((b.vacatedAt && now - b.vacatedAt > 1600) || now >= b.expiresAt) {
@@ -1014,8 +1092,11 @@ function updateBed(now) {
 function updateWater(now) {
   const w = state.water;
   if (!w.active || !w.el) return;
-  w.el.style.transform = `translate3d(${w.x.toFixed(1)}px, ${w.y.toFixed(1)}px, 0)`;
-  w.el.classList.toggle("is-being-drunk", Boolean(w.slots.left.drinking || w.slots.right.drinking));
+  const beingDrunk = Boolean(w.slots.left.drinking || w.slots.right.drinking);
+  if (w.lastBeingDrunk !== beingDrunk) {
+    w.el.classList.toggle("is-being-drunk", beingDrunk);
+    w.lastBeingDrunk = beingDrunk;
+  }
 
   if ((!anyWaterDrinker() && w.queue.length === 0) || now >= w.expiresAt) {
     clearWaterDish();
@@ -1025,10 +1106,6 @@ function updateWater(now) {
 function updateMealtime(now) {
   const m = state.meal;
   if (!m.active) return;
-
-  for (const bowl of m.bowls) {
-    bowl.el.style.transform = `translate3d(${bowl.x.toFixed(1)}px, ${bowl.y.toFixed(1)}px, 0)`;
-  }
 
   const allDone = m.bowls.every((b) => b.done);
   if (allDone) {
@@ -1054,7 +1131,7 @@ function assignKeepAway(toy, dog, now, isBall) {
 }
 
 function launchBall(b, thrower, now, exitScreen) {
-  const vw = window.innerWidth;
+  const vw = state.vw;
   let throwDir = thrower.facing || (Math.random() < 0.5 ? 1 : -1);
   if (exitScreen) {
     throwDir = b.x < vw * 0.5 ? -1 : 1;
@@ -1073,7 +1150,7 @@ function launchBall(b, thrower, now, exitScreen) {
 }
 
 function launchFrisbee(f, thrower, now, exitScreen) {
-  const vw = window.innerWidth;
+  const vw = state.vw;
   if (exitScreen) {
     const dir = f.x < vw * 0.5 ? -1 : 1;
     f.vx = dir * 430;
@@ -1102,8 +1179,8 @@ function launchFrisbee(f, thrower, now, exitScreen) {
 function updateBall(dt, now) {
   const b = state.ball;
   if (!b.active || !b.el) return;
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
+  const vw = state.vw;
+  const vh = state.vh;
   const floorY = vh - b.h - 24;
 
   if (b.holder) {
@@ -1180,8 +1257,8 @@ function updateBall(dt, now) {
 function updateFrisbee(dt, now) {
   const f = state.frisbee;
   if (!f.active || !f.el) return;
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
+  const vw = state.vw;
+  const vh = state.vh;
 
   if (f.holder) {
     if (isBedCommitted(f.holder)) {
@@ -1245,8 +1322,8 @@ function updateFrisbee(dt, now) {
 function updateRabbit(dt, now) {
   const r = state.rabbit;
   if (!r.active || !r.el) return;
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
+  const vw = state.vw;
+  const vh = state.vh;
 
   if (r.phase === "sneaking") {
     const dxPeek = r.peekX - r.x;
@@ -1261,8 +1338,7 @@ function updateRabbit(dt, now) {
       if (Math.random() < 0.015) r.facing *= -1;
     }
 
-    r.el.style.transform = `translate3d(${r.x.toFixed(1)}px, ${r.y.toFixed(1)}px, 0)`;
-    if (r.flipEl) r.flipEl.style.transform = `scaleX(${r.facing})`;
+    syncRabbitDom(r);
 
     const visibleOnScreen = r.x > 40 && r.x < vw - r.w - 40;
     if (visibleOnScreen) {
@@ -1309,8 +1385,7 @@ function updateRabbit(dt, now) {
     if (closestDog) {
       r.facing = closestDog.x + closestDog.w / 2 >= rcx ? 1 : -1;
     }
-    r.el.style.transform = `translate3d(${r.x.toFixed(1)}px, ${r.y.toFixed(1)}px, 0)`;
-    if (r.flipEl) r.flipEl.style.transform = `scaleX(${r.facing})`;
+    syncRabbitDom(r);
 
     if ((closestDog && closestDist < 105) || now >= r.maxSpottedWaitAt) {
       startRabbitFlee(closestDog, now);
@@ -1355,8 +1430,7 @@ function updateRabbit(dt, now) {
     return;
   }
 
-  r.el.style.transform = `translate3d(${r.x.toFixed(1)}px, ${r.y.toFixed(1)}px, 0)`;
-  if (r.flipEl) r.flipEl.style.transform = `scaleX(${r.facing})`;
+  syncRabbitDom(r);
 }
 
 function findNearestTreat(dog) {
@@ -1447,8 +1521,8 @@ function updateToyBehavior(dog, toy, now, vw, vh, speeds) {
 }
 
 function updateDogs(dt, now) {
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
+  const vw = state.vw;
+  const vh = state.vh;
   const rabbitChased =
     state.rabbit.active &&
     (state.rabbit.phase === "spotted" || state.rabbit.phase === "fleeing");
@@ -1527,12 +1601,7 @@ function updateDogs(dt, now) {
         }
       }
 
-      dog.el.classList.toggle("is-walking", dog.walking);
-      dog.el.classList.toggle("is-running", dog.running);
-      dog.el.classList.toggle("is-petted", isPetted);
-      dog.el.classList.remove("is-drinking", "is-eating");
-      dog.el.style.transform = `translate3d(${dog.x.toFixed(1)}px, ${dog.y.toFixed(1)}px, 0)`;
-      if (dog.flipEl) dog.flipEl.style.transform = `scaleX(${dog.facing})`;
+      syncDogDom(dog, false, false, isPetted);
       continue;
     }
 
@@ -1856,20 +1925,49 @@ function updateDogs(dt, now) {
       }
     }
 
-    dog.el.classList.toggle("is-walking", dog.walking);
-    dog.el.classList.toggle("is-running", dog.running);
-    dog.el.classList.toggle("is-drinking", isDrinking);
-    dog.el.classList.toggle("is-eating", isEating);
-    dog.el.classList.toggle("is-petted", isPetted);
-    dog.el.style.transform = `translate3d(${dog.x.toFixed(1)}px, ${dog.y.toFixed(1)}px, 0)`;
-    if (dog.flipEl) {
-      dog.flipEl.style.transform = `scaleX(${dog.facing})`;
-    }
+    syncDogDom(dog, isDrinking, isEating, isPetted);
   }
 }
 
-function tick(now) {
+function onVisibilityChange() {
   if (!state.active) return;
+  if (document.hidden) {
+    if (state.rafId !== null) {
+      cancelAnimationFrame(state.rafId);
+      state.rafId = null;
+    }
+  } else if (state.rafId === null) {
+    state.lastTime = performance.now();
+    state.rafId = requestAnimationFrame(tick);
+  }
+}
+
+function placeDogsStatically() {
+  setupEntities();
+  if (state.dogs.length === 0) return;
+  const vw = state.vw;
+  const vh = state.vh;
+  const spots = [
+    { x: clamp(vw * 0.12, 24, Math.max(24, vw - 130)), y: clamp(vh - 110, 95, vh - 85), facing: 1 },
+    { x: clamp(vw * 0.78, 24, Math.max(24, vw - 130)), y: clamp(vh - 115, 95, vh - 85), facing: -1 },
+    { x: clamp(vw * 0.86, 24, Math.max(24, vw - 100)), y: clamp(vh * 0.28, 95, vh - 85), facing: -1 },
+  ];
+  state.dogs.forEach((dog, idx) => {
+    const spot = spots[idx % spots.length];
+    dog.x = spot.x;
+    dog.y = spot.y;
+    dog.facing = spot.facing;
+    dog.walking = false;
+    dog.running = false;
+    syncDogDom(dog, false, false, false);
+  });
+}
+
+function tick(now) {
+  if (!state.active || document.hidden) {
+    state.rafId = null;
+    return;
+  }
   const dt = Math.min(0.05, Math.max(0.001, (now - state.lastTime) / 1000));
   state.lastTime = now;
 
@@ -1911,8 +2009,18 @@ function start() {
     document.addEventListener("click", onBackgroundClick);
     state.clickBound = true;
   }
+  if (!state.resizeBound) {
+    window.addEventListener("resize", syncViewportSize, { passive: true });
+    state.resizeBound = true;
+  }
+  if (!state.visibilityBound) {
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    state.visibilityBound = true;
+  }
 
-  state.rafId = requestAnimationFrame(tick);
+  if (!document.hidden) {
+    state.rafId = requestAnimationFrame(tick);
+  }
 }
 
 export function stopCorgiPark() {
@@ -1933,6 +2041,14 @@ export function stopCorgiPark() {
   if (state.clickBound) {
     document.removeEventListener("click", onBackgroundClick);
     state.clickBound = false;
+  }
+  if (state.resizeBound) {
+    window.removeEventListener("resize", syncViewportSize);
+    state.resizeBound = false;
+  }
+  if (state.visibilityBound) {
+    document.removeEventListener("visibilitychange", onVisibilityChange);
+    state.visibilityBound = false;
   }
   for (const dog of state.dogs) {
     dog.inBed = false;
@@ -1968,6 +2084,11 @@ export function stopCorgiPark() {
 export function syncCorgiPark() {
   const theme = document.documentElement.dataset.theme;
   if (theme === "corgi") {
+    if (reducedMotionQuery.matches) {
+      if (state.active) stopCorgiPark();
+      placeDogsStatically();
+      return;
+    }
     if (!state.active) {
       start();
     } else {
