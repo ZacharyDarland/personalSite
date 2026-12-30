@@ -5,33 +5,36 @@ defmodule ZacharySite.BlogTest do
 
   test "loads all compiled markdown posts sorted newest first" do
     posts = Blog.all_posts()
-    assert length(posts) == 8
+    assert length(posts) == 9
 
-    [first, second, third, fourth, fifth, sixth, seventh, eighth] = posts
+    [first, second, third, fourth, fifth, sixth, seventh, eighth, ninth] = posts
     assert Date.compare(first.date, second.date) == :gt
-    assert Date.compare(second.date, third.date) == :eq
-    assert Date.compare(third.date, fourth.date) == :gt
+    assert Date.compare(second.date, third.date) == :gt
+    assert Date.compare(third.date, fourth.date) == :eq
     assert Date.compare(fourth.date, fifth.date) == :gt
     assert Date.compare(fifth.date, sixth.date) == :gt
     assert Date.compare(sixth.date, seventh.date) == :gt
     assert Date.compare(seventh.date, eighth.date) == :gt
-    assert first.id == "signing-up-for-google-play-and-apple-app-store"
-    assert first.date == ~D[2026-12-10]
-    assert second.id == "effortless-time-clock-document-form-filling"
-    assert second.date == ~D[2026-12-05]
-    assert third.id == "restaurant-journal-nearby-locations-working"
+    assert Date.compare(eighth.date, ninth.date) == :gt
+    assert first.id == "optimizing-site-themes-for-older-hardware"
+    assert first.date == ~D[2026-12-30]
+    assert second.id == "signing-up-for-google-play-and-apple-app-store"
+    assert second.date == ~D[2026-12-10]
+    assert third.id == "effortless-time-clock-document-form-filling"
     assert third.date == ~D[2026-12-05]
-    assert fourth.id == "building-a-restaurant-journal-android-app"
-    assert fourth.date == ~D[2026-12-01]
-    assert fifth.id == "introducing-corgi-time-theme"
-    assert fifth.date == ~D[2026-11-28]
-    assert sixth.id == "building-effortless-time-clock"
-    assert sixth.date == ~D[2026-11-27]
-    assert seventh.id == "self-hosting-rustdesk-docker-firewall-checklist"
-    assert seventh.description == "A short guide for running RustDesk on docker."
-    assert seventh.cross_post_target == nil
-    assert eighth.id == "setting-up-a-linux-vm-on-a-google-pixel-8"
-    assert eighth.date == ~D[2026-11-15]
+    assert fourth.id == "restaurant-journal-nearby-locations-working"
+    assert fourth.date == ~D[2026-12-05]
+    assert fifth.id == "building-a-restaurant-journal-android-app"
+    assert fifth.date == ~D[2026-12-01]
+    assert sixth.id == "introducing-corgi-time-theme"
+    assert sixth.date == ~D[2026-11-28]
+    assert seventh.id == "building-effortless-time-clock"
+    assert seventh.date == ~D[2026-11-27]
+    assert eighth.id == "self-hosting-rustdesk-docker-firewall-checklist"
+    assert eighth.description == "A short guide for running RustDesk on docker."
+    assert eighth.cross_post_target == nil
+    assert ninth.id == "setting-up-a-linux-vm-on-a-google-pixel-8"
+    assert ninth.date == ~D[2026-11-15]
   end
 
   test "returns expected tags, suggests tags from queries, and filters posts" do
