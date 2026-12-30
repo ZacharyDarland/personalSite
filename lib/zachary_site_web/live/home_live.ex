@@ -305,13 +305,13 @@ defmodule ZacharySiteWeb.HomeLive do
 
         <div class="relative z-10 grid gap-8 xl:gap-12 lg:grid-cols-12 lg:items-center">
           <%!-- Left Hero Column --%>
-          <div class="lg:col-span-7 space-y-6">
+          <div class="lg:col-span-7 min-w-0 space-y-6">
             <div class="space-y-3">
               <p class="site-accent-text font-mono text-xs sm:text-sm font-medium uppercase tracking-[0.14em]">
                 Systems Engineer &amp; Solo Software Builder
               </p>
 
-              <h1 class="site-heading text-5xl sm:text-6xl xl:text-7xl font-semibold tracking-tight leading-[1.03]">
+              <h1 class="site-heading text-4xl sm:text-6xl xl:text-7xl font-semibold tracking-tight leading-[1.03]">
                 Zachary Darland
               </h1>
 
@@ -395,14 +395,18 @@ defmodule ZacharySiteWeb.HomeLive do
           </div>
 
           <%!-- Right Hero Column: Interactive LiveView System Deck --%>
-          <div class="lg:col-span-5">
-            <div id="hero-console" phx-hook="ThemeQuickSync" class="bento-card p-5 space-y-4">
+          <div class="lg:col-span-5 min-w-0">
+            <div
+              id="hero-console"
+              phx-hook="ThemeQuickSync"
+              class="bento-card min-w-0 p-4 sm:p-5 space-y-4"
+            >
               <div
                 class="bento-grid-pattern bento-mask-radial pointer-events-none absolute inset-0 opacity-60"
                 aria-hidden="true"
               />
 
-              <div class="relative z-10 flex items-center justify-between gap-2 border-b site-divider pb-3">
+              <div class="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b site-divider pb-3">
                 <div class="flex items-center gap-1.5">
                   <span class="size-2.5 rounded-full bg-current site-accent-text opacity-90" />
                   <span class="site-subtle font-mono text-[11px] uppercase tracking-wider">
@@ -436,10 +440,10 @@ defmodule ZacharySiteWeb.HomeLive do
                 </div>
               </div>
 
-              <div class="relative z-10 min-h-[15.5rem] flex flex-col justify-between">
+              <div class="relative z-10 min-w-0 min-h-[15.5rem] flex flex-col justify-between">
                 <%= cond do %>
                   <% @hero_tab == "now" -> %>
-                    <div class="space-y-3.5">
+                    <div class="min-w-0 space-y-3.5">
                       <div class="flex items-baseline justify-between gap-2">
                         <p class="site-heading text-base font-semibold">Right Now</p>
                         <.link
@@ -478,8 +482,8 @@ defmodule ZacharySiteWeb.HomeLive do
                       </ul>
                     </div>
 
-                    <div class="pt-3 mt-3 border-t site-divider flex items-center justify-between gap-2 text-xs">
-                      <span class="site-subtle font-mono text-[11px] truncate">
+                    <div class="pt-3 mt-3 border-t site-divider flex items-center justify-between gap-2 text-xs min-w-0">
+                      <span class="site-subtle font-mono text-[11px] min-w-0 truncate">
                         Off-clock: wife, corgis &amp; Nosotros Los Guapos
                       </span>
                       <button
@@ -648,7 +652,7 @@ defmodule ZacharySiteWeb.HomeLive do
 
         <div class="grid gap-4 lg:gap-5 xl:gap-6 md:grid-cols-6 lg:grid-cols-12">
           <%!-- Bento 1: Interactive Engineering Principles --%>
-          <div class="bento-card group/bento md:col-span-6 lg:col-span-7 p-6 sm:p-7 xl:p-8 flex flex-col justify-between gap-6">
+          <div class="bento-card group/bento min-w-0 md:col-span-6 lg:col-span-7 p-6 sm:p-7 xl:p-8 flex flex-col justify-between gap-6">
             <div
               class="bento-dot-pattern bento-mask-radial pointer-events-none absolute inset-0 opacity-65"
               aria-hidden="true"
@@ -702,7 +706,7 @@ defmodule ZacharySiteWeb.HomeLive do
           </div>
 
           <%!-- Bento 2: Flowing Signal Tech Stack --%>
-          <div class="bento-card group/bento md:col-span-6 lg:col-span-5 p-6 flex flex-col justify-between gap-5">
+          <div class="bento-card group/bento min-w-0 md:col-span-6 lg:col-span-5 p-6 flex flex-col justify-between gap-5">
             <div class="space-y-1 transition-transform duration-200 group-hover/bento:translate-x-1">
               <p class="site-subtle font-mono text-xs">Primary Tech Stack</p>
               <h3 class="site-heading text-xl sm:text-2xl font-semibold tracking-tight">
@@ -734,7 +738,7 @@ defmodule ZacharySiteWeb.HomeLive do
                 </div>
               </div>
 
-              <div class="flex flex-col gap-3 pt-4">
+              <div class="flex flex-col gap-3">
                 <div :for={{node, idx} <- Enum.with_index(@right_nodes)} class="relative">
                   <button
                     type="button"
@@ -762,7 +766,7 @@ defmodule ZacharySiteWeb.HomeLive do
           </div>
 
           <%!-- Bento 3: Atmosphere Playground --%>
-          <div class="bento-card group/bento md:col-span-3 lg:col-span-5 p-6 flex flex-col justify-between gap-4">
+          <div class="bento-card group/bento min-w-0 md:col-span-3 lg:col-span-5 p-6 flex flex-col justify-between gap-4">
             <div class="space-y-1.5 transition-transform duration-200 group-hover/bento:translate-x-1">
               <div class="flex items-center justify-between gap-2">
                 <p class="site-subtle font-mono text-xs">Living Site Worlds</p>
@@ -819,7 +823,7 @@ defmodule ZacharySiteWeb.HomeLive do
           </div>
 
           <%!-- Bento 4: Day Job, Graduate Study & Live Ops Utility --%>
-          <div class="bento-card group/bento md:col-span-3 lg:col-span-7 p-6 flex flex-col justify-between gap-5">
+          <div class="bento-card group/bento min-w-0 md:col-span-3 lg:col-span-7 p-6 flex flex-col justify-between gap-5">
             <div class="space-y-2.5 transition-transform duration-200 group-hover/bento:translate-x-1">
               <p class="site-subtle font-mono text-xs">Systems, Study &amp; Live Utilities</p>
               <h3 class="site-heading text-xl sm:text-2xl font-semibold tracking-tight">
@@ -849,7 +853,7 @@ defmodule ZacharySiteWeb.HomeLive do
           </div>
 
           <%!-- Bento 5: Direct /now Snapshot --%>
-          <div class="bento-card group/bento md:col-span-3 lg:col-span-6 p-6 flex flex-col justify-between gap-4">
+          <div class="bento-card group/bento min-w-0 md:col-span-3 lg:col-span-6 p-6 flex flex-col justify-between gap-4">
             <div class="space-y-2 transition-transform duration-200 group-hover/bento:translate-x-1">
               <p class="site-accent-text inline-flex items-center gap-2 font-mono text-xs font-medium">
                 <span class="live-pulse-dot" aria-hidden="true" />
@@ -876,7 +880,7 @@ defmodule ZacharySiteWeb.HomeLive do
           </div>
 
           <%!-- Bento 6: Interactive Copy Email / Contact CTA (Radnaabazar signature card) --%>
-          <div class="bento-card bento-card-accent group/bento md:col-span-3 lg:col-span-6 p-6 flex flex-col justify-between gap-5">
+          <div class="bento-card bento-card-accent group/bento min-w-0 md:col-span-3 lg:col-span-6 p-6 flex flex-col justify-between gap-5">
             <div
               class="bento-grid-pattern bento-mask-radial pointer-events-none absolute inset-0 opacity-50"
               aria-hidden="true"
@@ -951,7 +955,7 @@ defmodule ZacharySiteWeb.HomeLive do
         class="grid gap-10 xl:grid-cols-12 xl:items-start xl:gap-10"
         data-reveal
       >
-        <div class="space-y-4 xl:col-span-7 min-w-0">
+        <div class="space-y-5 xl:col-span-7 min-w-0">
           <div>
             <p class="site-accent-text font-mono text-xs uppercase tracking-wider font-medium">
               Core Domains
@@ -1137,7 +1141,7 @@ defmodule ZacharySiteWeb.HomeLive do
       <%!-- Visual Preview Stage --%>
       <div
         :if={@active_shot}
-        class="bento-grid-pattern relative p-5 sm:p-6 border-b site-divider flex flex-col items-center justify-center gap-3"
+        class="bento-grid-pattern relative p-5 sm:p-6 border-b site-divider flex flex-col items-center justify-center gap-3 lg:h-[360px] xl:h-[410px]"
       >
         <div class="tilt-stage w-full flex justify-center">
           <.link
