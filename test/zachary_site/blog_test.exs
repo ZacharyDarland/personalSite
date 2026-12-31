@@ -5,36 +5,55 @@ defmodule ZacharySite.BlogTest do
 
   test "loads all compiled markdown posts sorted newest first" do
     posts = Blog.all_posts()
-    assert length(posts) == 9
+    assert length(posts) == 11
 
-    [first, second, third, fourth, fifth, sixth, seventh, eighth, ninth] = posts
+    [
+      first,
+      second,
+      third,
+      fourth,
+      fifth,
+      sixth,
+      seventh,
+      eighth,
+      ninth,
+      tenth,
+      eleventh
+    ] = posts
+
     assert Date.compare(first.date, second.date) == :gt
     assert Date.compare(second.date, third.date) == :gt
-    assert Date.compare(third.date, fourth.date) == :eq
+    assert Date.compare(third.date, fourth.date) == :gt
     assert Date.compare(fourth.date, fifth.date) == :gt
-    assert Date.compare(fifth.date, sixth.date) == :gt
+    assert Date.compare(fifth.date, sixth.date) == :eq
     assert Date.compare(sixth.date, seventh.date) == :gt
     assert Date.compare(seventh.date, eighth.date) == :gt
     assert Date.compare(eighth.date, ninth.date) == :gt
+    assert Date.compare(ninth.date, tenth.date) == :gt
+    assert Date.compare(tenth.date, eleventh.date) == :gt
     assert first.id == "optimizing-site-themes-for-older-hardware"
     assert first.date == ~D[2026-12-30]
-    assert second.id == "signing-up-for-google-play-and-apple-app-store"
-    assert second.date == ~D[2026-12-10]
-    assert third.id == "effortless-time-clock-document-form-filling"
-    assert third.date == ~D[2026-12-05]
-    assert fourth.id == "restaurant-journal-nearby-locations-working"
-    assert fourth.date == ~D[2026-12-05]
-    assert fifth.id == "building-a-restaurant-journal-android-app"
-    assert fifth.date == ~D[2026-12-01]
-    assert sixth.id == "introducing-corgi-time-theme"
-    assert sixth.date == ~D[2026-11-28]
-    assert seventh.id == "building-effortless-time-clock"
-    assert seventh.date == ~D[2026-11-27]
-    assert eighth.id == "self-hosting-rustdesk-docker-firewall-checklist"
-    assert eighth.description == "A short guide for running RustDesk on docker."
-    assert eighth.cross_post_target == nil
-    assert ninth.id == "setting-up-a-linux-vm-on-a-google-pixel-8"
-    assert ninth.date == ~D[2026-11-15]
+    assert second.id == "omarchy-on-a-t2-macbook"
+    assert second.date == ~D[2026-12-28]
+    assert third.id == "proxmox-on-asus-zephyrus-g14-ga403uv"
+    assert third.date == ~D[2026-12-27]
+    assert fourth.id == "signing-up-for-google-play-and-apple-app-store"
+    assert fourth.date == ~D[2026-12-10]
+    assert fifth.id == "effortless-time-clock-document-form-filling"
+    assert fifth.date == ~D[2026-12-05]
+    assert sixth.id == "restaurant-journal-nearby-locations-working"
+    assert sixth.date == ~D[2026-12-05]
+    assert seventh.id == "building-a-restaurant-journal-android-app"
+    assert seventh.date == ~D[2026-12-01]
+    assert eighth.id == "introducing-corgi-time-theme"
+    assert eighth.date == ~D[2026-11-28]
+    assert ninth.id == "building-effortless-time-clock"
+    assert ninth.date == ~D[2026-11-27]
+    assert tenth.id == "self-hosting-rustdesk-docker-firewall-checklist"
+    assert tenth.description == "A short guide for running RustDesk on docker."
+    assert tenth.cross_post_target == nil
+    assert eleventh.id == "setting-up-a-linux-vm-on-a-google-pixel-8"
+    assert eleventh.date == ~D[2026-11-15]
   end
 
   test "returns expected tags, suggests tags from queries, and filters posts" do
@@ -55,10 +74,10 @@ defmodule ZacharySite.BlogTest do
     refute "android" in Blog.suggest_tags("and", "android")
 
     assert length(Blog.get_posts_by_tag("devops")) == 1
-    assert length(Blog.get_posts_by_tag("linux")) == 1
+    assert length(Blog.get_posts_by_tag("linux")) == 3
     assert length(Blog.get_posts_by_tag("projects")) == 5
     assert length(Blog.search_posts("all", "Pixel 8")) == 1
-    assert length(Blog.search_posts("all", "#linux")) == 1
+    assert length(Blog.search_posts("all", "#linux")) == 3
     assert length(Blog.search_posts("all", "Effortless Time Clock")) == 2
     assert length(Blog.search_posts("all", "Corgi Time")) == 1
     assert length(Blog.search_posts("all", "Restaurant Journal")) == 3
