@@ -2,7 +2,7 @@
 // Zero dependencies, theme-aware, LiveView-safe, and prefers-reduced-motion compliant.
 
 const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)")
-const finePointerQuery = window.matchMedia("(hover: hover) and (pointer: fine)")
+const finePointerQuery = window.matchMedia("(any-hover: hover) and (any-pointer: fine)")
 
 let revealObserver = null
 let countObserver = null
@@ -54,7 +54,7 @@ function bindPointerEffects() {
   document.addEventListener(
     "pointermove",
     (e) => {
-      if (!isFinePointer() || isReducedMotion()) return
+      if (e.pointerType === "touch" || !isFinePointer() || isReducedMotion()) return
       if (!(e.target instanceof Element)) return
 
       const card = e.target.closest(".site-card-interactive, .bento-card")

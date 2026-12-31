@@ -15,13 +15,13 @@ defmodule ZacharySite.Themes do
     },
     %{
       id: "light",
-      name: "Paper & Pine",
+      name: "Default Light",
       group: "Default",
       swatches: ["#FAF9F6", "#0F172A", "#1A45C4"]
     },
     %{
       id: "dark",
-      name: "Paper & Pine (Dark)",
+      name: "Default Dark",
       group: "Default",
       swatches: ["#0F1419", "#F1F5F9", "#4586FF"]
     },

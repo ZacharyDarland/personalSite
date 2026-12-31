@@ -20,7 +20,7 @@ html[data-theme="light"] {
   --text-subtle: #59687d;
   --border-color: #e2e8f0;
   --border-strong: #cbd5e1;
-  --border-hover: #94a3b8;
+  --border-hover: #60a5fa;
   --accent: #1a45c4;
   --accent-hover: #123399;
   --accent-contrast: #ffffff;
@@ -44,6 +44,7 @@ html[data-theme="light"] {
   --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
   --font-display: "Newsreader", Georgia, Cambria, "Times New Roman", serif;
   --font-body: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --card-sheen: rgba(37, 99, 235, 0.16);
   color-scheme: light;
 }
 
@@ -64,7 +65,7 @@ html[data-theme="dark"] {
   --text-subtle: #8b9cb3;
   --border-color: #25303d;
   --border-strong: #334155;
-  --border-hover: #475569;
+  --border-hover: rgba(69, 134, 255, 0.65);
   --accent: #4586ff;
   --accent-hover: #669eff;
   --accent-contrast: #061024;
@@ -83,6 +84,7 @@ html[data-theme="dark"] {
   --code-bg: #080b0f;
   --code-text: #e2e8f0;
   --code-border: #1e293b;
+  --card-sheen: rgba(69, 134, 255, 0.24);
   color-scheme: dark;
 }
 
@@ -702,6 +704,7 @@ h4 {
 
 .site-card-interactive {
   position: relative;
+  isolation: isolate;
   overflow: hidden;
   background-color: var(--bg-card);
   border: var(--card-border-width) solid var(--border-color);
@@ -736,7 +739,7 @@ h4 {
   z-index: 1;
 }
 
-@media (hover: hover) and (pointer: fine) {
+@media (any-hover: hover) and (any-pointer: fine) {
   .site-card-interactive:hover {
     background-color: var(--bg-card-hover);
     border-color: var(--border-hover);
@@ -756,6 +759,7 @@ h4 {
 
 .bento-card {
   position: relative;
+  isolation: isolate;
   overflow: hidden;
   background-color: var(--bg-card);
   border: var(--card-border-width) solid var(--border-color);
@@ -768,7 +772,7 @@ h4 {
     box-shadow 260ms ease;
 }
 
-@media (hover: hover) and (pointer: fine) {
+@media (any-hover: hover) and (any-pointer: fine) {
   .bento-card:hover {
     background-color: var(--bg-card-hover);
     border-color: var(--border-hover);

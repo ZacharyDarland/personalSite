@@ -12,6 +12,13 @@ defmodule ZacharySite.ThemesTest do
 
     [{"Default", default_themes}, {"Themes", other_themes}] = grouped
     assert Enum.map(default_themes, & &1.id) == ~w(system light dark)
+
+    assert Enum.map(default_themes, & &1.name) == [
+             "System (Auto)",
+             "Default Light",
+             "Default Dark"
+           ]
+
     assert length(other_themes) == 13
 
     assert Enum.map(other_themes, & &1.name) == [
